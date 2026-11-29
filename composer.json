@@ -1,0 +1,72 @@
+{
+    "name": "coolsam/filament-chrome",
+    "description": "Customize Filament's chrome. Themes own the look; navigation modes own the layout.",
+    "keywords": [
+        "coolsam",
+        "laravel",
+        "filament",
+        "filament-chrome",
+        "theme",
+        "navigation",
+        "panel"
+    ],
+    "homepage": "https://github.com/coolsam726/filament-chrome",
+    "support": {
+        "issues": "https://github.com/coolsam726/filament-chrome/issues",
+        "source": "https://github.com/coolsam726/filament-chrome"
+    },
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Sam Maosa",
+            "email": "maosa.sam@gmail.com",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "filament/filament": "^4.0|^5.0",
+        "spatie/laravel-package-tools": "^1.16"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.0",
+        "larastan/larastan": "^3.0",
+        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "pestphp/pest": "^3.0|^4.0",
+        "pestphp/pest-plugin-laravel": "^3.0|^4.0",
+        "phpstan/extension-installer": "^1.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Coolsam\\FilamentChrome\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Coolsam\\FilamentChrome\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": "@php ./vendor/bin/testbench package:discover --ansi",
+        "analyse": "vendor/bin/phpstan analyse",
+        "test": "vendor/bin/pest",
+        "test-coverage": "vendor/bin/pest --coverage",
+        "format": "vendor/bin/pint"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Coolsam\\FilamentChrome\\FilamentChromeServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

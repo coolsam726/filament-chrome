@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Coolsam\FilamentChrome;
+
+use Coolsam\FilamentChrome\Livewire\ChromeSidebar;
+use Coolsam\FilamentChrome\Livewire\ChromeTopbar;
+use Filament\Support\Assets\Asset;
+use Filament\Support\Assets\Css;
+use Filament\Support\Assets\Js;
+use Filament\Support\Facades\FilamentAsset;
+use Livewire\Livewire;
+use Spatie\LaravelPackageTools\Package;
+use Spatie\LaravelPackageTools\PackageServiceProvider;
+
+class FilamentChromeServiceProvider extends PackageServiceProvider
+{
+    public static string $name = 'filament-chrome';
+
+    public static string $viewNamespace = 'filament-chrome';
+
+    public function configurePackage(Package $package): void
+    {
+        $package
+            ->name(static::$name)
+            ->hasViews(static::$viewNamespace);
+    }
+
+    public function packageBooted(): void
+    {
+        FilamentAsset::register(
+            $this->getAssets(),
+            $this->getAssetPackageName(),
+        );
+
+        if (class_exists(Livewire::class) && $this->app->bound('livewire')) {
+            Livewire::component('coolsam.filament-chrome.sidebar', ChromeSidebar::class);
+            Livewire::component('coolsam.filament-chrome.topbar', ChromeTopbar::class);
+        }
+
+        $this->publishes([
+            __DIR__ . '/../resources/dist' => public_path('vendor/filament-chrome'),
+        ], 'filament-chrome-assets');
+    }
+
+    protected function getAssetPackageName(): ?string
+    {
+        return 'coolsam/filament-chrome';
+    }
+
+    /**
+     * @return array<Asset>
+     */
+    protected function getAssets(): array
+    {
+        return [
+            Css::make('filament-chrome', __DIR__ . '/../resources/dist/css/chrome.css'),
+            // Theme packs are always published; body.fi-chrome-theme-* scopes which rules apply.
+            Css::make('filament-chrome-shamar', __DIR__ . '/../resources/dist/css/shamar.css'),
+            Css::make('filament-chrome-harbor', __DIR__ . '/../resources/dist/css/harbor.css'),
+            Js::make('filament-chrome-nav', __DIR__ . '/../resources/dist/js/chrome-nav.js'),
+        ];
+    }
+}

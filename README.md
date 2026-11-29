@@ -1,2 +1,131 @@
-# filament-chrome
-Customize Filament's chrome. Themes own the look; navigation modes own the layout.
+# Filament Chrome
+
+**Make Filament’s chrome yours.**
+
+Themes own the look; navigation modes own the layout.
+
+Filament Chrome lets you customize Filament’s panel chrome — themes control nearly every visual detail of the shell (sidebar, topbar, brand, content, auth, fonts, surfaces, and more), while navigation modes add **APP** and **APP_INVERSE** alongside Filament’s side and top layouts.
+
+## Requirements
+
+- PHP 8.2+
+- Filament **v4** or **v5**
+- Laravel (via Filament)
+
+## Installation
+
+```bash
+composer require coolsam/filament-chrome
+```
+
+Register the plugin on a panel:
+
+```php
+use Coolsam\FilamentChrome\FilamentChromePlugin;
+use Coolsam\FilamentChrome\Enums\NavigationType;
+use Coolsam\FilamentChrome\Enums\SideNavMode;
+use Coolsam\FilamentChrome\Themes\ShamarTheme;
+use Filament\Panel;
+
+public function panel(Panel $panel): Panel
+{
+    return $panel
+        // ...
+        ->plugin(
+            FilamentChromePlugin::make()
+                ->navigationType(NavigationType::App)
+                ->sideNavMode(SideNavMode::Accordion)
+                ->theme(ShamarTheme::make())
+                ->primary('#F1511B')
+                ->darkPrimary('#C9A57B') // optional .dark override only
+                ->accent('#286291')
+                ->darkAccent('#8FCBD6')  // optional; omit → Filament default dark logic
+        );
+}
+```
+
+## Navigation modes
+
+| Mode | Level 1 | Levels 2–3 |
+|------|---------|------------|
+| `NavigationType::Side` | Sidebar | Sidebar |
+| `NavigationType::Top` | Top bar | Top bar (desktop sidebar offcanvas) |
+| `NavigationType::App` | Sidebar | Top bar (active L1 children) |
+| `NavigationType::AppInverse` | Top bar | Sidebar (active L1 children; offcanvas when none) |
+
+### `SideNavMode`
+
+Applies to **SIDE** desktop sidebars (multi-level trees). APP / APP_INVERSE ignore this on desktop — inverse secondary is always a flat list:
+
+- `Accordion` (default) — exclusive open groups
+- `Static` — groups stay expanded
+
+```php
+->sideNavMode(SideNavMode::Static)
+// or
+->navigationAccordion(false)
+```
+
+Mobile always uses an accordion drawer regardless.
+
+Filament’s native depth remains **3 levels** (group → item → child). Use clusters / page sub-navigation for deeper IA.
+
+## Themes
+
+Ship with three presets; author your own by implementing `ChromeTheme`:
+
+| Theme | Role |
+|-------|------|
+| `DefaultTheme` | Stock Filament + chrome nav plumbing |
+| `ShamarTheme` | Flat primary-tinted chrome, Poppins/Outfit, accent treeline |
+| `HarborTheme` | Sample alternate full chrome |
+
+```php
+use Coolsam\FilamentChrome\Themes\ChromeTheme;
+use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
+
+class MidnightTheme implements ChromeTheme
+{
+    use HasChromeThemeHooks;
+
+    public static function make(): static
+    {
+        return new static;
+    }
+
+    public function id(): string
+    {
+        return 'midnight';
+    }
+
+    public function extraCss(): string
+    {
+        return '.fi-sidebar { background: #0b1220; }';
+    }
+}
+```
+
+Theme hooks cover sidebar, topbar, brand, navigation (item/group + active), content, sidebar foot, auth, auth card, fonts, stylesheet, and tokens.
+
+## Branding colors
+
+- `primary()` / `accent()` — brand colors (wired through Filament’s color path where applicable)
+- `darkPrimary()` / `darkAccent()` / `darkGray()` — **only if set**, inject `.dark` CSS overrides
+- If dark colors are omitted, **Filament’s default dark logic** applies (no shade derivation)
+
+## How chrome replaces Filament’s shell
+
+On register, the plugin swaps:
+
+- `sidebarLivewireComponent(ChromeSidebar::class)`
+- `topbarLivewireComponent(ChromeTopbar::class)`
+
+`NavigationBridge` converts Filament `NavigationGroup` / `NavigationItem` trees into chrome `MenuItem`s, then `MenuLayout` splits them for the active mode. Assets: base `chrome.css` + theme CSS + `chrome-nav.js` (exclusive accordion, More overflow, offcanvas sync).
+
+## Local demo
+
+See sibling app [`filament-chrome-demo`](../filament-chrome-demo) (Composer path repo + smoke tests).
+
+## License
+
+MIT © Sam Maosa
