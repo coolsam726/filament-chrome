@@ -1,0 +1,34 @@
+/**
+ * Harbor sample theme for Filament Chrome.
+ */
+
+.fi-sidebar.harbor-sidebar,
+.harbor-sidebar.fi-sidebar,
+body[data-fi-chrome-theme='harbor'] .fi-sidebar {
+  border-inline-end-color: color-mix(in srgb, #0f6e6e 18%, transparent);
+}
+
+.harbor-brand .fi-logo,
+body[data-fi-chrome-theme='harbor'] .fi-logo {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.harbor-mark {
+  color: #0f6e6e;
+}
+
+body[data-fi-chrome-theme='harbor'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary) {
+  background-color: #0f6e6e;
+  color: #f3f7f7;
+  box-shadow: inset 4px 0 0 0 #74453f;
+}
+
+body[data-fi-chrome-theme='harbor'] .fi-chrome-nav-tree--active {
+  --fi-chrome-nav-tree-line: #74453f;
+}
+
+html:not(.dark) body[data-fi-chrome-theme='harbor'] .fi-topbar,
+html:not(.dark) body[data-fi-chrome-theme='harbor'] .fi-main {
+  background-color: #f3f7f7;
+}

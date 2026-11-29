@@ -1,0 +1,189 @@
+/**
+ * Shamar / Savannabits look — scoped to body.fi-chrome-theme-shamar / data-fi-chrome-theme=shamar.
+ * Flat chrome shell: topbar / sidebar / body share one surface; no dividers or shadows.
+ * Active leaf: primary fill + accent inset. Group headers stay transparent; treeline carries accent.
+ */
+
+body.fi-chrome-theme-shamar,
+body[data-fi-chrome-theme='shamar'] {
+  /*
+   * Do NOT hardcode --fi-chrome-accent here — that shadowed :root branding from
+   * plugin->accent() / theme tokens and made active border match primary fill.
+   * Fallback #286291 lives on property usages below.
+   */
+  /* Savannabits parity: solid primary-50 shell (not a washed mix that reads off-tone). */
+  --fi-chrome-shell-bg: var(--primary-50, #fff7ed);
+  font-family: 'Poppins', 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  background-color: var(--fi-chrome-shell-bg);
+}
+
+html.dark body.fi-chrome-theme-shamar,
+html.dark body[data-fi-chrome-theme='shamar'] {
+  /* Dark shell matches Filament body surface; primary-50 does not flip. */
+  --fi-chrome-shell-bg: var(--gray-950, #030712);
+}
+
+html:not(.dark) body.fi-chrome-theme-shamar .fi-topbar,
+html:not(.dark) body[data-fi-chrome-theme='shamar'] .fi-topbar {
+  color: #1f2937;
+}
+
+html:not(.dark) body.fi-chrome-theme-shamar .fi-topbar .fi-chrome-nav-item:not(.shamar-nav-active):not(.fi-chrome-nav-active):not(.is-active),
+html:not(.dark) body.fi-chrome-theme-shamar .fi-topbar .fi-chrome-top-nav__trigger:not(.shamar-nav-active):not(.is-active),
+html:not(.dark) body[data-fi-chrome-theme='shamar'] .fi-topbar .fi-chrome-nav-item:not(.shamar-nav-active):not(.fi-chrome-nav-active):not(.is-active),
+html:not(.dark) body[data-fi-chrome-theme='shamar'] .fi-topbar .fi-chrome-top-nav__trigger:not(.shamar-nav-active):not(.is-active) {
+  color: #1f2937;
+}
+
+/*
+ * Open page (leaf) + TOP trigger chips. Scope to .fi-chrome-nav-item only —
+ * never paint bare .shamar-nav-active wrappers (square shaded parents behind
+ * asymmetric radius chips). Primary fill + accent inset border.
+ */
+body.fi-chrome-theme-shamar .fi-chrome-nav-item.shamar-nav-active:not(summary),
+body.fi-chrome-theme-shamar .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+body.fi-chrome-theme-shamar .fi-chrome-nav-item.is-active:not(summary),
+body.fi-chrome-theme-shamar .fi-topbar .fi-chrome-nav-item.shamar-nav-active,
+body.fi-chrome-theme-shamar .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+body.fi-chrome-theme-shamar .fi-topbar .fi-chrome-nav-item.is-active,
+body[data-fi-chrome-theme='shamar'] .fi-chrome-nav-item.shamar-nav-active:not(summary),
+body[data-fi-chrome-theme='shamar'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+body[data-fi-chrome-theme='shamar'] .fi-chrome-nav-item.is-active:not(summary),
+body[data-fi-chrome-theme='shamar'] .fi-topbar .fi-chrome-nav-item.shamar-nav-active,
+body[data-fi-chrome-theme='shamar'] .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+body[data-fi-chrome-theme='shamar'] .fi-topbar .fi-chrome-nav-item.is-active {
+  background-color: var(--primary-500, #f1511b);
+  color: var(--primary-50, #fff7ed);
+  box-shadow: inset 5px 0 0 0 var(--fi-chrome-accent, #286291);
+  /* Asymmetric chip: round top-right + bottom-left (tl/br square). */
+  border-radius: 0 0.375rem 0 0.375rem;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0.375rem;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0.375rem;
+}
+
+/* TOP dropdown wrappers stay transparent — chip is the only painted surface. */
+body.fi-chrome-theme-shamar .fi-topbar .fi-chrome-top-nav__dropdown,
+body[data-fi-chrome-theme='shamar'] .fi-topbar .fi-chrome-top-nav__dropdown {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Active parent / group header: no pill — treeline carries accent */
+body.fi-chrome-theme-shamar details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item.fi-chrome-nav-active,
+body.fi-chrome-theme-shamar details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item.shamar-nav-active,
+body[data-fi-chrome-theme='shamar'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item.fi-chrome-nav-active,
+body[data-fi-chrome-theme='shamar'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item.shamar-nav-active {
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+
+/* Compact L1 — do not reintroduce Filament-scale group gaps via margin-top. */
+body.fi-chrome-theme-shamar .fi-chrome-sidebar-nav > :not([hidden]) ~ :not([hidden]),
+body[data-fi-chrome-theme='shamar'] .fi-chrome-sidebar-nav > :not([hidden]) ~ :not([hidden]),
+body.fi-chrome-theme-shamar .fi-chrome-sidebar-nav--app > :not([hidden]) ~ :not([hidden]),
+body.fi-chrome-theme-shamar .fi-chrome-sidebar-nav--inverse > :not([hidden]) ~ :not([hidden]),
+body[data-fi-chrome-theme='shamar'] .fi-chrome-sidebar-nav--app > :not([hidden]) ~ :not([hidden]),
+body[data-fi-chrome-theme='shamar'] .fi-chrome-sidebar-nav--inverse > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0;
+}
+
+body.fi-chrome-theme-shamar .fi-chrome-sidebar-nav,
+body.fi-chrome-theme-shamar .fi-chrome-sidebar-nav.fi-sidebar-nav-groups,
+body[data-fi-chrome-theme='shamar'] .fi-chrome-sidebar-nav,
+body[data-fi-chrome-theme='shamar'] .fi-chrome-sidebar-nav.fi-sidebar-nav-groups {
+  gap: 0.125rem;
+  row-gap: 0.125rem;
+}
+
+body.fi-chrome-theme-shamar details.fi-chrome-nav-group-collapsible > .fi-chrome-nav-tree,
+body[data-fi-chrome-theme='shamar'] details.fi-chrome-nav-group-collapsible > .fi-chrome-nav-tree {
+  margin-top: 0.375rem;
+  padding-top: 0.125rem;
+}
+
+body.fi-chrome-theme-shamar .fi-chrome-nav-tree,
+body[data-fi-chrome-theme='shamar'] .fi-chrome-nav-tree {
+  --fi-chrome-nav-tree-line: color-mix(in srgb, var(--primary-500, #f1511b) 18%, transparent);
+  border-left-color: transparent;
+}
+
+body.fi-chrome-theme-shamar .fi-chrome-nav-tree--active,
+body.fi-chrome-theme-shamar details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree,
+body.fi-chrome-theme-shamar details.fi-chrome-nav-group-collapsible:has(> summary.shamar-nav-active) > .fi-chrome-nav-tree,
+body[data-fi-chrome-theme='shamar'] .fi-chrome-nav-tree--active,
+body[data-fi-chrome-theme='shamar'] details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree,
+body[data-fi-chrome-theme='shamar'] details.fi-chrome-nav-group-collapsible:has(> summary.shamar-nav-active) > .fi-chrome-nav-tree {
+  --fi-chrome-nav-tree-line: var(--fi-chrome-accent, #286291);
+}
+
+body.fi-chrome-theme-shamar details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active .fi-chrome-nav-icon,
+body.fi-chrome-theme-shamar details.fi-chrome-nav-group-collapsible > summary.shamar-nav-active .fi-chrome-nav-icon,
+body.fi-chrome-theme-shamar details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active .fi-chrome-nav-icon-wrap,
+body.fi-chrome-theme-shamar details.fi-chrome-nav-group-collapsible > summary.shamar-nav-active .fi-chrome-nav-icon-wrap,
+body[data-fi-chrome-theme='shamar'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active .fi-chrome-nav-icon,
+body[data-fi-chrome-theme='shamar'] details.fi-chrome-nav-group-collapsible > summary.shamar-nav-active .fi-chrome-nav-icon,
+body[data-fi-chrome-theme='shamar'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active .fi-chrome-nav-icon-wrap,
+body[data-fi-chrome-theme='shamar'] details.fi-chrome-nav-group-collapsible > summary.shamar-nav-active .fi-chrome-nav-icon-wrap {
+  color: var(--primary-500, #f1511b);
+}
+
+@media (hover: hover) {
+  body.fi-chrome-theme-shamar .fi-chrome-nav-item.shamar-nav-active:not(summary):hover,
+  body.fi-chrome-theme-shamar .fi-chrome-nav-item.fi-chrome-nav-active:not(summary):hover,
+  body.fi-chrome-theme-shamar .fi-chrome-nav-item.is-active:not(summary):hover,
+  body[data-fi-chrome-theme='shamar'] .fi-chrome-nav-item.shamar-nav-active:not(summary):hover,
+  body[data-fi-chrome-theme='shamar'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary):hover,
+  body[data-fi-chrome-theme='shamar'] .fi-chrome-nav-item.is-active:not(summary):hover {
+    background-color: var(--primary-500, #f1511b);
+    color: var(--primary-50, #fff7ed);
+  }
+
+  body.fi-chrome-theme-shamar details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item.fi-chrome-nav-active:hover,
+  body.fi-chrome-theme-shamar details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item.shamar-nav-active:hover,
+  body[data-fi-chrome-theme='shamar'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item.fi-chrome-nav-active:hover,
+  body[data-fi-chrome-theme='shamar'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item.shamar-nav-active:hover {
+    background: transparent;
+  }
+}
+
+/*
+ * Flat chrome shells — same --fi-chrome-shell-bg on topbar, sidebar, and main column.
+ * Kill Filament stock shadow-xs / ring-1 / mobile shadow-xl separators between regions.
+ */
+body.fi-chrome-theme-shamar .fi-topbar,
+body.fi-chrome-theme-shamar .fi-topbar-ctn,
+body.fi-chrome-theme-shamar .fi-sidebar,
+body.fi-chrome-theme-shamar .fi-sidebar-header,
+body.fi-chrome-theme-shamar .fi-sidebar-header-ctn,
+body.fi-chrome-theme-shamar .fi-main,
+body.fi-chrome-theme-shamar .fi-main-ctn,
+body.fi-chrome-theme-shamar .fi-layout,
+body[data-fi-chrome-theme='shamar'] .fi-topbar,
+body[data-fi-chrome-theme='shamar'] .fi-topbar-ctn,
+body[data-fi-chrome-theme='shamar'] .fi-sidebar,
+body[data-fi-chrome-theme='shamar'] .fi-sidebar-header,
+body[data-fi-chrome-theme='shamar'] .fi-sidebar-header-ctn,
+body[data-fi-chrome-theme='shamar'] .fi-main,
+body[data-fi-chrome-theme='shamar'] .fi-main-ctn,
+body[data-fi-chrome-theme='shamar'] .fi-layout {
+  background-color: var(--fi-chrome-shell-bg);
+  border-top: 0;
+  border-bottom: 0;
+  border-inline-end: 0;
+  border-inline-start: 0;
+  box-shadow: none;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+}
+
+/* Open mobile drawer: still flat (Filament adds shadow-xl + ring-1 when open). */
+body.fi-chrome-theme-shamar .fi-sidebar.fi-sidebar-open,
+body[data-fi-chrome-theme='shamar'] .fi-sidebar.fi-sidebar-open {
+  box-shadow: none;
+  --tw-ring-shadow: 0 0 #0000;
+}

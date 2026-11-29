@@ -1,0 +1,201 @@
+<div>
+    @php
+        use Filament\Enums\GlobalSearchPosition;
+        use Illuminate\Support\Facades\Vite;
+
+        $navigation = filament()->getNavigation();
+        $isRtl = __('filament-panels::layout.direction') === 'rtl';
+        $isSidebarCollapsibleOnDesktop = filament()->isSidebarCollapsibleOnDesktop();
+        $isSidebarFullyCollapsibleOnDesktop = filament()->isSidebarFullyCollapsibleOnDesktop();
+        $hasNavigation = filament()->hasNavigation();
+        $hasTopbar = filament()->hasTopbar();
+        $hasTenantMenu = filament()->hasTenancy() && filament()->hasTenantMenu();
+        $hasGlobalSearchInSidebar = filament()->isGlobalSearchEnabled() && filament()->getGlobalSearchPosition() === GlobalSearchPosition::Sidebar;
+
+        $cspNonce = Vite::cspNonce();
+    @endphp
+
+    {{-- format-ignore-start --}}
+    <div
+        x-data="filamentSidebar({
+            {{--
+              Only treat the desktop sidebar as "top-navigation hidden" when the
+              column is truly offcanvas (Filament TOP, or APP_INVERSE with empty
+              secondary). APP / APP_INVERSE still show chrome top nav *and* a
+              clickable desktop sidebar — passing chromeShowsTopNav here set
+              Alpine isHidden → inert and made every sidebar link dead.
+            --}}
+            hasTopNavigation: @js(filament()->hasTopNavigation() || ($sidebarOffcanvas ?? false)),
+            isSidebarCollapsibleOnDesktop: @js($isSidebarCollapsibleOnDesktop),
+            isSidebarFullyCollapsibleOnDesktop: @js($isSidebarFullyCollapsibleOnDesktop),
+        })"
+        @if ($isSidebarCollapsibleOnDesktop || $isSidebarFullyCollapsibleOnDesktop)
+            x-cloak
+        @else
+            x-cloak="-lg"
+        @endif
+        x-bind:class="{ 'fi-sidebar-open': $store.sidebar.isOpen }"
+        x-bind:inert="isHidden"
+        x-effect="focusInitialNavigation()"
+        x-on:keydown.tab="handleTab($event)"
+        x-on:keydown.escape.document="handleEscape($event)"
+        id="fi-main-sidebar"
+        class="fi-sidebar fi-main-sidebar"
+    >
+        {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::SIDEBAR_START) }}
+
+        <div class="fi-sidebar-header-ctn">
+            <header
+                class="fi-sidebar-header"
+            >
+                @if ((! $hasTopbar) && $isSidebarCollapsibleOnDesktop)
+                    <x-filament::icon-button
+                        color="gray"
+                        :icon="$isRtl ? \Filament\Support\Icons\Heroicon::OutlinedChevronLeft : \Filament\Support\Icons\Heroicon::OutlinedChevronRight"
+                        {{-- @deprecated Use `PanelsIconAlias::SIDEBAR_EXPAND_BUTTON_RTL` instead of `PanelsIconAlias::SIDEBAR_EXPAND_BUTTON` for RTL. --}}
+                        :icon-alias="
+                            $isRtl
+                            ? [
+                                \Filament\View\PanelsIconAlias::SIDEBAR_EXPAND_BUTTON_RTL,
+                                \Filament\View\PanelsIconAlias::SIDEBAR_EXPAND_BUTTON,
+                            ]
+                            : \Filament\View\PanelsIconAlias::SIDEBAR_EXPAND_BUTTON
+                        "
+                        icon-size="lg"
+                        :label="__('filament-panels::layout.actions.sidebar.expand.label')"
+                        x-cloak
+                        x-data="{}"
+                        aria-controls="fi-main-sidebar"
+                        x-bind:aria-expanded="$store.sidebar.isOpen"
+                        x-on:click="$store.sidebar.open()"
+                        x-show="! $store.sidebar.isOpen"
+                        class="fi-sidebar-open-collapse-sidebar-btn"
+                    />
+                @endif
+
+                @if ((! $hasTopbar) && ($isSidebarCollapsibleOnDesktop || $isSidebarFullyCollapsibleOnDesktop))
+                    <x-filament::icon-button
+                        color="gray"
+                        :icon="$isRtl ? \Filament\Support\Icons\Heroicon::OutlinedChevronRight : \Filament\Support\Icons\Heroicon::OutlinedChevronLeft"
+                        {{-- @deprecated Use `PanelsIconAlias::SIDEBAR_COLLAPSE_BUTTON_RTL` instead of `PanelsIconAlias::SIDEBAR_COLLAPSE_BUTTON` for RTL. --}}
+                        :icon-alias="
+                            $isRtl
+                            ? [
+                                \Filament\View\PanelsIconAlias::SIDEBAR_COLLAPSE_BUTTON_RTL,
+                                \Filament\View\PanelsIconAlias::SIDEBAR_COLLAPSE_BUTTON,
+                            ]
+                            : \Filament\View\PanelsIconAlias::SIDEBAR_COLLAPSE_BUTTON
+                        "
+                        icon-size="lg"
+                        :label="__('filament-panels::layout.actions.sidebar.collapse.label')"
+                        x-cloak
+                        x-data="{}"
+                        aria-controls="fi-main-sidebar"
+                        x-bind:aria-expanded="$store.sidebar.isOpen"
+                        x-on:click="$store.sidebar.close()"
+                        x-show="$store.sidebar.isOpen"
+                        class="fi-sidebar-close-collapse-sidebar-btn"
+                    />
+                @endif
+
+                {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::SIDEBAR_LOGO_BEFORE) }}
+
+                <div
+                    @if ($isSidebarCollapsibleOnDesktop || $isSidebarFullyCollapsibleOnDesktop)
+                        x-show="$store.sidebar.isOpen"
+                    @endif
+                    class="fi-sidebar-header-logo-ctn"
+                >
+                    @if ($homeUrl = filament()->getHomeUrl())
+                        <a {{ \Filament\Support\generate_href_html($homeUrl) }}>
+                            <x-filament-panels::logo />
+                        </a>
+                    @else
+                        <x-filament-panels::logo />
+                    @endif
+                </div>
+
+                {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::SIDEBAR_LOGO_AFTER) }}
+            </header>
+        </div>
+
+        @if ($hasTenantMenu || $hasGlobalSearchInSidebar)
+            <div
+                @if ((! $hasTenantMenu) && ($isSidebarCollapsibleOnDesktop || $isSidebarFullyCollapsibleOnDesktop))
+                    x-show="$store.sidebar.isOpen"
+                @endif
+                class="fi-sidebar-header-controls"
+            >
+                @if ($hasTenantMenu)
+                    <x-filament-panels::tenant-menu />
+                @endif
+
+                @if ($hasGlobalSearchInSidebar)
+                    <div
+                        @if ($isSidebarCollapsibleOnDesktop || $isSidebarFullyCollapsibleOnDesktop)
+                            x-show="$store.sidebar.isOpen"
+                        @endif
+                    >
+                        @livewire(Filament\Livewire\GlobalSearch::class)
+                    </div>
+                @endif
+            </div>
+        @endif
+
+        <nav
+            aria-label="{{ __('filament-panels::layout.navigation.label') }}"
+            @class([
+                'fi-sidebar-nav',
+                'fi-chrome-sidebar-nav-host',
+                $chromeTheme?->sidebar() ?? null,
+            ])
+            data-fi-chrome-sidebar-offcanvas="{{ ($sidebarOffcanvas ?? false) ? 'true' : 'false' }}"
+        >
+            {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::SIDEBAR_NAV_START) }}
+
+            {{-- Filament Chrome replaces stock group list with mode-aware nav. --}}
+            <x-filament-chrome::sidebar-nav
+                :layout="$chromeLayout"
+                :theme="$chromeTheme"
+                class="fi-sidebar-nav-groups"
+            />
+
+            <div
+                hidden
+                data-fi-chrome-bootstrap
+                data-fi-chrome-sidebar-offcanvas="{{ ($sidebarOffcanvas ?? false) ? 'true' : 'false' }}"
+                data-fi-chrome-nav="{{ $chromeLayout->navigationType->value }}"
+                data-fi-chrome-theme="{{ $chromeTheme?->id() ?? 'default' }}"
+                data-fi-chrome-side-nav-mode="{{ $chromeLayout->sideNavMode->value }}"
+            ></div>
+
+            {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::SIDEBAR_NAV_END) }}
+        </nav>
+
+        @php
+            $isAuthenticated = filament()->auth()->check();
+            $hasDatabaseNotificationsInSidebar = filament()->hasDatabaseNotifications() && filament()->getDatabaseNotificationsPosition() === \Filament\Enums\DatabaseNotificationsPosition::Sidebar;
+            $hasUserMenuInSidebar = filament()->hasUserMenu() && filament()->getUserMenuPosition() === \Filament\Enums\UserMenuPosition::Sidebar;
+            $shouldRenderFooter = $isAuthenticated && ($hasDatabaseNotificationsInSidebar || $hasUserMenuInSidebar);
+        @endphp
+
+        @if ($shouldRenderFooter)
+            <div class="fi-sidebar-footer">
+                @if ($hasDatabaseNotificationsInSidebar)
+                    @livewire(filament()->getDatabaseNotificationsLivewireComponent(), [
+                        'lazy' => filament()->hasLazyLoadedDatabaseNotifications(),
+                    ])
+                @endif
+
+                @if ($hasUserMenuInSidebar)
+                    <x-filament-panels::user-menu />
+                @endif
+            </div>
+        @endif
+
+        {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::SIDEBAR_FOOTER) }}
+    </div>
+    {{-- format-ignore-end --}}
+
+    <x-filament-actions::modals />
+</div>

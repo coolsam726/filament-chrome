@@ -1,0 +1,360 @@
+/**
+ * Filament Chrome — base layout helpers.
+ * Themes layer visual chrome; this file owns treeline, accordion, offcanvas, more-overflow.
+ */
+
+:root {
+  --fi-chrome-nav-tree-line: color-mix(in srgb, var(--primary-500, #6366f1) 18%, transparent);
+  --fi-chrome-accent: var(--primary-600, #4f46e5);
+}
+
+/* Hide desktop sidebar when offcanvas is active (TOP always; APP_INVERSE when secondary empty). */
+@media (min-width: 1024px) {
+  /* Hide the Livewire wrapper (outer div) and the sidebar itself so no gutter remains. */
+  [data-fi-chrome-sidebar-offcanvas='true'] .fi-layout > div:has(> .fi-sidebar),
+  [data-fi-chrome-sidebar-offcanvas='true'] .fi-sidebar,
+  [data-fi-chrome-sidebar-offcanvas='true'] .fi-main-ctn > .fi-sidebar,
+  body[data-fi-chrome-sidebar-offcanvas='true'] .fi-layout > div:has(> .fi-sidebar),
+  body[data-fi-chrome-sidebar-offcanvas='true'] .fi-sidebar {
+    display: none !important;
+  }
+
+  /*
+   * Let the content column fill the row. Do NOT zero `.fi-main` margin-inline-start —
+   * Filament centers max-width content with `mx-auto`; overriding the start margin
+   * left-aligns pages when APP_INVERSE has no secondary sidebar (e.g. Dashboard).
+   */
+  [data-fi-chrome-sidebar-offcanvas='true'] .fi-main-ctn,
+  body[data-fi-chrome-sidebar-offcanvas='true'] .fi-main-ctn {
+    width: 100%;
+  }
+
+  [data-fi-chrome-sidebar-offcanvas='true'] .fi-main,
+  body[data-fi-chrome-sidebar-offcanvas='true'] .fi-main {
+    margin-inline: auto;
+  }
+}
+
+/* Nav item base */
+.fi-chrome-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.fi-chrome-nav-item:hover {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+/*
+ * Default theme active nav — Filament stock look (gray wash + primary label/icon).
+ * Scoped so Shamar/Harbor theme packs keep their custom active pills.
+ * Blade already emits fi-chrome-nav-active; DefaultTheme also appends fi-active.
+ */
+:is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default'])
+  .fi-chrome-nav-item:is(.fi-chrome-nav-active, .fi-active):not(summary) {
+  background-color: var(--gray-100, #f3f4f6);
+  color: var(--primary-700, #4338ca);
+}
+
+:is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default'])
+  .fi-chrome-nav-item:is(.fi-chrome-nav-active, .fi-active):not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+  color: var(--primary-700, #4338ca);
+}
+
+/* Active parent / group header: primary icon only — no wash (Filament parity). */
+:is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default'])
+  details.fi-chrome-nav-group-collapsible
+  > summary.fi-chrome-nav-item:is(.fi-chrome-nav-active, .fi-active)
+  :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+  color: var(--primary-600, #4f46e5);
+}
+
+html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default'])
+  .fi-chrome-nav-item:is(.fi-chrome-nav-active, .fi-active):not(summary) {
+  background-color: rgb(255 255 255 / 0.05);
+  color: var(--primary-400, #818cf8);
+}
+
+html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default'])
+  .fi-chrome-nav-item:is(.fi-chrome-nav-active, .fi-active):not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default'])
+  details.fi-chrome-nav-group-collapsible
+  > summary.fi-chrome-nav-item:is(.fi-chrome-nav-active, .fi-active)
+  :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+  color: var(--primary-400, #818cf8);
+}
+
+@media (hover: hover) {
+  :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default'])
+    .fi-chrome-nav-item:is(.fi-chrome-nav-active, .fi-active):not(summary):hover {
+    background-color: var(--gray-100, #f3f4f6);
+  }
+
+  html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default'])
+    .fi-chrome-nav-item:is(.fi-chrome-nav-active, .fi-active):not(summary):hover {
+    background-color: rgb(255 255 255 / 0.05);
+  }
+}
+
+.fi-chrome-nav-group-label,
+.fi-chrome-nav-subgroup-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+.fi-chrome-nav-group {
+  margin-bottom: 0.125rem;
+}
+
+/*
+ * Filament's `.fi-sidebar-nav-groups` applies gap-y-7 (~1.75rem) between stock
+ * groups. Chrome reuses that class on the nav root, so override to compact L1
+ * density (Shamar/Savannabits). Prefer flex gap over sibling margins so theme
+ * utilities cannot leave SIDE spacing broken or compounding.
+ */
+.fi-chrome-sidebar-nav,
+.fi-chrome-sidebar-nav.fi-sidebar-nav-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  row-gap: 0.125rem;
+}
+
+.fi-chrome-sidebar-nav > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0;
+}
+
+/* Accordion */
+.fi-chrome-nav-group-collapsible > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.fi-chrome-nav-group-collapsible > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fi-chrome-nav-chevron {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  opacity: 0.55;
+  transition: transform 0.15s ease;
+}
+
+.fi-chrome-nav-label {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fi-chrome-nav-group-collapsible[open] > summary .fi-chrome-nav-chevron {
+  transform: rotate(180deg);
+}
+
+/* Treeline */
+.fi-chrome-nav-tree {
+  --fi-chrome-nav-tree-line: color-mix(in srgb, var(--primary-500, #6366f1) 22%, transparent);
+  position: relative;
+  margin-inline-start: 0.75rem;
+  padding-inline-start: 0.75rem;
+  padding-bottom: 0.5rem;
+  margin-top: 0.375rem;
+  padding-top: 0.125rem;
+  border-left: 1px solid transparent;
+}
+
+.fi-chrome-nav-tree--active,
+.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree {
+  --fi-chrome-nav-tree-line: var(--fi-chrome-accent, var(--primary-600, #4f46e5));
+}
+
+.fi-chrome-nav-tree > .fi-chrome-nav-item {
+  position: relative;
+}
+
+.fi-chrome-nav-tree > .fi-chrome-nav-item::before {
+  content: '';
+  position: absolute;
+  left: -0.75rem;
+  top: 50%;
+  width: 0.5rem;
+  border-top: 1px solid var(--fi-chrome-nav-tree-line);
+  pointer-events: none;
+}
+
+.fi-chrome-nav-tree > * {
+  position: relative;
+}
+
+.fi-chrome-nav-tree > *::after {
+  content: '';
+  position: absolute;
+  left: calc(-0.75rem - 1px);
+  top: 0;
+  bottom: -0.125rem;
+  width: 1px;
+  background: var(--fi-chrome-nav-tree-line);
+  pointer-events: none;
+}
+
+.fi-chrome-nav-tree > :last-child::after {
+  bottom: auto;
+  height: calc(50% + 1px);
+}
+
+.fi-chrome-nav-tree > .fi-chrome-nav-item:last-child::before {
+  left: calc(-0.75rem - 1px);
+  top: 50%;
+  width: calc(0.5rem + 1px);
+  height: 1px;
+  border: 0;
+  background: var(--fi-chrome-nav-tree-line);
+}
+
+.fi-chrome-nav-group-collapsible > .fi-chrome-nav-tree > :first-child::after {
+  top: -0.125rem;
+}
+
+.fi-chrome-nav-group-collapsible > .fi-chrome-nav-tree > :first-child:last-child::after {
+  height: calc(50% + 0.125rem + 1px);
+}
+
+/* Top "More" overflow stubs */
+.fi-chrome-top-nav {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/*
+ * Consume remaining topbar space (between logo and end actions). Without flex:1,
+ * the nav sizes to its content, so track.clientWidth ≈ item sum and the More
+ * reserve falsely overflows the last L1 even when everything fits.
+ * Also override Filament `.fi-topbar-nav-groups { flex-wrap }` — overflow uses More.
+ */
+.fi-topbar .fi-chrome-top-nav.fi-topbar-nav-groups {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.fi-chrome-top-nav__items {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Natural widths for overflow measurement (must not shrink into the track). */
+.fi-chrome-top-nav__item {
+  flex: 0 0 auto;
+}
+
+/* APP / APP_INVERSE keep the same compact L1 rhythm (explicit for clarity). */
+.fi-chrome-sidebar-nav--app,
+.fi-chrome-sidebar-nav--inverse,
+.fi-chrome-sidebar-nav--side,
+.fi-chrome-sidebar-nav--top-mobile {
+  gap: 0.125rem;
+  row-gap: 0.125rem;
+}
+
+/*
+ * Icon sizing must live in package CSS. Filament's published theme does not
+ * include arbitrary Tailwind utilities (h-4/w-4/shrink-0), and
+ * `svg { width/height: 100% }` without a definite wrap size lets Heroicons
+ * expand to nearly the full sidebar width in a flex row.
+ */
+.fi-chrome-nav-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+  width: 1.25rem; /* ~20px — matches Filament fi-size-md / h-5 */
+  height: 1.25rem;
+}
+
+.fi-chrome-nav-icon-wrap--sm {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.fi-chrome-nav-icon-wrap .fi-icon,
+.fi-chrome-nav-icon-wrap svg,
+.fi-chrome-nav-icon {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100%;
+  max-height: 100%;
+  flex-shrink: 0;
+}
+
+.fi-chrome-top-nav__item.is-overflow-hidden {
+  display: none !important;
+}
+
+.fi-chrome-top-nav__more {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.fi-chrome-top-nav__more[hidden] {
+  display: none !important;
+}
+
+.fi-chrome-top-nav__more-menu {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 0.25rem);
+  min-width: 12rem;
+  padding: 0.35rem;
+  border-radius: 0.5rem;
+  background: var(--color-white, #fff);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 12%);
+  z-index: 40;
+}
+
+.dark .fi-chrome-top-nav__more-menu {
+  background: var(--gray-900, #111827);
+}
+
+.fi-chrome-top-nav__more-menu[hidden] {
+  display: none !important;
+}
+
+.fi-chrome-top-nav__more-menu .fi-chrome-top-nav__more-item {
+  display: block;
+  width: 100%;
+}
+
+.fi-chrome-top-nav__more-menu .fi-chrome-nav-item {
+  width: 100%;
+}
