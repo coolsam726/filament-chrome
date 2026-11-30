@@ -2,12 +2,13 @@
  * SoftFloatingTheme — Soft Floating / Soft UI chrome.
  * Scoped to body.fi-chrome-theme-soft-floating / data-fi-chrome-theme=soft-floating.
  *
- * Light tokens from the authoritative HTML mock; dark from Soft Floating collage panel
- * (docs/moodboards/dark/01-soft-floating.png). Not hard neo-brutal (no orange accent,
- * no hard offset shadows, no 0 radius, no monospace UI font).
+ * Light tokens from the authoritative HTML mock; dark is a more vivid reading of the
+ * Soft Floating collage panel (docs/moodboards/dark/01-soft-floating.png) — lifted
+ * surfaces, richer periwinkle accent, clearer active wash, stronger soft elevation.
+ * Not hard neo-brutal / not Midnight Glass.
  *
  * Do NOT hardcode --fi-chrome-accent on the body — branding / plugin->accent() win.
- * Fallback #5B5BF0 (light) / #888DF2 (dark) lives on property usages.
+ * Fallback #5B5BF0 (light) / #9B9FFF (dark) on usages.
  */
 
 /* Shared non-color chrome (both modes) */
@@ -44,23 +45,28 @@ html:not(.dark) body[data-fi-chrome-theme='soft-floating'] {
   background-color: var(--fi-chrome-shell-bg);
 }
 
-/* —— Dark (Soft Floating collage panel) —— */
+/*
+ * —— Dark (Soft Floating collage, more vivid reading) ——
+ * Moodboard docs/moodboards/dark/01-soft-floating.png remains the silhouette
+ * reference; chroma/contrast are lifted so surfaces + periwinkle read clearer
+ * (still soft elevation — not Midnight Glass / neon glow).
+ */
 html.dark body.fi-chrome-theme-soft-floating,
 html.dark body[data-fi-chrome-theme='soft-floating'] {
-  --fi-chrome-canvas: #12121e;
-  --fi-chrome-surface: #1c1c2b;
-  --fi-chrome-stroke: #2a2a3c;
-  --fi-chrome-border: #2a2a3c;
-  --fi-chrome-text: #f0f0f8;
-  --fi-chrome-text-inverted: #12121e;
-  --fi-chrome-text-muted: #71718a;
-  --fi-chrome-text-label: #71718a;
-  --fi-chrome-nav-inactive: #71718a;
-  --fi-chrome-nav-active-bg: #2b2b45;
-  --fi-chrome-nav-active-text: #c8caf8;
-  --fi-chrome-soft-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
-  --fi-chrome-card-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
-  --fi-chrome-search-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --fi-chrome-canvas: #0e0e1a;
+  --fi-chrome-surface: #24243a;
+  --fi-chrome-stroke: #3a3a58;
+  --fi-chrome-border: #3a3a58;
+  --fi-chrome-text: #f5f5ff;
+  --fi-chrome-text-inverted: #0e0e1a;
+  --fi-chrome-text-muted: #9a9ab8;
+  --fi-chrome-text-label: #8b8ba8;
+  --fi-chrome-nav-inactive: #8e8eaa;
+  --fi-chrome-nav-active-bg: #353568;
+  --fi-chrome-nav-active-text: #d8daff;
+  --fi-chrome-soft-shadow: 0 10px 36px rgba(12, 12, 40, 0.55), 0 0 0 1px rgba(155, 159, 255, 0.06);
+  --fi-chrome-card-shadow: 0 8px 24px rgba(12, 12, 40, 0.42), 0 0 0 1px rgba(155, 159, 255, 0.04);
+  --fi-chrome-search-shadow: 0 2px 12px rgba(12, 12, 40, 0.35);
   --fi-chrome-shell-bg: var(--fi-chrome-canvas);
   color: var(--fi-chrome-text);
   background-color: var(--fi-chrome-shell-bg);
@@ -121,11 +127,15 @@ body[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
     overflow: hidden;
   }
 
+  /*
+   * Floating topbar occupies: 0.75rem margin + --topbar-height + 0.75rem gap
+   * before the sidebar card (matches side/bottom float rhythm).
+   */
   body.fi-body-has-topbar.fi-chrome-theme-soft-floating .fi-sidebar,
   body.fi-body-has-topbar[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
-    top: calc(var(--topbar-height, 4rem) + 0.75rem);
-    height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem);
-    max-height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem);
+    top: calc(var(--topbar-height, 4rem) + 1.5rem);
+    height: calc(100dvh - var(--topbar-height, 4rem) - 2.25rem);
+    max-height: calc(100dvh - var(--topbar-height, 4rem) - 2.25rem);
   }
 
   body.fi-chrome-theme-soft-floating .fi-sidebar .fi-sidebar-nav,
@@ -144,17 +154,31 @@ body[data-fi-chrome-theme='soft-floating'] .fi-sidebar.fi-sidebar-open {
   box-shadow: var(--fi-chrome-soft-shadow);
 }
 
-/* Topbar — soft, borderless; search-friendly */
-body.fi-chrome-theme-soft-floating .fi-topbar,
+/*
+ * Floating topbar card — same surface / soft shadow / radius language as the
+ * sidebar. Outer ctn stays canvas-transparent with inset padding so the bar
+ * reads as a floating pill over the shell (not full-bleed flush).
+ */
 body.fi-chrome-theme-soft-floating .fi-topbar-ctn,
-body[data-fi-chrome-theme='soft-floating'] .fi-topbar,
 body[data-fi-chrome-theme='soft-floating'] .fi-topbar-ctn {
-  min-height: 4rem;
-  height: 4rem;
   background-color: transparent;
   color: var(--fi-chrome-text);
   border-bottom: none;
   box-shadow: none;
+  padding: 0.75rem 0.75rem 0;
+  min-height: 0;
+  height: auto;
+}
+
+body.fi-chrome-theme-soft-floating .fi-topbar,
+body[data-fi-chrome-theme='soft-floating'] .fi-topbar {
+  min-height: 4rem;
+  height: 4rem;
+  background-color: var(--fi-chrome-surface);
+  color: var(--fi-chrome-text);
+  border-bottom: none;
+  border-radius: var(--fi-chrome-sidebar-radius);
+  box-shadow: var(--fi-chrome-soft-shadow);
 }
 
 body.fi-chrome-theme-soft-floating .fi-logo,
@@ -220,7 +244,7 @@ html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item:h
 
 html.dark body.fi-chrome-theme-soft-floating .fi-chrome-nav-item:hover,
 html.dark body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item:hover {
-  background: color-mix(in srgb, var(--fi-chrome-accent, var(--primary-500, #888df2)) 12%, transparent);
+  background: color-mix(in srgb, var(--fi-chrome-accent, var(--primary-500, #9b9fff)) 14%, transparent);
   color: var(--fi-chrome-text);
 }
 
@@ -302,15 +326,17 @@ html.dark body.fi-chrome-theme-soft-floating details.fi-chrome-nav-group-collaps
   :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
 html.dark body[data-fi-chrome-theme='soft-floating'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
   :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
-  color: var(--fi-chrome-accent, var(--primary-500, #888df2));
+  color: var(--fi-chrome-accent, var(--primary-500, #9b9fff));
 }
 
 body.fi-chrome-theme-soft-floating .fi-chrome-nav-tree,
 body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-tree {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  row-gap: 0.25rem;
+  /* Keep airy spacing; chrome.css treeline rails bridge via this variable. */
+  --fi-chrome-nav-tree-row-gap: 0.25rem;
+  gap: var(--fi-chrome-nav-tree-row-gap);
+  row-gap: var(--fi-chrome-nav-tree-row-gap);
   --fi-chrome-nav-tree-line: color-mix(in srgb, var(--fi-chrome-text-muted) 45%, transparent);
 }
 
@@ -325,16 +351,19 @@ html.dark body.fi-chrome-theme-soft-floating .fi-chrome-nav-tree--active,
 html.dark body.fi-chrome-theme-soft-floating details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree,
 html.dark body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-tree--active,
 html.dark body[data-fi-chrome-theme='soft-floating'] details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree {
-  --fi-chrome-nav-tree-line: var(--fi-chrome-accent, #888df2);
+  --fi-chrome-nav-tree-line: var(--fi-chrome-accent, #9b9fff);
 }
 
-/* Soft search / inputs in topbar */
+/*
+ * Soft search / inputs in topbar — recessed on the floating surface card
+ * (canvas wash) so the field still reads as a control.
+ */
 body.fi-chrome-theme-soft-floating .fi-topbar input,
 body.fi-chrome-theme-soft-floating .fi-global-search-field input,
 body[data-fi-chrome-theme='soft-floating'] .fi-topbar input,
 body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field input {
   border-radius: 999px;
-  background-color: var(--fi-chrome-surface);
+  background-color: var(--fi-chrome-canvas);
   color: var(--fi-chrome-text);
   border: 0;
   box-shadow: var(--fi-chrome-search-shadow);

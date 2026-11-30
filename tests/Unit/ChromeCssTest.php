@@ -200,6 +200,19 @@ it('draws horizontal treeline branches for nested accordion group rows', functio
         ->and($css)->toContain('background: var(--fi-chrome-nav-tree-line)');
 });
 
+it('bridges treeline vertical rails through flex row-gap between nav items', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('--fi-chrome-nav-tree-row-gap: 0px')
+        // Soft Floating (and others) set the gap var; rails extend by max(0.125rem, gap).
+        ->and($css)->toContain('bottom: calc(-1 * max(0.125rem, var(--fi-chrome-nav-tree-row-gap, 0px)))')
+        // Must not rely on a fixed -0.125rem alone (breaks when themes add airy gap).
+        ->and($css)->not->toMatch(
+            '/\.fi-chrome-nav-tree > \*::after[^{]*\{[^}]*bottom:\s*-0\.125rem;/s'
+        );
+});
+
 it('caps the outer vertical rail at the last L2 summary when nested L3 is open', function () {
     $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
 
@@ -300,10 +313,11 @@ it('scopes Soft Floating light mock under html:not(.dark) and Soft Floating dark
         ->and($css)->toContain('--fi-chrome-nav-radius: 12px')
         ->and($css)->toContain('--fi-chrome-sidebar-radius: 20px')
         ->and($css)->toContain('html.dark body.fi-chrome-theme-soft-floating')
-        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-canvas:\s*#12121e/s')
-        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-surface:\s*#1c1c2b/s')
-        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-nav-active-bg:\s*#2b2b45/s')
-        ->and($css)->toContain('#888df2')
+        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-canvas:\s*#0e0e1a/s')
+        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-surface:\s*#24243a/s')
+        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-nav-active-bg:\s*#353568/s')
+        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-nav-active-text:\s*#d8daff/s')
+        ->and($css)->toContain('#9b9fff')
         ->and($css)->toContain('background-color: var(--fi-chrome-nav-active-bg)')
         ->and($css)->toContain('color: var(--fi-chrome-nav-active-text)')
         ->and($css)->toContain('min-height: 4rem')
@@ -311,12 +325,22 @@ it('scopes Soft Floating light mock under html:not(.dark) and Soft Floating dark
         // Floating sidebar card must be viewport-capped sticky (not height:100% of a tall parent).
         ->and($css)->toContain('position: sticky')
         ->and($css)->toContain('top: 0.75rem')
-        ->and($css)->toContain('top: calc(var(--topbar-height, 4rem) + 0.75rem)')
+        // Floating topbar + gap before sidebar card.
+        ->and($css)->toContain('top: calc(var(--topbar-height, 4rem) + 1.5rem)')
         ->and($css)->toContain('height: calc(100dvh - 1.5rem)')
         ->and($css)->toContain('max-height: calc(100dvh - 1.5rem)')
-        ->and($css)->toContain('height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem)')
+        ->and($css)->toContain('height: calc(100dvh - var(--topbar-height, 4rem) - 2.25rem)')
         ->and($css)->toContain('overflow: hidden')
         ->and($css)->toContain('overflow-y: auto')
+        // Floating topbar card (surface + soft shadow + inset ctn padding).
+        ->and($css)->toContain('.fi-topbar-ctn')
+        ->and($css)->toContain('padding: 0.75rem 0.75rem 0')
+        ->and($css)->toMatch(
+            '/\.fi-topbar\s*\{[^}]*background-color:\s*var\(--fi-chrome-surface\)/s'
+        )
+        ->and($css)->toMatch(
+            '/\.fi-topbar\s*\{[^}]*border-radius:\s*var\(--fi-chrome-sidebar-radius\)/s'
+        )
         ->and($css)->not->toContain('height: calc(100% - 1.5rem)')
         ->and($css)->not->toContain('#ff4d00')
         ->and($css)->not->toContain('#FF4D00')
@@ -330,7 +354,8 @@ it('scopes Soft Floating light mock under html:not(.dark) and Soft Floating dark
         ->and($css)->toMatch(
             '/\.fi-chrome-top-nav__dropdown-panel,[^{]*\.fi-chrome-top-nav__more-menu[^{]*\{[^}]*gap:\s*0\.375rem/s'
         )
+        ->and($css)->toContain('--fi-chrome-nav-tree-row-gap: 0.25rem')
         ->and($css)->toMatch(
-            '/\.fi-chrome-nav-tree\s*\{[^}]*gap:\s*0\.25rem/s'
+            '/\.fi-chrome-nav-tree\s*\{[^}]*gap:\s*var\(--fi-chrome-nav-tree-row-gap\)/s'
         );
 });

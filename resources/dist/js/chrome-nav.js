@@ -2,6 +2,7 @@
  * Filament Chrome navigation helpers:
  * - Exclusive accordion inside [data-fi-chrome-nav-accordion]
  * - Top "More" overflow for .fi-chrome-top-nav
+ * - Scroll sidebar active item into view on load / Livewire navigate
  * - Sync body[data-fi-chrome-sidebar-offcanvas] from bootstrap / Livewire events
  */
 (function () {
@@ -11,6 +12,10 @@
   var ACCORDION_SELECTOR = '[data-fi-chrome-nav-accordion]';
   var ACTIVE_SELECTOR =
     '.fi-chrome-nav-active, .is-active, .shamar-nav-active, .fi-active';
+  var SIDEBAR_SCROLLPORT_SELECTOR =
+    '.fi-sidebar .fi-sidebar-nav, .fi-sidebar .fi-chrome-sidebar-nav-host';
+  var ACTIVE_IN_SIDEBAR_SELECTOR =
+    '.fi-chrome-nav-active, .is-active, .shamar-nav-active, .fi-active, [aria-current="page"], [aria-current="true"]';
   var armTimer = 0;
   var layoutingTopMore = false;
   /** Suppress MutationObserver→layout feedback while we portal/rebuild More. */
@@ -19,6 +24,12 @@
   var moreMenuSeq = 0;
   /** @type {WeakMap<Element, string>|null} */
   var lastOverflowSig = typeof WeakMap === 'function' ? new WeakMap() : null;
+  /** Bumped on boot / Livewire navigate / mobile sidebar open — scroll runs once per token. */
+  var scrollActiveToken = 0;
+  var lastScrollActiveToken = -1;
+  /** User scrolled the sidebar; skip auto-scroll until the next navigation token. */
+  var userTouchedSidebarScroll = false;
+  var sidebarScrollBound = false;
 
   function accordionRoot(el) {
     return el && el.closest ? el.closest(ACCORDION_SELECTOR) : null;
@@ -128,6 +139,180 @@
     });
   }
 
+  function requestScrollActiveIntoView() {
+    scrollActiveToken += 1;
+    userTouchedSidebarScroll = false;
+  }
+
+  function expandAncestorDetails(el) {
+    var node = el && el.parentElement;
+    while (node && node !== document.documentElement) {
+      if (node.tagName === 'DETAILS' && !node.open) {
+        node.open = true;
+      }
+      node = node.parentElement;
+    }
+  }
+
+  function sidebarAllowsAutoScroll(sidebar) {
+    if (!sidebar || !sidebar.isConnected) return false;
+    if (sidebar.hasAttribute('inert')) return false;
+    var style = window.getComputedStyle ? window.getComputedStyle(sidebar) : null;
+    if (style && (style.display === 'none' || style.visibility === 'hidden')) {
+      return false;
+    }
+    // Mobile / offcanvas drawer: only when open.
+    if (
+      sidebar.classList.contains('fi-sidebar-open') ||
+      window.matchMedia('(min-width: 1024px)').matches
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Prefer a leaf active item over an ancestor summary that only marks the
+   * active branch (isActiveBranch).
+   */
+  function findActiveSidebarNavItem(scrollport) {
+    if (!scrollport || !scrollport.querySelectorAll) return null;
+    var nodes = scrollport.querySelectorAll(ACTIVE_IN_SIDEBAR_SELECTOR);
+    var best = null;
+    Array.prototype.forEach.call(nodes, function (el) {
+      if (!el || el.nodeType !== 1) return;
+      if (el.closest && el.closest('.fi-topbar, .fi-chrome-top-nav__more-menu')) {
+        return;
+      }
+      // Skip group summaries when a descendant leaf also carries active.
+      if (
+        el.matches &&
+        el.matches('summary') &&
+        el.parentElement &&
+        el.parentElement.querySelector(
+          '.fi-chrome-nav-tree ' + ACTIVE_IN_SIDEBAR_SELECTOR,
+        )
+      ) {
+        return;
+      }
+      best = el;
+    });
+    return best;
+  }
+
+  function isFullyVisibleInScrollport(el, scrollport) {
+    if (!el || !scrollport) return true;
+    var er = el.getBoundingClientRect();
+    var cr = scrollport.getBoundingClientRect();
+    return er.top >= cr.top - 1 && er.bottom <= cr.bottom + 1;
+  }
+
+  function scrollItemIntoSidebar(el, scrollport) {
+    if (!el || typeof el.scrollIntoView !== 'function') return;
+    expandAncestorDetails(el);
+    // Let <details> open + accordion normalize settle before measuring.
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (userTouchedSidebarScroll) return;
+        el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        if (!isFullyVisibleInScrollport(el, scrollport)) {
+          el.scrollIntoView({ block: 'center', inline: 'nearest' });
+        }
+      });
+    });
+  }
+
+  /**
+   * Once per navigation token: expand ancestors and scroll the active chrome
+   * nav item into the sidebar scrollport (SIDE / APP / APP_INVERSE / mobile).
+   */
+  function scrollActiveNavIntoView() {
+    if (userTouchedSidebarScroll) return;
+    if (lastScrollActiveToken === scrollActiveToken) return;
+
+    var scrolledAny = false;
+    var deferred = false;
+
+    document.querySelectorAll(SIDEBAR_SCROLLPORT_SELECTOR).forEach(function (scrollport) {
+      var sidebar = scrollport.closest ? scrollport.closest('.fi-sidebar') : null;
+      if (!sidebarAllowsAutoScroll(sidebar)) {
+        // Allow a later open (mobile drawer) to retry this token.
+        deferred = true;
+        return;
+      }
+      var active = findActiveSidebarNavItem(scrollport);
+      if (!active) return;
+      scrolledAny = true;
+      scrollItemIntoSidebar(active, scrollport);
+    });
+
+    // Consume the token when we scrolled, or when nothing is waiting on a
+    // closed drawer (desktop with no match / already visible hosts).
+    if (scrolledAny || !deferred) {
+      lastScrollActiveToken = scrollActiveToken;
+    }
+  }
+
+  function onSidebarUserScroll(ev) {
+    var t = ev && ev.target;
+    if (!t || !t.closest) return;
+    if (!t.closest(SIDEBAR_SCROLLPORT_SELECTOR)) return;
+    userTouchedSidebarScroll = true;
+  }
+
+  function bindSidebarScrollGuard() {
+    if (sidebarScrollBound) return;
+    sidebarScrollBound = true;
+    document.addEventListener('wheel', onSidebarUserScroll, { passive: true, capture: true });
+    document.addEventListener('touchmove', onSidebarUserScroll, { passive: true, capture: true });
+  }
+
+  function watchSidebarOpenForScroll() {
+    if (typeof MutationObserver !== 'function') return;
+    var obs = new MutationObserver(function (mutations) {
+      for (var i = 0; i < mutations.length; i += 1) {
+        var m = mutations[i];
+        if (m.type !== 'attributes' || m.attributeName !== 'class') continue;
+        var el = m.target;
+        if (
+          el &&
+          el.classList &&
+          el.classList.contains('fi-sidebar') &&
+          el.classList.contains('fi-sidebar-open')
+        ) {
+          requestScrollActiveIntoView();
+          scheduleArm();
+          return;
+        }
+      }
+    });
+    document.querySelectorAll('.fi-sidebar').forEach(function (sidebar) {
+      obs.observe(sidebar, { attributes: true, attributeFilter: ['class'] });
+    });
+    // Sidebar may morph in later — re-attach via the document observer in boot.
+    window.__fiChromeSidebarOpenObs = obs;
+  }
+
+  function observeNewSidebars(mutations) {
+    var obs = window.__fiChromeSidebarOpenObs;
+    if (!obs || !mutations) return;
+    for (var i = 0; i < mutations.length; i += 1) {
+      var added = mutations[i].addedNodes;
+      for (var j = 0; j < added.length; j += 1) {
+        var node = added[j];
+        if (!node || node.nodeType !== 1) continue;
+        if (node.classList && node.classList.contains('fi-sidebar')) {
+          obs.observe(node, { attributes: true, attributeFilter: ['class'] });
+        }
+        if (node.querySelectorAll) {
+          node.querySelectorAll('.fi-sidebar').forEach(function (sidebar) {
+            obs.observe(sidebar, { attributes: true, attributeFilter: ['class'] });
+          });
+        }
+      }
+    }
+  }
+
   function scheduleArm() {
     if (armTimer || layoutingTopMore || quietMoreActive()) return;
     armTimer = setTimeout(function () {
@@ -136,6 +321,7 @@
       armAccordion();
       syncOffcanvasFromBootstrap();
       layoutTopMore();
+      scrollActiveNavIntoView();
     }, 0);
   }
 
@@ -542,15 +728,23 @@
   }
 
   function boot() {
+    bindSidebarScrollGuard();
+    watchSidebarOpenForScroll();
+    requestScrollActiveIntoView();
     armAccordion();
     syncOffcanvasFromBootstrap();
     layoutTopMore();
+    scrollActiveNavIntoView();
     bindMoreTriggers();
     document.addEventListener('click', onSummaryClick, true);
-    document.addEventListener('livewire:navigated', scheduleArm);
+    document.addEventListener('livewire:navigated', function () {
+      requestScrollActiveIntoView();
+      scheduleArm();
+    });
     window.addEventListener('resize', scheduleArm);
     if (typeof MutationObserver === 'function') {
       var obs = new MutationObserver(function (mutations) {
+        observeNewSidebars(mutations);
         if (layoutingTopMore || quietMoreActive()) return;
         if (mutationIsMoreMenuOnly(mutations)) return;
         scheduleArm();
@@ -568,6 +762,8 @@
   window.FilamentChromeNav = {
     armAccordion: armAccordion,
     layoutTopMore: layoutTopMore,
+    scrollActiveNavIntoView: scrollActiveNavIntoView,
+    requestScrollActiveIntoView: requestScrollActiveIntoView,
     setSidebarOffcanvas: function (on) {
       var value = on ? 'true' : 'false';
       document.body && document.body.setAttribute('data-fi-chrome-sidebar-offcanvas', value);

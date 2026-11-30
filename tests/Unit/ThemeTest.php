@@ -74,6 +74,7 @@ it('exposes soft-floating brand tokens', function () {
         ->and($tokens['bodyBackground'])->toBe('#EEF0F7')
         ->and($tokens['heading'])->toBe('#1E2340')
         ->and($tokens['radius'])->toBe('16px')
-        ->and($tokens['darkPrimary'])->toBe('#888DF2')
-        ->and($tokens['darkSurface'])->toBe('#1C1C2B');
+        ->and($tokens['darkPrimary'])->toBe('#9B9FFF')
+        ->and($tokens['darkSurface'])->toBe('#24243A')
+        ->and($tokens['darkHeading'])->toBe('#F5F5FF');
 });

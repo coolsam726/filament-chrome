@@ -161,6 +161,23 @@ it('builds More overflow groups as nested accordion not static subgroup labels',
         ->and($css)->toContain('.fi-chrome-top-nav__more-menu .fi-chrome-nav-group-collapsible');
 });
 
+it('scrolls the active sidebar nav item into view on load and Livewire navigate', function () {
+    $js = file_get_contents(__DIR__ . '/../../resources/dist/js/chrome-nav.js');
+
+    expect($js)->toBeString()
+        ->and($js)->toContain('function scrollActiveNavIntoView')
+        ->and($js)->toContain('function requestScrollActiveIntoView')
+        ->and($js)->toContain('function expandAncestorDetails')
+        ->and($js)->toContain('function findActiveSidebarNavItem')
+        ->and($js)->toContain('.fi-sidebar .fi-sidebar-nav, .fi-sidebar .fi-chrome-sidebar-nav-host')
+        ->and($js)->toContain("block: 'nearest'")
+        ->and($js)->toContain("block: 'center'")
+        ->and($js)->toContain('userTouchedSidebarScroll')
+        ->and($js)->toContain('livewire:navigated')
+        ->and($js)->toContain('fi-sidebar-open')
+        ->and($js)->toContain('scrollActiveNavIntoView: scrollActiveNavIntoView');
+});
+
 it('keeps source and dist chrome-nav.js in sync', function () {
     $source = file_get_contents(__DIR__ . '/../../resources/js/chrome-nav.js');
     $dist = file_get_contents(__DIR__ . '/../../resources/dist/js/chrome-nav.js');

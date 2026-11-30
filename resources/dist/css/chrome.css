@@ -178,6 +178,11 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
  */
 .fi-chrome-nav-tree {
   position: relative;
+  /*
+   * Themes may set flex/grid gap for breathing room. Treeline ::after rails
+   * extend by this amount so the vertical line stays continuous through gaps.
+   */
+  --fi-chrome-nav-tree-row-gap: 0px;
   margin-inline-start: 0.5rem;
   padding-inline-start: 0.25rem;
   padding-bottom: 0.5rem;
@@ -248,7 +253,12 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   position: absolute;
   inset-inline-start: var(--fi-chrome-nav-tree-rail-x);
   top: 0;
-  bottom: -0.125rem;
+  /*
+   * Bridge flex/grid row-gap between siblings (Soft Floating airy spacing, etc.).
+   * Fall back to a 0.125rem overlap when no gap is set. Last-child rules below
+   * replace bottom with a capped height so the rail stops at the final midline.
+   */
+  bottom: calc(-1 * max(0.125rem, var(--fi-chrome-nav-tree-row-gap, 0px)));
   width: 1px;
   background: var(--fi-chrome-nav-tree-line);
   pointer-events: none;
