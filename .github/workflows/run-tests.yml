@@ -16,13 +16,44 @@ jobs:
         php: [8.2, 8.3]
         laravel: [11.*, 12.*]
         stability: [prefer-stable]
-        # Prefer Filament 4 in CI; Filament 5 is supported via composer constraints (^4|^5).
         filament: [^4.0]
         include:
           - laravel: 11.*
             testbench: 9.*
           - laravel: 12.*
             testbench: 10.*
+          # Filament ^5 on Laravel 11 / 12 (PHP 8.3 keeps Pest ^4 available)
+          - php: 8.3
+            laravel: 11.*
+            filament: ^5.0
+            testbench: 9.*
+            stability: prefer-stable
+            os: ubuntu-latest
+          - php: 8.3
+            laravel: 12.*
+            filament: ^5.0
+            testbench: 10.*
+            stability: prefer-stable
+            os: ubuntu-latest
+          # Laravel 13 requires PHP 8.3+ and orchestra/testbench 11.*
+          - php: 8.3
+            laravel: 13.*
+            filament: ^4.0
+            testbench: 11.*
+            stability: prefer-stable
+            os: ubuntu-latest
+          - php: 8.3
+            laravel: 13.*
+            filament: ^5.0
+            testbench: 11.*
+            stability: prefer-stable
+            os: ubuntu-latest
+          - php: 8.4
+            laravel: 13.*
+            filament: ^5.0
+            testbench: 11.*
+            stability: prefer-stable
+            os: ubuntu-latest
 
     name: P${{ matrix.php }} - L${{ matrix.laravel }} - F${{ matrix.filament }} - ${{ matrix.stability }} - ${{ matrix.os }}
 
@@ -45,8 +76,8 @@ jobs:
       - name: Install dependencies
         run: |
           # Composer 2.9+ blocks packages with known advisories during resolve.
-          # CI matrix pins Laravel majors (11.* / 12.*); allow resolve so Pest can
-          # still run while frameworks catch up to advisory metadata on Packagist.
+          # CI matrix pins Laravel majors; allow resolve so Pest can still run while
+          # frameworks catch up to advisory metadata on Packagist.
           composer config audit.block-insecure false
           composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" "filament/filament:${{ matrix.filament }}" --dev --no-interaction --no-update
           composer update --${{ matrix.stability }} --prefer-dist --no-interaction

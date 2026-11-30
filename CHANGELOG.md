@@ -4,6 +4,9 @@ All notable changes to `filament-chrome` will be documented in this file.
 
 ## Unreleased
 
+### Changed
+- CI test matrix covers Laravel 11–13 and Filament ^4 / ^5 (Laravel 13 on PHP 8.3+)
+
 ### Added
 - Initial Filament v4 / v5 chrome plugin: themes, navigation modes, branding overrides
 - Themes: `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme`, `SoftFloatingTheme`, `MidnightGlassTheme`, `NavySidebarTheme`, `WarmForestEditorialTheme`
