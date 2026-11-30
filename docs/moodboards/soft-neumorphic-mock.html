@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SoftNeumorphicTheme — Soft Neumorphic mock tokens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /*
+     * Authoritative Soft Neumorphic tokens from collage item 10
+     * (name:'Soft neumorphic', float:1, sbR:22, ir:~14, cr:~18, sr:999).
+     * Drives resources/css/soft-neumorphic.css under html:not(.dark) / html.dark.
+     *
+     * light: { pg:'#E6EAF2', sb:'#E6EAF2',
+     *   sbS:'10px 10px 20px #C5CAD6, -10px -10px 20px #FFFFFF',
+     *   aB:'#E6EAF2', aT:'#4A6CF7',
+     *   aS:'inset 5px 5px 10px #C5CAD6, inset -5px -5px 10px #FFFFFF',
+     *   tp:'transparent', ir:14,
+     *   cd:'#E6EAF2', cdS:'8px 8px 16px #C5CAD6, -8px -8px 16px #FFFFFF',
+     *   tx:'#3A4256', mu:'#8A93A8', ac:'#4A6CF7',
+     *   sr:'#E6EAF2', srS: inset dual, srR:999 }
+     *
+     * dark: { pg:'#1E2230', sb:'#1E2230',
+     *   sbS:'10px 10px 20px #151822, -10px -10px 20px #272D3E',
+     *   aB:'#1E2230', aT:'#7C9BFF',
+     *   aS:'inset 5px 5px 10px #151822, inset -5px -5px 10px #272D3E',
+     *   tx:'#D8DEEF', mu:'#7E87A0', ac:'#7C9BFF' }
+     *
+     * Soft Floating float geometry; neumorphic dual/inset paint (canvas === surface).
+     * Theme chrome is primary-first via --primary-*.
+     */
+    :root {
+      --font: Inter, ui-sans-serif, system-ui, sans-serif;
+      --sb-r: 22px;
+      --ir: 14px;
+      --cr: 18px;
+      --sr: 999px;
+    }
+
+    .theme-light {
+      --pg: #e6eaf2;
+      --sb: #e6eaf2;
+      --elevate: 10px 10px 20px #c5cad6, -10px -10px 20px #ffffff;
+      --card-elevate: 8px 8px 16px #c5cad6, -8px -8px 16px #ffffff;
+      --control-elevate: 5px 5px 10px #c5cad6, -5px -5px 10px #ffffff;
+      --inset: inset 5px 5px 10px #c5cad6, inset -5px -5px 10px #ffffff;
+      --tx: #3a4256;
+      --mu: #8a93a8;
+      --ac: #4a6cf7;
+    }
+
+    .theme-dark {
+      --pg: #1e2230;
+      --sb: #1e2230;
+      --elevate: 10px 10px 20px #151822, -10px -10px 20px #272d3e;
+      --card-elevate: 8px 8px 16px #151822, -8px -8px 16px #272d3e;
+      --control-elevate: 5px 5px 10px #151822, -5px -5px 10px #272d3e;
+      --inset: inset 5px 5px 10px #151822, inset -5px -5px 10px #272d3e;
+      --tx: #d8deef;
+      --mu: #7e87a0;
+      --ac: #7c9bff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      font-size: 12px;
+      background: #12141a;
+      color: #e8ecf4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      padding: 28px 20px 40px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #a8b0c4;
+    }
+
+    .pair {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .shell {
+      width: min(460px, 100%);
+      height: 300px;
+      background: var(--pg);
+      border-radius: 28px;
+      display: grid;
+      grid-template-columns: 148px 1fr;
+      gap: 14px;
+      padding: 14px;
+      overflow: hidden;
+      color: var(--tx);
+    }
+
+    .sidebar {
+      background: var(--sb);
+      border-radius: var(--sb-r);
+      box-shadow: var(--elevate);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--ac);
+      box-shadow: var(--control-elevate);
+    }
+
+    .nav a {
+      display: block;
+      padding: 9px 11px;
+      border-radius: var(--ir);
+      color: var(--mu);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav a.active {
+      background: var(--sb);
+      color: var(--ac);
+      box-shadow: var(--inset);
+      font-weight: 600;
+    }
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    /* Flat topbar — only the nav strip elevates (not brand/search/actions). */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 36px;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--sb);
+      box-shadow: var(--elevate);
+    }
+
+    .search {
+      flex: 1;
+      height: 32px;
+      border-radius: var(--sr);
+      background: var(--pg);
+      box-shadow: var(--inset);
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      color: var(--mu);
+      font-size: 11px;
+    }
+
+    .chip {
+      height: 28px;
+      padding: 0 12px;
+      border-radius: var(--ir);
+      background: transparent;
+      box-shadow: none;
+      display: grid;
+      place-items: center;
+      font-weight: 500;
+      font-size: 11px;
+      color: var(--mu);
+    }
+
+    .chip.active {
+      box-shadow: var(--inset);
+      font-weight: 600;
+      color: var(--ac);
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--ac) 18%, var(--sb));
+      flex: 0 0 auto;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--pg);
+      border-radius: var(--cr);
+      box-shadow: var(--card-elevate);
+      padding: 12px;
+    }
+
+    .card .label { color: var(--mu); font-size: 10px; font-weight: 600; }
+    .card .value { font-size: 18px; font-weight: 700; margin-top: 4px; }
+
+    .chart {
+      flex: 1;
+      background: var(--pg);
+      border-radius: var(--cr);
+      box-shadow: var(--card-elevate);
+      padding: 12px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .bar {
+      flex: 1;
+      border-radius: 6px 6px 2px 2px;
+      background: color-mix(in srgb, var(--ac) 35%, transparent);
+      min-height: 20%;
+    }
+    .bar.hi { background: var(--ac); }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 2px; }
+    .btn {
+      border: 0;
+      border-radius: var(--ir);
+      padding: 8px 14px;
+      font: inherit;
+      font-weight: 600;
+      background: var(--pg);
+      color: var(--tx);
+      box-shadow: var(--control-elevate);
+      cursor: default;
+    }
+    .btn.primary { background: var(--ac); color: #fff; }
+    .btn.pressed { box-shadow: var(--inset); color: var(--ac); }
+
+    .caption {
+      text-align: center;
+      font-size: 11px;
+      color: #7a849c;
+      margin-top: -12px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Soft Neumorphic — collage item 10 (float:1)</h1>
+  <div class="pair">
+    <div class="shell theme-light" aria-label="Light Soft Neumorphic">
+      <aside class="sidebar">
+        <div class="brand"><span class="brand-mark"></span> Acme</div>
+        <nav class="nav">
+          <a class="active" href="#">Dashboard</a>
+          <a href="#">Orders</a>
+          <a href="#">Customers</a>
+          <a href="#">Settings</a>
+        </nav>
+      </aside>
+      <div class="main">
+        <div class="topbar">
+          <nav class="top-nav" aria-label="Top navigation">
+            <div class="chip">Orders</div>
+            <div class="chip active">QA</div>
+            <div class="chip">More</div>
+          </nav>
+          <div class="search">Search…</div>
+          <div class="avatar" aria-hidden="true"></div>
+        </div>
+        <div class="cards">
+          <div class="card"><div class="label">Revenue</div><div class="value">$48.2k</div></div>
+          <div class="card"><div class="label">Orders</div><div class="value">1,284</div></div>
+        </div>
+        <div class="chart">
+          <div class="bar" style="height:45%"></div>
+          <div class="bar hi" style="height:78%"></div>
+          <div class="bar" style="height:58%"></div>
+          <div class="bar" style="height:36%"></div>
+          <div class="bar" style="height:64%"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" type="button">Save</button>
+          <button class="btn" type="button">Cancel</button>
+          <button class="btn pressed" type="button">Pressed</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="shell theme-dark" aria-label="Dark Soft Neumorphic">
+      <aside class="sidebar">
+        <div class="brand"><span class="brand-mark"></span> Acme</div>
+        <nav class="nav">
+          <a class="active" href="#">Dashboard</a>
+          <a href="#">Orders</a>
+          <a href="#">Customers</a>
+          <a href="#">Settings</a>
+        </nav>
+      </aside>
+      <div class="main">
+        <div class="topbar">
+          <nav class="top-nav" aria-label="Top navigation">
+            <div class="chip">Orders</div>
+            <div class="chip active">QA</div>
+            <div class="chip">More</div>
+          </nav>
+          <div class="search">Search…</div>
+          <div class="avatar" aria-hidden="true"></div>
+        </div>
+        <div class="cards">
+          <div class="card"><div class="label">Revenue</div><div class="value">$48.2k</div></div>
+          <div class="card"><div class="label">Orders</div><div class="value">1,284</div></div>
+        </div>
+        <div class="chart">
+          <div class="bar" style="height:45%"></div>
+          <div class="bar hi" style="height:78%"></div>
+          <div class="bar" style="height:58%"></div>
+          <div class="bar" style="height:36%"></div>
+          <div class="bar" style="height:64%"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" type="button">Save</button>
+          <button class="btn" type="button">Cancel</button>
+          <button class="btn pressed" type="button">Pressed</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Light #E6EAF2 · raised sidebar + top-nav strip · flat items · inset active · Dark #1E2230 · #4A6CF7 / #7C9BFF</p>
+</body>
+</html>

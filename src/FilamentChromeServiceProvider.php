@@ -65,6 +65,7 @@ class FilamentChromeServiceProvider extends PackageServiceProvider
             Css::make('filament-chrome-navy-sidebar', __DIR__ . '/../resources/dist/css/navy-sidebar.css'),
             Css::make('filament-chrome-warm-forest-editorial', __DIR__ . '/../resources/dist/css/warm-forest-editorial.css'),
             Css::make('filament-chrome-neo-brutalist', __DIR__ . '/../resources/dist/css/neo-brutalist.css'),
+            Css::make('filament-chrome-soft-neumorphic', __DIR__ . '/../resources/dist/css/soft-neumorphic.css'),
             Js::make('filament-chrome-nav', __DIR__ . '/../resources/dist/js/chrome-nav.js'),
         ];
     }

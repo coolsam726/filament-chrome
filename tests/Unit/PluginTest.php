@@ -12,6 +12,7 @@ use Coolsam\FilamentChrome\Themes\NavySidebarTheme;
 use Coolsam\FilamentChrome\Themes\NeoBrutalistTheme;
 use Coolsam\FilamentChrome\Themes\ShamarTheme;
 use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
+use Coolsam\FilamentChrome\Themes\SoftNeumorphicTheme;
 use Coolsam\FilamentChrome\Themes\WarmForestEditorialTheme;
 
 it('configures fluent plugin options', function () {
@@ -75,6 +76,13 @@ it('applies midnight-glass theme navigation defaults when plugin does not overri
 
 it('applies neo-brutalist theme navigation defaults when plugin does not override', function () {
     $plugin = FilamentChromePlugin::make()->theme(NeoBrutalistTheme::make());
+
+    expect($plugin->getNavigationType())->toBe(NavigationType::Side)
+        ->and($plugin->getSideNavMode())->toBe(SideNavMode::Accordion);
+});
+
+it('applies soft-neumorphic theme navigation defaults when plugin does not override', function () {
+    $plugin = FilamentChromePlugin::make()->theme(SoftNeumorphicTheme::make());
 
     expect($plugin->getNavigationType())->toBe(NavigationType::Side)
         ->and($plugin->getSideNavMode())->toBe(SideNavMode::Accordion);

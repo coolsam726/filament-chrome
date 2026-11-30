@@ -135,6 +135,7 @@ it('does not put Default active wash rules into theme packs', function () {
     $navySidebar = file_get_contents(__DIR__ . '/../../resources/dist/css/navy-sidebar.css');
     $warmForest = file_get_contents(__DIR__ . '/../../resources/dist/css/warm-forest-editorial.css');
     $neoBrutalist = file_get_contents(__DIR__ . '/../../resources/dist/css/neo-brutalist.css');
+    $softNeumorphic = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-neumorphic.css');
 
     expect($shamar)->not->toContain("data-fi-chrome-theme='default'")
         ->and($shamar)->toContain('background-color: var(--primary-500, #f1511b)')
@@ -151,7 +152,9 @@ it('does not put Default active wash rules into theme packs', function () {
         ->and($warmForest)->not->toContain("data-fi-chrome-theme='default'")
         ->and($warmForest)->toContain('background-color: var(--fi-chrome-nav-active-bg)')
         ->and($neoBrutalist)->not->toContain("data-fi-chrome-theme='default'")
-        ->and($neoBrutalist)->toContain('background-color: var(--fi-chrome-nav-active-bg)');
+        ->and($neoBrutalist)->toContain('background-color: var(--fi-chrome-nav-active-bg)')
+        ->and($softNeumorphic)->not->toContain("data-fi-chrome-theme='default'")
+        ->and($softNeumorphic)->toContain('background-color: var(--fi-chrome-nav-active-bg)');
 });
 
 it('keeps source and dist harbor.css in sync', function () {
@@ -225,7 +228,8 @@ it('injects theme or plugin accent into branding styles hook', function () {
 
     expect($blade)->toBeString()
         ->and($blade)->toContain("\$plugin->getAccent() ?? (\$theme->tokens()['accent'] ?? null)")
-        ->and($blade)->toContain('--fi-chrome-accent: {{ $accent }}');
+        ->and($blade)->toContain('--fi-chrome-accent: {{ $accent }}')
+        ->and($blade)->toContain('data-fi-chrome-theme-override');
 });
 
 it('hides desktop mode nav below lg and mobile-only full tree at lg+', function () {
@@ -461,6 +465,90 @@ it('keeps source and dist neo-brutalist.css in sync', function () {
     $dist = file_get_contents(__DIR__ . '/../../resources/dist/css/neo-brutalist.css');
 
     expect($dist)->toBe($source);
+});
+
+it('keeps source and dist soft-neumorphic.css in sync', function () {
+    $source = file_get_contents(__DIR__ . '/../../resources/css/soft-neumorphic.css');
+    $dist = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-neumorphic.css');
+
+    expect($dist)->toBe($source);
+});
+
+it('skins Soft Neumorphic with Soft Floating float geometry and dual/inset shadows', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-neumorphic.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('body.fi-chrome-theme-soft-neumorphic')
+        ->and($css)->toContain("body[data-fi-chrome-theme='soft-neumorphic']")
+        ->and($css)->toContain('html:not(.dark) body.fi-chrome-theme-soft-neumorphic')
+        ->and($css)->toContain('html.dark body.fi-chrome-theme-soft-neumorphic')
+        // Canvas follows primary tint into mock surfaces.
+        ->and($css)->toContain('color-mix(in srgb, var(--primary-500, #4a6cf7) 4%, #e6eaf2)')
+        ->and($css)->toContain('color-mix(in srgb, var(--primary-500, #7c9bff) 5%, #1e2230)')
+        ->and($css)->toContain('--fi-chrome-soft-shadow: 10px 10px 20px #c5cad6, -10px -10px 20px #ffffff')
+        ->and($css)->toContain('--fi-chrome-soft-shadow: 10px 10px 20px #151822, -10px -10px 20px #272d3e')
+        ->and($css)->toContain('--fi-chrome-card-shadow: 8px 8px 16px #c5cad6, -8px -8px 16px #ffffff')
+        ->and($css)->toContain('--fi-chrome-inset-shadow: inset 5px 5px 10px #c5cad6, inset -5px -5px 10px #ffffff')
+        ->and($css)->toContain('--fi-chrome-inset-shadow: inset 5px 5px 10px #151822, inset -5px -5px 10px #272d3e')
+        ->and($css)->toContain('--fi-chrome-nav-active-text: var(--primary-500, #4a6cf7)')
+        ->and($css)->toContain('--fi-chrome-nav-active-text: var(--primary-400, #7c9bff)')
+        ->and($css)->toContain('--fi-chrome-sidebar-radius: 22px')
+        ->and($css)->toContain('--fi-chrome-radius: 18px')
+        ->and($css)->toContain('--fi-chrome-nav-radius: 14px')
+        ->and($css)->toContain('--fi-chrome-search-radius: 999px')
+        ->and($css)->toContain('box-shadow: var(--fi-chrome-inset-shadow)')
+        ->and($css)->toContain('font-family: Inter')
+        // Soft Floating float contract.
+        ->and($css)->toContain('@media (max-width: 1023.98px)')
+        ->and($css)->toContain('@media (min-width: 1024px)')
+        ->and($css)->toMatch(
+            '/@media \(min-width:\s*1024px\)\s*\{[^}]*\.fi-sidebar[^}]*position:\s*sticky/s'
+        )
+        ->and($css)->toContain('margin-inline: 0.75rem 0')
+        ->and($css)->toContain('height: calc(100dvh - 1.5rem)')
+        ->and($css)->toContain('fi-body-has-sidebar-collapsible-on-desktop.fi-chrome-theme-soft-neumorphic')
+        ->and($css)->toContain('overflow: visible')
+        ->and($css)->toContain('--tw-translate-x: calc(-100% - 0.75rem - 2rem)')
+        // Buttons + inputs skinned; beat Filament section specificity.
+        ->and($css)->toContain('.fi-btn')
+        ->and($css)->toContain('.fi-input-wrp')
+        ->and($css)->toContain('--fi-chrome-control-shadow')
+        ->and($css)->toContain('.fi-section:not(.fi-section-not-contained):not(.fi-aside)')
+        ->and($css)->toContain('.fi-chrome-nav-item:is(.fi-chrome-nav-active, .is-active, .fi-active):not(summary)')
+        // Flat topbar; only the chrome top-nav strip is dual-elevated.
+        ->and($css)->toMatch(
+            '/\.fi-topbar,\s*body[^{]*\.fi-topbar-ctn,\s*body[^{]*\.fi-topbar,\s*body[^{]*\.fi-topbar-ctn\s*\{[^}]*background-color:\s*transparent/s'
+        )
+        ->and($css)->toMatch(
+            '/\.fi-topbar,\s*body[^{]*\.fi-topbar-ctn,\s*body[^{]*\.fi-topbar,\s*body[^{]*\.fi-topbar-ctn\s*\{[^}]*box-shadow:\s*none/s'
+        )
+        ->and($css)->toContain('top: calc(var(--topbar-height, 4rem) + 0.75rem)')
+        ->and($css)->toContain('height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem)')
+        ->and($css)->toMatch(
+            '/\.fi-topbar\s+\.fi-chrome-top-nav,\s*body[^{]*\.fi-topbar\s+\.fi-chrome-top-nav\s*\{[^}]*box-shadow:\s*var\(--fi-chrome-soft-shadow\)/s'
+        )
+        ->and($css)->toMatch(
+            '/\.fi-topbar\s+\.fi-chrome-top-nav,\s*body[^{]*\.fi-topbar\s+\.fi-chrome-top-nav\s*\{[^}]*border-radius:\s*999px/s'
+        )
+        // Idle top-nav items stay flat on the raised strip (active uses inset).
+        ->and($css)->toMatch(
+            '/\.fi-topbar\s+\.fi-chrome-nav-item:not\(\.fi-chrome-nav-active\):not\(\.is-active\):not\(\.fi-active\),\s*body[^{]*\.fi-topbar\s+\.fi-chrome-nav-item:not\(\.fi-chrome-nav-active\):not\(\.is-active\):not\(\.fi-active\)\s*\{[^}]*box-shadow:\s*none/s'
+        )
+        ->and($css)->toContain('--fi-chrome-nav-tree-line: var(--primary-500, #4a6cf7)')
+        ->and($css)->toContain('--fi-chrome-nav-tree-line: var(--primary-400, #7c9bff)')
+        ->and($css)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#4a6cf7/is')
+        ->and($css)->not->toContain('var(--fi-chrome-accent, var(--primary-500')
+        ->and($css)->not->toContain('--fi-chrome-hard-shadow')
+        ->and($css)->not->toContain('neo-brutalist');
+});
+
+it('late-links the theme pack stylesheet after Filament styles', function () {
+    $blade = file_get_contents(__DIR__ . '/../../resources/views/hooks/styles.blade.php');
+
+    expect($blade)->toBeString()
+        ->and($blade)->toContain('data-fi-chrome-theme-override')
+        ->and($blade)->toContain('FilamentAsset::getStyleHref')
+        ->and($blade)->toContain("filament-chrome-' . \$theme->id()");
 });
 
 it('skins Neo Brutalist as docked Filament chrome with hard shadows and primary-first tokens', function () {
