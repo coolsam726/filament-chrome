@@ -11,25 +11,23 @@ use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
 /**
  * Soft Floating / Soft UI chrome.
  *
- * Spec `"base": "light"` — light tokens from the HTML mock under `html:not(.dark)`:
- * - canvas `#EEF0F7`, surface `#FFFFFF`, text `#1E2340`
- * - muted `#6B7194`, labels `#8A90B0`, accent `#5B5BF0` (token / CSS fallback)
- * - active nav wash/text via `color-mix` / `--primary-*` (mock look when unset)
- * - floating sidebar card radius 20px, soft shadow `0 8px 30px rgba(40,50,120,.10)`
+ * Spec `"base": "light"` — soft silhouette from the HTML mock; **color chrome is
+ * primary-first** under `html:not(.dark)`:
+ * - canvas / body: `color-mix` of `--primary-500` into a light gray (mock indigo only as fallback)
+ * - surface `#FFFFFF`, text `#1E2340`, muted `#6B7194`, labels `#8A90B0`
+ * - active/hover nav + top chips: wash + text from `--primary-*` (not `--fi-chrome-accent`)
+ * - floating sidebar card radius 20px, neutral soft shadow
  * - TOP: float only the chrome nav cluster (pill), not the whole topbar
- * - cards radius 16px, soft shadow `0 6px 20px rgba(40,50,120,.07)`
  *
- * Dark twin — more vivid reading of Soft Floating collage (`html.dark`):
- * - canvas `#0E0E1A`, surface `#24243A`, soft edge `#3A3A58`
- * - text `#F5F5FF`, muted `#9A9AB8`, accent `#9B9FFF` (token / CSS fallback)
- * - active nav wash/text from accent / primary vars (periwinkle when unset)
- * - stronger soft elevation (still soft — not Midnight Glass / hard offsets)
+ * Dark twin (`html.dark`): same primary-first canvas / active wash; collage silhouette
+ * (`#24243A` surfaces, soft elevation — not Midnight Glass).
  *
  * Default layout when the plugin does not override: {@see NavigationType::Side}
  * + {@see SideNavMode::Accordion} (sidebar tree with exclusive open groups).
  *
- * Plugin `->primary()` / `->accent()` win through Filament `--primary-*` and
- * `:root --fi-chrome-accent`. Do not hardcode accent/primary on the body.
+ * Plugin `->primary()` drives Soft Floating painted chrome via Filament `--primary-*`.
+ * `->accent()` still sets `:root --fi-chrome-accent` for secondary uses elsewhere;
+ * Soft Floating active / canvas styles do not consume accent.
  *
  * References:
  * - light: `docs/moodboards/soft-floating-light-mock.html`

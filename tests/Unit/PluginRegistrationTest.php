@@ -119,8 +119,10 @@ it('lets Soft Floating plugin branding win over theme primary and accent tokens'
         ->and($colors['primary'][500])->not->toBe('#5b5bf0')
         ->and($styles)->toContain('--fi-chrome-accent: #286291')
         ->and($styles)->not->toContain('#5b5bf0')
-        ->and($themeCss)->toContain('var(--fi-chrome-accent, var(--primary-500, #5b5bf0))')
+        ->and($themeCss)->toContain('--fi-chrome-canvas: color-mix(in srgb, var(--primary-500, #5b5bf0) 7%, #f5f5f6)')
+        ->and($themeCss)->toMatch('/color-mix\(\s*in srgb,\s*var\(--primary-500, #5b5bf0\) 12%,/s')
         ->and($themeCss)->toContain('--fi-chrome-nav-active-text: var(--primary-600, #4545d8)')
+        ->and($themeCss)->not->toContain('var(--fi-chrome-accent, var(--primary-500')
         ->and($themeCss)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#5b5bf0/is');
 });
 

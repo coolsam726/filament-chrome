@@ -329,18 +329,23 @@ it('scopes Obsidian dark JSON tokens under html.dark and ships a light twin', fu
         ->and($obsidian)->not->toContain('background-color: var(--primary-500');
 });
 
-it('uses branding tokens for Soft Floating active wash and does not hardcode body accent', function () {
+it('uses primary tokens for Soft Floating canvas and active wash (not accent)', function () {
     $css = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-floating.css');
 
     expect($css)->toBeString()
-        ->and($css)->toContain('color-mix(in srgb, var(--fi-chrome-accent, var(--primary-500, #5b5bf0))')
-        ->and($css)->toContain('color-mix(in srgb, var(--fi-chrome-accent, var(--primary-500, #9b9fff))')
+        ->and($css)->toContain('--fi-chrome-canvas: color-mix(in srgb, var(--primary-500, #5b5bf0) 7%, #f5f5f6)')
+        ->and($css)->toContain('--fi-chrome-canvas: color-mix(in srgb, var(--primary-500, #9b9fff) 10%, #0c0c14)')
+        ->and($css)->toMatch('/color-mix\(\s*in srgb,\s*var\(--primary-500, #5b5bf0\) 12%,/s')
+        ->and($css)->toMatch('/color-mix\(\s*in srgb,\s*var\(--primary-500, #9b9fff\) 18%,/s')
         ->and($css)->toContain('--fi-chrome-nav-active-text: var(--primary-600, #4545d8)')
         ->and($css)->toContain('--fi-chrome-nav-active-text: var(--primary-300, #d8daff)')
-        ->and($css)->toContain('color: var(--fi-chrome-accent, var(--primary-500, #5b5bf0))')
-        ->and($css)->toContain('--fi-chrome-nav-tree-line: var(--fi-chrome-accent, #5b5bf0)')
+        ->and($css)->toContain('color: var(--primary-500, #5b5bf0)')
+        ->and($css)->toContain('--fi-chrome-nav-tree-line: var(--primary-500, #5b5bf0)')
+        ->and($css)->not->toContain('var(--fi-chrome-accent, var(--primary-500')
+        ->and($css)->not->toMatch('/--fi-chrome-nav-tree-line:\s*var\(--fi-chrome-accent/')
         ->and($css)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#5b5bf0/is')
         ->and($css)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#9b9fff/is')
+        ->and($css)->not->toMatch('/--fi-chrome-canvas:\s*#eef0f7/i')
         ->and($css)->not->toMatch('/--fi-chrome-nav-active-bg:\s*#ececfe/i')
         ->and($css)->not->toMatch('/--fi-chrome-nav-active-bg:\s*#353568/i');
 });
@@ -359,23 +364,25 @@ it('scopes Soft Floating light mock under html:not(.dark) and Soft Floating dark
         ->and($css)->toContain('body.fi-chrome-theme-soft-floating')
         ->and($css)->toContain("body[data-fi-chrome-theme='soft-floating']")
         ->and($css)->toContain('html:not(.dark) body.fi-chrome-theme-soft-floating')
-        ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-canvas:\s*#eef0f7/s')
+        ->and($css)->toContain('--fi-chrome-canvas: color-mix(in srgb, var(--primary-500, #5b5bf0) 7%, #f5f5f6)')
         ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-surface:\s*#ffffff/s')
         ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-text:\s*#1e2340/s')
-        // Active wash/text derive from branding vars (Soft Floating mock hex only as fallbacks).
-        ->and($css)->toContain('var(--fi-chrome-accent, var(--primary-500, #5b5bf0))')
+        // Canvas + active wash/text derive from primary (mock hex only as fallbacks).
+        ->and($css)->toContain('var(--primary-500, #5b5bf0)')
         ->and($css)->toContain('--fi-chrome-nav-active-text: var(--primary-600, #4545d8)')
-        ->and($css)->toContain('--fi-chrome-soft-shadow: 0 8px 30px rgba(40, 50, 120, 0.1)')
-        ->and($css)->toContain('--fi-chrome-card-shadow: 0 6px 20px rgba(40, 50, 120, 0.07)')
+        ->and($css)->toContain('--fi-chrome-soft-shadow: 0 8px 30px rgba(15, 18, 28, 0.1)')
+        ->and($css)->toContain('--fi-chrome-card-shadow: 0 6px 20px rgba(15, 18, 28, 0.07)')
         ->and($css)->toContain('--fi-chrome-radius: 16px')
         ->and($css)->toContain('--fi-chrome-nav-radius: 12px')
         ->and($css)->toContain('--fi-chrome-sidebar-radius: 20px')
         ->and($css)->toContain('html.dark body.fi-chrome-theme-soft-floating')
-        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-canvas:\s*#0e0e1a/s')
+        ->and($css)->toContain('--fi-chrome-canvas: color-mix(in srgb, var(--primary-500, #9b9fff) 10%, #0c0c14)')
         ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-surface:\s*#24243a/s')
-        ->and($css)->toContain('var(--fi-chrome-accent, var(--primary-500, #9b9fff))')
+        ->and($css)->toContain('var(--primary-500, #9b9fff)')
         ->and($css)->toContain('--fi-chrome-nav-active-text: var(--primary-300, #d8daff)')
         ->and($css)->toContain('#9b9fff')
+        ->and($css)->not->toMatch('/--fi-chrome-canvas:\s*#eef0f7/i')
+        ->and($css)->not->toContain('var(--fi-chrome-accent, var(--primary-500')
         ->and($css)->toContain('background-color: var(--fi-chrome-nav-active-bg)')
         ->and($css)->toContain('color: var(--fi-chrome-nav-active-text)')
         ->and($css)->not->toMatch('/--fi-chrome-nav-active-bg:\s*#ececfe/i')

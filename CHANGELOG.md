@@ -18,5 +18,6 @@ All notable changes to `filament-chrome` will be documented in this file.
 - Base `chrome.css` / `chrome-nav.js` (treeline, exclusive accordion, top More overflow)
 
 ### Fixed
+- Soft Floating: canvas, active/hover nav, and top chips are **primary-first** (`color-mix` / `--primary-*`); removed fixed indigo `#EEF0F7` canvas and accent-driven active washes so `->primary('#F1511B')` reads warm orange
 - Treeline vertical rail uses one shared `--fi-chrome-nav-tree-rail-x` (no jagged sibling offset)
 - L2 accordion groups get horizontal ticks; last L2 stub caps on summary (no L3 bleed)
