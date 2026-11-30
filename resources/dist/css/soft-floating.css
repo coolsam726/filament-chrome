@@ -116,7 +116,12 @@ body[data-fi-chrome-theme='soft-floating'] .fi-sidebar-header-ctn {
 }
 
 /*
- * Floating card geometry — viewport-capped sticky shell.
+ * Floating card geometry (all viewports) — float inset + viewport-capped height.
+ * Do NOT set `position: sticky` here. Filament keeps the drawer `fixed` below
+ * `lg` (1024px) so `-translate-x-full` / hamburger open can work. Sticky pin is
+ * gated in the `min-width: 1024px` block below — matching Filament’s `lg:` APIs.
+ * Media queries key off viewport WIDTH, not User-Agent: DevTools “mobile agent”
+ * at ≥1024px still shows the desktop sidebar (narrow the width, e.g. 390px).
  * Never use height:100% of the document-tall flex parent: that oversizes the
  * sticky box past the remaining viewport. Keep the Livewire wrapper stretched
  * (tall sticky CB) and pin with an explicit top that matches the float margin.
@@ -135,9 +140,10 @@ body[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
 }
 
 /*
- * Mobile closed drawer — Filament uses --tw-translate-x: -100% / 100% (RTL).
+ * Mobile closed drawer (< lg) — Filament uses --tw-translate-x: -100% / 100% (RTL).
  * Soft float margin-inline-start (0.75rem) + soft-shadow blur otherwise leave a
  * white card sliver on the viewport edge. Overshoot translate and drop shadow.
+ * Must stay inside max-width so desktop Soft Floating sticky float is untouched.
  */
 @media (max-width: 1023.98px) {
   body.fi-chrome-theme-soft-floating .fi-sidebar:not(.fi-sidebar-open),
@@ -157,6 +163,7 @@ body[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
   }
 }
 
+/* Desktop sticky float — Filament lg (1024px+). Never sticky below lg. */
 @media (min-width: 1024px) {
   body.fi-chrome-theme-soft-floating .fi-sidebar,
   body[data-fi-chrome-theme='soft-floating'] .fi-sidebar {

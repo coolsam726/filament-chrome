@@ -357,6 +357,31 @@ it('keeps source and dist soft-floating.css in sync', function () {
     expect($dist)->toBe($source);
 });
 
+it('gates Soft Floating sticky float at lg and closed-drawer overshoot below lg', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-floating.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('@media (max-width: 1023.98px)')
+        ->and($css)->toContain('@media (min-width: 1024px)')
+        // Sticky desktop float must not leak outside the lg media block.
+        ->and($css)->toMatch(
+            '/@media \(min-width:\s*1024px\)\s*\{[^}]*\.fi-sidebar[^}]*position:\s*sticky/s'
+        )
+        ->and($css)->not->toMatch(
+            '/^[^@]*\.fi-sidebar[^{]*\{[^}]*position:\s*sticky/s'
+        )
+        // Closed-drawer overshoot stays mobile-only so desktop sticky float is untouched.
+        ->and($css)->toMatch(
+            '/@media \(max-width:\s*1023\.98px\)\s*\{[^}]*\.fi-sidebar:not\(\.fi-sidebar-open\)[^}]*--tw-translate-x:\s*calc\(-100% - 0\.75rem - 2rem\)/s'
+        )
+        ->and($css)->toMatch(
+            '/@media \(max-width:\s*1023\.98px\)\s*\{[\s\S]*?--tw-translate-x:\s*calc\(100% \+ 0\.75rem \+ 2rem\)/s'
+        )
+        // Unguarded float geometry must not force sticky (Filament fixed drawer below lg).
+        ->and($css)->toContain('margin-inline: 0.75rem 0')
+        ->and($css)->toContain('height: calc(100dvh - 1.5rem)');
+});
+
 it('scopes Soft Floating light mock under html:not(.dark) and Soft Floating dark panel under html.dark', function () {
     $css = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-floating.css');
 
