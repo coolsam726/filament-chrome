@@ -41,6 +41,9 @@ it('keeps collapsed group flyouts on Filament dropdown teleport (never Alpine bo
         ->and($flyout)->toContain('fi-chrome-nav-collapsed-flyout')
         ->and($flyout)->toContain('fi-chrome-nav-collapsed-trigger')
         ->and($flyout)->toContain('x-show="! $store.sidebar.isOpen"')
+        // Collapsed group triggers keep a badge / presence indicator on the icon.
+        ->and($flyout)->toContain('nav-badge')
+        ->and($flyout)->toContain('hasDescendantBadge')
         // The regression: raw Alpine body teleport outside Filament's [x-data].
         ->and($flyout)->not->toContain('x-teleport="body"')
         ->and($flyout)->not->toContain("x-teleport='body'")

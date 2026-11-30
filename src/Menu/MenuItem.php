@@ -73,6 +73,21 @@ final class MenuItem
     }
 
     /**
+     * True when any descendant carries a badge (not this node itself).
+     * Used for collapsed-rail group flyout presence indicators.
+     */
+    public function hasDescendantBadge(): bool
+    {
+        foreach ($this->children as $child) {
+            if ($child->hasBadge() || $child->hasDescendantBadge()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Labeled Filament navigation group root (not an item with child items).
      */
     public function isGroup(): bool

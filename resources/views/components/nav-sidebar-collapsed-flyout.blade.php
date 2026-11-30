@@ -47,6 +47,11 @@
             ])
         >
             <x-filament-chrome::nav-icon :icon="$item->icon" />
+            @if ($item->hasBadge())
+                <x-filament-chrome::nav-badge :item="$item" />
+            @elseif ($item->hasDescendantBadge())
+                <span class="fi-chrome-nav-badge fi-chrome-nav-badge--presence" aria-hidden="true"></span>
+            @endif
         </button>
     </x-slot>
 

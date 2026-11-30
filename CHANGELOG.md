@@ -9,6 +9,7 @@ All notable changes to `filament-chrome` will be documented in this file.
 - CI test matrix covers Laravel 11–13 and Filament ^4 / ^5 (Laravel 13 on PHP 8.3–8.5)
 
 ### Fixed
+- Collapsed desktop rail: navigation badges stay visible — removed `.fi-chrome-nav-badge` from the icon-only `display:none` list and Alpine `x-show` hide; compact absolute pill on L1 tiles; flyout triggers show own badge or descendant presence dot; flyout panel rows keep normal badges
 - APP_INVERSE empty secondary / TOP offcanvas: hide desktop sidebar collapse chevrons; force topbar brand to `--fi-chrome-text` so dark-rail logo ink (Warm Forest / Navy / …) does not leak onto the light topbar
 - Treeline horizontal ticks + nested sidebar gaps after `<li>` wrap: keep `> li > .fi-chrome-nav-item` tick selectors; stop coexistence `display:block` on `.fi-chrome-nav-tree`; own flex + `--fi-chrome-nav-tree-row-gap` (and tighter tree `padding-bottom`) so L1/`display: contents` rhythm matches pre-wrap
 - Soft Neumorphic: stronger dual elevate / inset press; flat topbar with only `.fi-chrome-top-nav` raised (items flat, active inset like sidebar); Filament section specificity beat; late theme-pack `<link>` after `app.css`; Soft Neumorphic CSS published via `filament:assets`
