@@ -67,7 +67,29 @@ it('does not put Default active wash rules into Shamar or Harbor packs', functio
     expect($shamar)->not->toContain("data-fi-chrome-theme='default'")
         ->and($shamar)->toContain('background-color: var(--primary-500, #f1511b)')
         ->and($harbor)->not->toContain("data-fi-chrome-theme='default'")
-        ->and($harbor)->toContain('background-color: #0f6e6e');
+        ->and($harbor)->toContain('background-color: var(--primary-500, #0f6e6e)');
+});
+
+it('keeps source and dist harbor.css in sync', function () {
+    $source = file_get_contents(__DIR__ . '/../../resources/css/harbor.css');
+    $dist = file_get_contents(__DIR__ . '/../../resources/dist/css/harbor.css');
+
+    expect($dist)->toBe($source);
+});
+
+it('uses branding tokens for Harbor active fill and accent inset', function () {
+    $harbor = file_get_contents(__DIR__ . '/../../resources/dist/css/harbor.css');
+
+    expect($harbor)->toBeString()
+        ->and($harbor)->toContain('background-color: var(--primary-500, #0f6e6e)')
+        ->and($harbor)->toContain('box-shadow: inset 4px 0 0 0 var(--fi-chrome-accent, #74453f)')
+        ->and($harbor)->toContain('--fi-chrome-nav-tree-line: var(--fi-chrome-accent, #74453f)')
+        ->and($harbor)->toContain('color: var(--primary-500, #0f6e6e)')
+        // Absolute hex as the value (not a var() fallback) must not paint chrome.
+        ->and($harbor)->not->toMatch('/background-color:\s*#0f6e6e/i')
+        ->and($harbor)->not->toMatch('/box-shadow:\s*inset[^;]*#74453f(?![^;]*\))/i')
+        // Body must not shadow :root / branding --fi-chrome-accent.
+        ->and($harbor)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#74453f/is');
 });
 
 it('keeps source and dist shamar.css in sync', function () {

@@ -43,6 +43,56 @@ it('registers primary palette with exact hex at 500', function () {
         ->and($colors['primary'][500])->toBe('#286291');
 });
 
+it('lets Harbor plugin branding win over theme primary and accent tokens', function () {
+    $panel = Panel::make()
+        ->id('harbor-branding')
+        ->path('harbor-branding');
+
+    $plugin = FilamentChromePlugin::make()
+        ->theme(HarborTheme::make())
+        ->primary('#286291')
+        ->accent('#F1511B');
+
+    $plugin->register($panel);
+
+    $colors = $panel->getColors();
+    $styles = view('filament-chrome::hooks.styles', [
+        'plugin' => $plugin,
+        'theme' => $plugin->getTheme(),
+        'brandingCss' => $plugin->brandingDarkCss(),
+    ])->render();
+
+    expect($colors)->toHaveKey('primary')
+        ->and($colors['primary'][500])->toBe('#286291')
+        ->and($colors['primary'][500])->not->toBe('#0f6e6e')
+        ->and($styles)->toContain('--fi-chrome-accent: #f1511b')
+        ->and($styles)->not->toContain('#74453f')
+        ->and($styles)->toContain('var(--primary-500,#0F6E6E)')
+        ->and(HarborTheme::make()->extraCss())->not->toMatch('/color:\s*#0[Ff]6[Ee]6[Ee]/');
+});
+
+it('falls back to Harbor theme tokens when branding unset', function () {
+    $panel = Panel::make()
+        ->id('harbor-defaults')
+        ->path('harbor-defaults');
+
+    $plugin = FilamentChromePlugin::make()
+        ->theme(HarborTheme::make());
+
+    $plugin->register($panel);
+
+    $colors = $panel->getColors();
+    $styles = view('filament-chrome::hooks.styles', [
+        'plugin' => $plugin,
+        'theme' => $plugin->getTheme(),
+        'brandingCss' => $plugin->brandingDarkCss(),
+    ])->render();
+    $tokens = HarborTheme::make()->tokens();
+
+    expect($colors['primary'][500])->toBe('#0f6e6e')
+        ->and($styles)->toContain('--fi-chrome-accent: ' . $tokens['accent']);
+});
+
 it('keeps sidebar for APP and APP_INVERSE without filament topNavigation flag', function (NavigationType $type) {
     $panel = Panel::make()->id('chrome-' . $type->value)->path('chrome-' . $type->value);
 
