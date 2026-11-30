@@ -35,8 +35,13 @@ html:not(.dark) body[data-fi-chrome-theme='soft-floating'] {
   --fi-chrome-text-muted: #6b7194;
   --fi-chrome-text-label: #8a90b0;
   --fi-chrome-nav-inactive: #6b7194;
-  --fi-chrome-nav-active-bg: #ececfe;
-  --fi-chrome-nav-active-text: #4545d8;
+  /* Active wash/text follow branding — fallbacks match Soft Floating mock. */
+  --fi-chrome-nav-active-bg: color-mix(
+    in srgb,
+    var(--fi-chrome-accent, var(--primary-500, #5b5bf0)) 12%,
+    transparent
+  );
+  --fi-chrome-nav-active-text: var(--primary-600, #4545d8);
   --fi-chrome-soft-shadow: 0 8px 30px rgba(40, 50, 120, 0.1);
   --fi-chrome-card-shadow: 0 6px 20px rgba(40, 50, 120, 0.07);
   --fi-chrome-search-shadow: 0 2px 10px rgba(40, 50, 120, 0.06);
@@ -62,10 +67,19 @@ html.dark body[data-fi-chrome-theme='soft-floating'] {
   --fi-chrome-text-muted: #9a9ab8;
   --fi-chrome-text-label: #8b8ba8;
   --fi-chrome-nav-inactive: #8e8eaa;
-  --fi-chrome-nav-active-bg: #353568;
-  --fi-chrome-nav-active-text: #d8daff;
-  --fi-chrome-soft-shadow: 0 10px 36px rgba(12, 12, 40, 0.55), 0 0 0 1px rgba(155, 159, 255, 0.06);
-  --fi-chrome-card-shadow: 0 8px 24px rgba(12, 12, 40, 0.42), 0 0 0 1px rgba(155, 159, 255, 0.04);
+  /* Active wash/text follow branding — fallbacks match Soft Floating dark panel. */
+  --fi-chrome-nav-active-bg: color-mix(
+    in srgb,
+    var(--fi-chrome-accent, var(--primary-500, #9b9fff)) 18%,
+    transparent
+  );
+  --fi-chrome-nav-active-text: var(--primary-300, #d8daff);
+  --fi-chrome-soft-shadow:
+    0 10px 36px rgba(12, 12, 40, 0.55),
+    0 0 0 1px color-mix(in srgb, var(--fi-chrome-accent, var(--primary-500, #9b9fff)) 6%, transparent);
+  --fi-chrome-card-shadow:
+    0 8px 24px rgba(12, 12, 40, 0.42),
+    0 0 0 1px color-mix(in srgb, var(--fi-chrome-accent, var(--primary-500, #9b9fff)) 4%, transparent);
   --fi-chrome-search-shadow: 0 2px 12px rgba(12, 12, 40, 0.35);
   --fi-chrome-shell-bg: var(--fi-chrome-canvas);
   color: var(--fi-chrome-text);

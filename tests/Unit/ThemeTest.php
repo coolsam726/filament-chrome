@@ -54,6 +54,14 @@ it('exposes shamar brand tokens', function () {
         ->and($tokens['accent'])->toBe('#286291');
 });
 
+it('exposes harbor brand tokens and branding-safe extraCss', function () {
+    $tokens = HarborTheme::make()->tokens();
+
+    expect($tokens['primary'])->toBe('#0F6E6E')
+        ->and($tokens['accent'])->toBe('#74453F')
+        ->and(HarborTheme::make()->extraCss())->toContain('var(--primary-500,#0F6E6E)');
+});
+
 it('exposes obsidian brand tokens', function () {
     $tokens = ObsidianTheme::make()->tokens();
 

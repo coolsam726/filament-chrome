@@ -69,11 +69,33 @@ it('does not put Default active wash rules into theme packs', function () {
     expect($shamar)->not->toContain("data-fi-chrome-theme='default'")
         ->and($shamar)->toContain('background-color: var(--primary-500, #f1511b)')
         ->and($harbor)->not->toContain("data-fi-chrome-theme='default'")
-        ->and($harbor)->toContain('background-color: #0f6e6e')
+        ->and($harbor)->toContain('background-color: var(--primary-500, #0f6e6e)')
         ->and($obsidian)->not->toContain("data-fi-chrome-theme='default'")
         ->and($obsidian)->toContain('background-color: rgba(255, 255, 255, 0.06)')
         ->and($softFloating)->not->toContain("data-fi-chrome-theme='default'")
         ->and($softFloating)->toContain('background-color: var(--fi-chrome-nav-active-bg)');
+});
+
+it('keeps source and dist harbor.css in sync', function () {
+    $source = file_get_contents(__DIR__ . '/../../resources/css/harbor.css');
+    $dist = file_get_contents(__DIR__ . '/../../resources/dist/css/harbor.css');
+
+    expect($dist)->toBe($source);
+});
+
+it('uses branding tokens for Harbor active fill and accent inset', function () {
+    $harbor = file_get_contents(__DIR__ . '/../../resources/dist/css/harbor.css');
+
+    expect($harbor)->toBeString()
+        ->and($harbor)->toContain('background-color: var(--primary-500, #0f6e6e)')
+        ->and($harbor)->toContain('box-shadow: inset 4px 0 0 0 var(--fi-chrome-accent, #74453f)')
+        ->and($harbor)->toContain('--fi-chrome-nav-tree-line: var(--fi-chrome-accent, #74453f)')
+        ->and($harbor)->toContain('color: var(--primary-500, #0f6e6e)')
+        // Absolute hex as the value (not a var() fallback) must not paint chrome.
+        ->and($harbor)->not->toMatch('/background-color:\s*#0f6e6e/i')
+        ->and($harbor)->not->toMatch('/box-shadow:\s*inset[^;]*#74453f(?![^;]*\))/i')
+        // Body must not shadow :root / branding --fi-chrome-accent.
+        ->and($harbor)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#74453f/is');
 });
 
 it('keeps source and dist shamar.css in sync', function () {
@@ -278,7 +300,11 @@ it('scopes Obsidian dark JSON tokens under html.dark and ships a light twin', fu
         ->and($obsidian)->toContain('html:not(.dark) body.fi-chrome-theme-obsidian')
         ->and($obsidian)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-canvas:\s*#f7f7f8/s')
         ->and($obsidian)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-surface:\s*#ffffff/s')
-        ->and($obsidian)->toContain('background-color: rgba(99, 102, 241, 0.08)')
+        // Light active wash follows branding (indigo only as var fallback).
+        ->and($obsidian)->toContain(
+            'background-color: color-mix(in srgb, var(--fi-chrome-accent, var(--primary-500, #6366f1)) 8%, transparent)'
+        )
+        ->and($obsidian)->not->toContain('background-color: rgba(99, 102, 241, 0.08)')
         ->and($obsidian)->toContain('background-color: rgba(255, 255, 255, 0.06)')
         // Active ring must not use layout border (shifts treeline padding edge).
         ->and($obsidian)->toContain('box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08)')
@@ -286,6 +312,22 @@ it('scopes Obsidian dark JSON tokens under html.dark and ships a light twin', fu
         ->and($obsidian)->toContain('--fi-chrome-nav-tree-line: var(--fi-chrome-accent, #6366f1)')
         ->and($obsidian)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#6366f1/is')
         ->and($obsidian)->not->toContain('background-color: var(--primary-500');
+});
+
+it('uses branding tokens for Soft Floating active wash and does not hardcode body accent', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-floating.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('color-mix(in srgb, var(--fi-chrome-accent, var(--primary-500, #5b5bf0))')
+        ->and($css)->toContain('color-mix(in srgb, var(--fi-chrome-accent, var(--primary-500, #9b9fff))')
+        ->and($css)->toContain('--fi-chrome-nav-active-text: var(--primary-600, #4545d8)')
+        ->and($css)->toContain('--fi-chrome-nav-active-text: var(--primary-300, #d8daff)')
+        ->and($css)->toContain('color: var(--fi-chrome-accent, var(--primary-500, #5b5bf0))')
+        ->and($css)->toContain('--fi-chrome-nav-tree-line: var(--fi-chrome-accent, #5b5bf0)')
+        ->and($css)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#5b5bf0/is')
+        ->and($css)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#9b9fff/is')
+        ->and($css)->not->toMatch('/--fi-chrome-nav-active-bg:\s*#ececfe/i')
+        ->and($css)->not->toMatch('/--fi-chrome-nav-active-bg:\s*#353568/i');
 });
 
 it('keeps source and dist soft-floating.css in sync', function () {
@@ -305,8 +347,9 @@ it('scopes Soft Floating light mock under html:not(.dark) and Soft Floating dark
         ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-canvas:\s*#eef0f7/s')
         ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-surface:\s*#ffffff/s')
         ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-text:\s*#1e2340/s')
-        ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-nav-active-bg:\s*#ececfe/s')
-        ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-nav-active-text:\s*#4545d8/s')
+        // Active wash/text derive from branding vars (Soft Floating mock hex only as fallbacks).
+        ->and($css)->toContain('var(--fi-chrome-accent, var(--primary-500, #5b5bf0))')
+        ->and($css)->toContain('--fi-chrome-nav-active-text: var(--primary-600, #4545d8)')
         ->and($css)->toContain('--fi-chrome-soft-shadow: 0 8px 30px rgba(40, 50, 120, 0.1)')
         ->and($css)->toContain('--fi-chrome-card-shadow: 0 6px 20px rgba(40, 50, 120, 0.07)')
         ->and($css)->toContain('--fi-chrome-radius: 16px')
@@ -315,11 +358,15 @@ it('scopes Soft Floating light mock under html:not(.dark) and Soft Floating dark
         ->and($css)->toContain('html.dark body.fi-chrome-theme-soft-floating')
         ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-canvas:\s*#0e0e1a/s')
         ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-surface:\s*#24243a/s')
-        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-nav-active-bg:\s*#353568/s')
-        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-nav-active-text:\s*#d8daff/s')
+        ->and($css)->toContain('var(--fi-chrome-accent, var(--primary-500, #9b9fff))')
+        ->and($css)->toContain('--fi-chrome-nav-active-text: var(--primary-300, #d8daff)')
         ->and($css)->toContain('#9b9fff')
         ->and($css)->toContain('background-color: var(--fi-chrome-nav-active-bg)')
         ->and($css)->toContain('color: var(--fi-chrome-nav-active-text)')
+        ->and($css)->not->toMatch('/--fi-chrome-nav-active-bg:\s*#ececfe/i')
+        ->and($css)->not->toMatch('/--fi-chrome-nav-active-bg:\s*#353568/i')
+        ->and($css)->not->toMatch('/--fi-chrome-nav-active-text:\s*#4545d8/i')
+        ->and($css)->not->toMatch('/--fi-chrome-nav-active-text:\s*#d8daff/i')
         ->and($css)->toContain('min-height: 4rem')
         ->and($css)->toContain('font-family: Inter')
         // Floating sidebar card must be viewport-capped sticky (not height:100% of a tall parent).
