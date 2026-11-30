@@ -72,7 +72,9 @@ it('ships default shamar harbor obsidian soft-floating midnight-glass navy-sideb
         ->and(DefaultTheme::make()->defaultNavigationType())->toBe(NavigationType::Side)
         ->and(DefaultTheme::make()->defaultSideNavMode())->toBe(SideNavMode::Static)
         ->and(DefaultTheme::make()->defaultTreeline())->toBeNull()
-        ->and(ShamarTheme::make()->defaultNavigationType())->toBeNull()
+        ->and(ShamarTheme::make()->defaultNavigationType())->toBe(NavigationType::AppInverse)
+        ->and(ShamarTheme::make()->defaultSideNavMode())->toBeNull()
+        ->and(ShamarTheme::make()->defaultTreeline())->toBeNull()
         ->and(HarborTheme::make()->defaultNavigationType())->toBeNull()
         ->and(ObsidianTheme::make()->defaultNavigationType())->toBeNull();
 });
