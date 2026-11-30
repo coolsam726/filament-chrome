@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WarmForestEditorialTheme — Warm forest editorial mock tokens</title>
+  <style>
+    /*
+     * Authoritative Warm forest editorial tokens from the mock HTML script
+     * (name:'Warm forest editorial', serif:1, ir:12, cr:14, sr:999, br:5).
+     * Drives resources/css/warm-forest-editorial.css under html:not(.dark) / html.dark.
+     *
+     * light: { pg:'#F5EFE2', sb:'#1E3B2C', sbT:'#B9CDBF', sbH:'#F5EFE2',
+     *   sbR:'0 24px 24px 0', sbS:'4px 0 20px rgba(30,59,44,.18)',
+     *   aB:'#2F5A43', aT:'#fff',
+     *   tp:'transparent', tpB:'border-bottom:1px solid #E3D9C3',
+     *   cd:'#FFFCF5', cdB:'border:1px solid #E3D9C3',
+     *   tx:'#2B2A24', mu:'#8C846F', ac:'#2F7D5B', so:'#CFE0D3',
+     *   sr:'#FFFCF5', srB:'border:1px solid #E3D9C3' }
+     *
+     * dark: { pg:'#121A15', sb:'#0C1410', sbT:'#8FA89A', sbH:'#ECE6D6',
+     *   sbR:'0 24px 24px 0', sbS:'4px 0 20px rgba(0,0,0,.4)',
+     *   aB:'#1F3A2C', aT:'#E6F2EA',
+     *   tp:'transparent', tpB:'border-bottom:1px solid #24342B',
+     *   cd:'#18231C', cdB:'border:1px solid #24342B',
+     *   tx:'#ECE6D6', mu:'#8FA89A', ac:'#4FB287', so:'#25402F',
+     *   sr:'#18231C', srB:'border:1px solid #24342B' }
+     *
+     * Docked CSS skin keeps square sidebar (no Soft Floating float); collage sbR/sbS
+     * are decorative references only. Theme chrome is primary-first via --primary-*.
+     */
+    :root {
+      --font: Georgia, ui-serif, 'Times New Roman', Times, serif;
+      --ir: 12px;
+      --cr: 14px;
+      --sr: 999px;
+    }
+
+    .theme-light {
+      --pg: #f5efe2;
+      --sb: #1e3b2c;
+      --sb-t: #b9cdbf;
+      --sb-h: #f5efe2;
+      --a-b: #2f5a43;
+      --a-t: #fff;
+      --tp-b: #e3d9c3;
+      --cd: #fffcf5;
+      --cd-b: #e3d9c3;
+      --tx: #2b2a24;
+      --mu: #8c846f;
+      --ac: #2f7d5b;
+      --so: #cfe0d3;
+      --sr-bg: #fffcf5;
+      --sr-b: #e3d9c3;
+    }
+
+    .theme-dark {
+      --pg: #121a15;
+      --sb: #0c1410;
+      --sb-t: #8fa89a;
+      --sb-h: #ece6d6;
+      --a-b: #1f3a2c;
+      --a-t: #e6f2ea;
+      --tp-b: #24342b;
+      --cd: #18231c;
+      --cd-b: #24342b;
+      --tx: #ece6d6;
+      --mu: #8fa89a;
+      --ac: #4fb287;
+      --so: #25402f;
+      --sr-bg: #18231c;
+      --sr-b: #24342b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      font-size: 12px;
+      background: #151515;
+      color: #e8e8e8;
+      display: grid;
+      gap: 24px;
+      place-content: center;
+      padding: 24px;
+    }
+
+    h1 { margin: 0 0 4px; font-size: 18px; font-weight: 700; }
+    p.note { margin: 0 0 12px; color: #9a9a9a; max-width: 720px; }
+
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      width: min(960px, 100%);
+    }
+
+    .frame {
+      height: 360px;
+      background: var(--pg);
+      border-radius: 16px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      color: var(--tx);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .sidebar {
+      background: var(--sb);
+      border-right: 1px solid var(--tp-b);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      font-size: 15px;
+      color: var(--sb-h);
+      margin-bottom: 12px;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--ac);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--ir);
+      color: var(--sb-t);
+      font-weight: 500;
+    }
+
+    .nav.active {
+      background: var(--a-b);
+      color: var(--a-t);
+    }
+
+    .main { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 48px;
+      background: transparent;
+      border-bottom: 1px solid var(--tp-b);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 10px;
+    }
+
+    .greeting {
+      font-weight: 500;
+      font-size: 14px;
+      color: var(--tx);
+    }
+
+    .search {
+      width: 140px;
+      height: 30px;
+      border-radius: var(--sr);
+      border: 1px solid var(--sr-b);
+      background: var(--sr-bg);
+      color: var(--mu);
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+    }
+
+    .content {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      align-content: start;
+    }
+
+    .card {
+      background: var(--cd);
+      border: 1px solid var(--cd-b);
+      border-radius: var(--cr);
+      padding: 12px;
+      min-height: 72px;
+    }
+
+    .card .label { color: var(--mu); margin-bottom: 6px; }
+    .card .value { font-size: 18px; font-weight: 500; color: var(--tx); }
+
+    .chart {
+      grid-column: 1 / -1;
+      height: 120px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 12px;
+    }
+
+    .bar {
+      flex: 1;
+      border-radius: 5px 5px 0 0;
+      background: var(--so);
+      min-height: 24px;
+    }
+    .bar.hi { background: var(--ac); }
+  </style>
+</head>
+<body>
+  <div>
+    <h1>Warm forest editorial</h1>
+    <p class="note">
+      Docked forest sidebar + cream workspace (serif editorial). Theme CSS maps accent
+      greens through <code>--primary-*</code> so plugin branding wins. Continuous
+      sidebar-through-topbar seam in the Filament docked skin.
+    </p>
+    <div class="pair">
+      <div class="frame theme-light" aria-label="Warm forest editorial light">
+        <aside class="sidebar">
+          <div class="brand"><span class="brand-mark"></span>Acme</div>
+          <div class="nav active">Dashboard</div>
+          <div class="nav">Orders</div>
+          <div class="nav">Products</div>
+          <div class="nav">Customers</div>
+        </aside>
+        <div class="main">
+          <div class="topbar">
+            <div class="greeting">Good morning, Amina</div>
+            <div class="search">Search</div>
+          </div>
+          <div class="content">
+            <div class="card"><div class="label">Revenue</div><div class="value">$48.2k</div></div>
+            <div class="card"><div class="label">Orders</div><div class="value">1,204</div></div>
+            <div class="card"><div class="label">Users</div><div class="value">8,931</div></div>
+            <div class="card chart">
+              <div class="bar" style="height:40%"></div>
+              <div class="bar" style="height:55%"></div>
+              <div class="bar" style="height:48%"></div>
+              <div class="bar hi" style="height:85%"></div>
+              <div class="bar" style="height:62%"></div>
+              <div class="bar" style="height:35%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="frame theme-dark" aria-label="Warm forest editorial dark">
+        <aside class="sidebar">
+          <div class="brand"><span class="brand-mark"></span>Acme</div>
+          <div class="nav active">Dashboard</div>
+          <div class="nav">Orders</div>
+          <div class="nav">Products</div>
+          <div class="nav">Customers</div>
+        </aside>
+        <div class="main">
+          <div class="topbar">
+            <div class="greeting">Good morning, Amina</div>
+            <div class="search">Search</div>
+          </div>
+          <div class="content">
+            <div class="card"><div class="label">Revenue</div><div class="value">$48.2k</div></div>
+            <div class="card"><div class="label">Orders</div><div class="value">1,204</div></div>
+            <div class="card"><div class="label">Users</div><div class="value">8,931</div></div>
+            <div class="card chart">
+              <div class="bar" style="height:40%"></div>
+              <div class="bar" style="height:55%"></div>
+              <div class="bar" style="height:48%"></div>
+              <div class="bar hi" style="height:85%"></div>
+              <div class="bar" style="height:62%"></div>
+              <div class="bar" style="height:35%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

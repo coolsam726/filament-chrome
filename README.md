@@ -93,7 +93,7 @@ TOP dropdown / More nested trees follow the same resolved flag (gated via `data-
 
 ## Themes
 
-Ship with six presets; author your own by implementing `ChromeTheme`:
+Ship with eight presets; author your own by implementing `ChromeTheme`:
 
 | Theme | `base()` | Role |
 |-------|----------|------|
@@ -104,6 +104,7 @@ Ship with six presets; author your own by implementing `ChromeTheme`:
 | `SoftFloatingTheme` | `light` | Soft Floating / Soft UI (periwinkle light mock + Soft Floating dark panel) |
 | `MidnightGlassTheme` | `both` | Midnight Glass docked shell (violet mock light + dark; hairline / glass) |
 | `NavySidebarTheme` | `both` | Navy sidebar + light workspace (blue mock light + dark twin; continuous navy rail) |
+| `WarmForestEditorialTheme` | `both` | Warm Forest Editorial docked shell (forest rail + cream workspace; serif) |
 
 ### Light / dark `base` (JSON → theme)
 
@@ -122,6 +123,7 @@ use Coolsam\FilamentChrome\Themes\MidnightGlassTheme;
 use Coolsam\FilamentChrome\Themes\NavySidebarTheme;
 use Coolsam\FilamentChrome\Themes\ObsidianTheme;
 use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
+use Coolsam\FilamentChrome\Themes\WarmForestEditorialTheme;
 
 ->theme(ObsidianTheme::make())         // dark JSON + light twin
 // or
@@ -130,6 +132,8 @@ use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
 ->theme(MidnightGlassTheme::make())    // Midnight Glass light + dark (docked hairline skin)
 // or
 ->theme(NavySidebarTheme::make())      // Navy sidebar + light workspace (light + dark)
+// or
+->theme(WarmForestEditorialTheme::make()) // Warm Forest Editorial (forest rail + cream)
 ```
 
 ```php
@@ -180,6 +184,7 @@ Themes may prefer a navigation type / side-nav mode / treeline. Resolution order
 | `SoftFloatingTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
 | `MidnightGlassTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
 | `NavySidebarTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
+| `WarmForestEditorialTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
 | `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme` | `null` | `null` | `null` |
 
 ```php

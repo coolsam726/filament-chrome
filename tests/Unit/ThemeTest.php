@@ -11,8 +11,9 @@ use Coolsam\FilamentChrome\Themes\NavySidebarTheme;
 use Coolsam\FilamentChrome\Themes\ObsidianTheme;
 use Coolsam\FilamentChrome\Themes\ShamarTheme;
 use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
+use Coolsam\FilamentChrome\Themes\WarmForestEditorialTheme;
 
-it('ships default shamar harbor obsidian soft-floating midnight-glass and navy-sidebar themes', function () {
+it('ships default shamar harbor obsidian soft-floating midnight-glass navy-sidebar and warm-forest-editorial themes', function () {
     expect(DefaultTheme::make()->id())->toBe('default')
         ->and(DefaultTheme::make()->stylesheet())->toBe('chrome.css')
         ->and(DefaultTheme::make()->base())->toBe('both')
@@ -59,6 +60,15 @@ it('ships default shamar harbor obsidian soft-floating midnight-glass and navy-s
         ->and(NavySidebarTheme::make()->defaultNavigationType())->toBe(NavigationType::Side)
         ->and(NavySidebarTheme::make()->defaultSideNavMode())->toBe(SideNavMode::Accordion)
         ->and(NavySidebarTheme::make()->defaultTreeline())->toBeNull()
+        ->and(WarmForestEditorialTheme::make()->id())->toBe('warm-forest-editorial')
+        ->and(WarmForestEditorialTheme::make()->base())->toBe('both')
+        ->and(WarmForestEditorialTheme::make()->stylesheet())->toBe('warm-forest-editorial.css')
+        ->and(WarmForestEditorialTheme::make()->googleFonts())->toBe([])
+        ->and(WarmForestEditorialTheme::make()->fontFamily())->toContain('Georgia')
+        ->and(WarmForestEditorialTheme::make()->tokens()['topbarHeight'])->toBe('4rem')
+        ->and(WarmForestEditorialTheme::make()->defaultNavigationType())->toBe(NavigationType::Side)
+        ->and(WarmForestEditorialTheme::make()->defaultSideNavMode())->toBe(SideNavMode::Accordion)
+        ->and(WarmForestEditorialTheme::make()->defaultTreeline())->toBeNull()
         ->and(DefaultTheme::make()->defaultNavigationType())->toBeNull()
         ->and(DefaultTheme::make()->defaultSideNavMode())->toBeNull()
         ->and(DefaultTheme::make()->defaultTreeline())->toBeNull()
@@ -133,4 +143,18 @@ it('exposes navy-sidebar brand tokens', function () {
         ->and($tokens['darkPrimary'])->toBe('#3B82F6')
         ->and($tokens['darkSurface'])->toBe('#0F172A')
         ->and($tokens['darkHeading'])->toBe('#F1F5F9');
+});
+
+it('exposes warm-forest-editorial brand tokens', function () {
+    $tokens = WarmForestEditorialTheme::make()->tokens();
+
+    expect($tokens['primary'])->toBe('#2F7D5B')
+        ->and($tokens['accent'])->toBe('#2F7D5B')
+        ->and($tokens['surface'])->toBe('#FFFCF5')
+        ->and($tokens['bodyBackground'])->toBe('#F5EFE2')
+        ->and($tokens['heading'])->toBe('#2B2A24')
+        ->and($tokens['radius'])->toBe('14px')
+        ->and($tokens['darkPrimary'])->toBe('#4FB287')
+        ->and($tokens['darkSurface'])->toBe('#18231C')
+        ->and($tokens['darkHeading'])->toBe('#ECE6D6');
 });

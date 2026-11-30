@@ -9,6 +9,7 @@ use Coolsam\FilamentChrome\Themes\MidnightGlassTheme;
 use Coolsam\FilamentChrome\Themes\NavySidebarTheme;
 use Coolsam\FilamentChrome\Themes\ShamarTheme;
 use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
+use Coolsam\FilamentChrome\Themes\WarmForestEditorialTheme;
 
 it('configures fluent plugin options', function () {
     $plugin = FilamentChromePlugin::make()
@@ -66,6 +67,13 @@ it('applies midnight-glass theme navigation defaults when plugin does not overri
 
 it('applies navy-sidebar theme navigation defaults when plugin does not override', function () {
     $plugin = FilamentChromePlugin::make()->theme(NavySidebarTheme::make());
+
+    expect($plugin->getNavigationType())->toBe(NavigationType::Side)
+        ->and($plugin->getSideNavMode())->toBe(SideNavMode::Accordion);
+});
+
+it('applies warm-forest-editorial theme navigation defaults when plugin does not override', function () {
+    $plugin = FilamentChromePlugin::make()->theme(WarmForestEditorialTheme::make());
 
     expect($plugin->getNavigationType())->toBe(NavigationType::Side)
         ->and($plugin->getSideNavMode())->toBe(SideNavMode::Accordion);
