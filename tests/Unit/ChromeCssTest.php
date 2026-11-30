@@ -80,10 +80,23 @@ it('collapses chrome nav to icon-only tiles on the desktop rail', function () {
         ->and($css)->toContain('.fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-item')
         ->and($css)->toContain('justify-content: flex-start')
         ->and($css)->toContain('.fi-chrome-nav-collapsed-flyout .fi-dropdown-panel::before')
+        ->and($css)->toContain('.fi-chrome-nav-collapsed-flyout-panel')
         ->and($css)->toContain('--fi-chrome-flyout-surface')
-        // Collapsed brand after rail + APP/INVERSE top-nav clearance.
+        ->and($css)->toContain('z-index: 90')
+        // Light-surface flyout tokens (dark-rail themes must not paint pale ink).
+        ->and($css)->toContain('--fi-chrome-nav-active-bg: color-mix(in srgb, var(--primary-500, #6366f1) 12%, transparent)')
+        ->and($css)->toContain('.fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-item')
+        // Collapsed brand after rail: color the .fi-logo node (themes paint logo, not <a>).
         ->and($css)->toContain('--fi-chrome-collapsed-brand-reserve')
         ->and($css)->toContain('inset-inline-start: 100%')
+        ->and($css)->toContain('> a:has(.fi-logo)')
+        ->and($css)->toContain('.fi-logo')
+        ->and($css)->toContain('color: var(--fi-chrome-text, var(--gray-950, #030712)) !important')
+        ->and($css)->toContain('opacity: 1 !important')
+        ->and($css)->toContain('filter: none !important')
+        // Crisp collapsed rail + flyout hover (no washed 6–8% theme mixes).
+        ->and($css)->toContain('.fi-chrome-nav-collapsed-trigger):hover')
+        ->and($css)->toContain('.fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-item:hover')
         ->and($css)->toContain("data-fi-chrome-nav='app'")
         ->and($css)->toContain("data-fi-chrome-nav='inverse'")
         // Expanded sidebar must not keep flyout triggers in the L1 list.
@@ -534,7 +547,6 @@ it('skins Warm Forest Editorial as docked Filament chrome with primary-first tok
         ->and($css)->not->toMatch('/--fi-chrome-canvas:\s*#f5efe2/i')
         ->and($css)->not->toMatch('/--fi-chrome-canvas:\s*#121a15/i');
 });
-
 
 it('skins Midnight Glass as docked Filament chrome with primary-first tokens', function () {
     $css = file_get_contents(__DIR__ . '/../../resources/dist/css/midnight-glass.css');
