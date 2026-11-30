@@ -93,7 +93,7 @@ TOP dropdown / More nested trees follow the same resolved flag (gated via `data-
 
 ## Themes
 
-Ship with eight presets; author your own by implementing `ChromeTheme`:
+Ship with nine presets; author your own by implementing `ChromeTheme`:
 
 | Theme | `base()` | Role |
 |-------|----------|------|
@@ -103,6 +103,7 @@ Ship with eight presets; author your own by implementing `ChromeTheme`:
 | `ObsidianTheme` | `dark` | Linear / Obsidian (JSON=dark) + invented light twin |
 | `SoftFloatingTheme` | `light` | Soft Floating / Soft UI (periwinkle light mock + Soft Floating dark panel) |
 | `MidnightGlassTheme` | `both` | Midnight Glass docked shell (violet mock light + dark; hairline / glass) |
+| `NeoBrutalistTheme` | `both` | Neo Brutalist docked shell (yellow rail + hard borders/shadows; pink mock) |
 | `NavySidebarTheme` | `both` | Navy sidebar + light workspace (blue mock light + dark twin; continuous navy rail) |
 | `WarmForestEditorialTheme` | `both` | Warm Forest Editorial docked shell (forest rail + cream workspace; serif) |
 
@@ -121,6 +122,7 @@ colors in the other mode.
 ```php
 use Coolsam\FilamentChrome\Themes\MidnightGlassTheme;
 use Coolsam\FilamentChrome\Themes\NavySidebarTheme;
+use Coolsam\FilamentChrome\Themes\NeoBrutalistTheme;
 use Coolsam\FilamentChrome\Themes\ObsidianTheme;
 use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
 use Coolsam\FilamentChrome\Themes\WarmForestEditorialTheme;
@@ -130,6 +132,8 @@ use Coolsam\FilamentChrome\Themes\WarmForestEditorialTheme;
 ->theme(SoftFloatingTheme::make())     // soft floating light mock + Soft Floating dark
 // or
 ->theme(MidnightGlassTheme::make())    // Midnight Glass light + dark (docked hairline skin)
+// or
+->theme(NeoBrutalistTheme::make())     // Neo Brutalist (yellow rail + hard shadows)
 // or
 ->theme(NavySidebarTheme::make())      // Navy sidebar + light workspace (light + dark)
 // or
@@ -183,6 +187,7 @@ Themes may prefer a navigation type / side-nav mode / treeline. Resolution order
 |-------|---------------------------|------------------------|---------------------|
 | `SoftFloatingTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
 | `MidnightGlassTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
+| `NeoBrutalistTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
 | `NavySidebarTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
 | `WarmForestEditorialTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
 | `DefaultTheme` | `Side` | `Static` | `null` (→ Static off) |
