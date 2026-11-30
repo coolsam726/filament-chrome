@@ -171,3 +171,21 @@ it('draws horizontal treeline branches for nested accordion group rows', functio
         ->and($css)->toContain('.fi-chrome-nav-tree > *::after')
         ->and($css)->toContain('border-top: 1px solid var(--fi-chrome-nav-tree-line)');
 });
+
+it('caps the outer vertical rail at the last L2 summary when nested L3 is open', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        // Last accordion group must not use details::after (50% of open nested content).
+        ->and($css)->toContain('.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child::after')
+        ->and($css)->toContain('content: none')
+        // Stub is painted on the summary row so height tracks the L2 branch only.
+        ->and($css)->toContain(
+            '.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::after'
+        )
+        // Sole nested group keeps the first-child top nudge on the summary stub.
+        ->and($css)->toContain(
+            '.fi-chrome-nav-group-collapsible:first-child:last-child'
+        )
+        ->and($css)->toContain('height: calc(50% + 0.125rem + 1px)');
+});
