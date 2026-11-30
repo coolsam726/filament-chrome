@@ -14,11 +14,14 @@ use Coolsam\FilamentChrome\Enums\SideNavMode;
  * - APP_INVERSE: same split; flat secondary in sidebar; offcanvas when empty
  * - SIDE: full tree on roots; secondary empty; sideNavMode applies
  * - TOP: full tree on roots; secondary empty; sidebarOffcanvas true
+ * - menuTree: always the full active-resolved tree (mobile drawer for every mode)
  */
 final class MenuLayout
 {
     /**
-     * @param  array<int, MenuItem>  $roots
+     * @param  array<int, MenuItem>  $menuRoots
+     * @param  array<int, MenuItem>  $menuSecondary
+     * @param  array<int, MenuItem>  $menuTree
      */
     public function __construct(
         public readonly array $menuRoots,
@@ -27,6 +30,7 @@ final class MenuLayout
         public readonly bool $sidebarOffcanvas,
         public readonly NavigationType $navigationType,
         public readonly SideNavMode $sideNavMode,
+        public readonly array $menuTree = [],
     ) {}
 
     /**
@@ -83,6 +87,7 @@ final class MenuLayout
             sidebarOffcanvas: false,
             navigationType: $type,
             sideNavMode: $mode,
+            menuTree: $roots,
         );
     }
 
@@ -112,6 +117,7 @@ final class MenuLayout
             sidebarOffcanvas: $secondary === [],
             navigationType: $type,
             sideNavMode: $mode,
+            menuTree: $roots,
         );
     }
 
@@ -129,6 +135,7 @@ final class MenuLayout
             sidebarOffcanvas: false,
             navigationType: $type,
             sideNavMode: $mode,
+            menuTree: $roots,
         );
     }
 
@@ -146,6 +153,7 @@ final class MenuLayout
             sidebarOffcanvas: true,
             navigationType: $type,
             sideNavMode: $mode,
+            menuTree: $roots,
         );
     }
 

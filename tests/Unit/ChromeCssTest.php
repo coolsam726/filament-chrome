@@ -121,3 +121,27 @@ it('injects theme or plugin accent into branding styles hook', function () {
         ->and($blade)->toContain("\$plugin->getAccent() ?? (\$theme->tokens()['accent'] ?? null)")
         ->and($blade)->toContain('--fi-chrome-accent: {{ $accent }}');
 });
+
+it('hides desktop mode nav below lg and mobile-only full tree at lg+', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('.fi-chrome-sidebar-nav--desktop')
+        ->and($css)->toContain('.fi-chrome-sidebar-nav--mobile-only')
+        ->and($css)->toContain('@media (max-width: 1023px)')
+        ->and($css)->toContain('@media (min-width: 1024px)')
+        ->and($css)->toContain('.fi-topbar .fi-chrome-top-nav');
+});
+
+it('uses a thin hover/focus sidebar scrollbar', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('.fi-sidebar .fi-sidebar-nav')
+        ->and($css)->toContain('scrollbar-width: thin')
+        ->and($css)->toContain('scrollbar-color: transparent transparent')
+        ->and($css)->toContain('::-webkit-scrollbar')
+        ->and($css)->toContain('width: 6px')
+        ->and($css)->toContain(':hover::-webkit-scrollbar-thumb')
+        ->and($css)->toContain(':focus-within::-webkit-scrollbar-thumb');
+});

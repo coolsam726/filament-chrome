@@ -31,7 +31,10 @@ it('splits APP into sidebar roots and top secondary', function () {
         ->and($result->menuActiveRoot?->label)->toBe('Catalog')
         ->and($result->menuSecondary)->not->toBeEmpty()
         ->and($result->menuSecondary[0]->label)->toBe('Products')
-        ->and($result->menuRoots[1]->children)->toBeEmpty();
+        ->and($result->menuRoots[1]->children)->toBeEmpty()
+        // Full tree preserved for the mobile drawer.
+        ->and($result->menuTree)->toHaveCount(3)
+        ->and($result->menuTree[1]->hasChildren())->toBeTrue();
 });
 
 it('splits APP_INVERSE and offcanvas when active root has no children', function () {
@@ -66,7 +69,17 @@ it('marks TOP as always offcanvas', function () {
 
     expect($result->sidebarOffcanvas)->toBeTrue()
         ->and($result->menuSecondary)->toBeEmpty()
-        ->and($result->menuActiveRoot?->label)->toBe('Dashboard');
+        ->and($result->menuActiveRoot?->label)->toBe('Dashboard')
+        ->and($result->menuTree)->toHaveCount(3);
+});
+
+it('keeps full menuTree for APP_INVERSE mobile drawer even when secondary is empty', function () {
+    $result = MenuLayout::resolve(sampleRoots(), NavigationType::AppInverse, activeUrl: '/admin');
+
+    expect($result->menuSecondary)->toBeEmpty()
+        ->and($result->sidebarOffcanvas)->toBeTrue()
+        ->and($result->menuTree)->toHaveCount(3)
+        ->and($result->menuTree[1]->hasChildren())->toBeTrue();
 });
 
 it('preserves static side nav mode on result', function () {
