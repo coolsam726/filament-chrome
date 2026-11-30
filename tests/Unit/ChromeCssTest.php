@@ -237,7 +237,7 @@ it('injects theme or plugin accent into branding styles hook', function () {
     $blade = file_get_contents(__DIR__ . '/../../resources/views/hooks/styles.blade.php');
 
     expect($blade)->toBeString()
-        ->and($blade)->toContain("\$plugin->getAccent() ?? (\$theme->tokens()['accent'] ?? null)")
+        ->and($blade)->toContain('$plugin->getResolvedAccent($theme)')
         ->and($blade)->toContain('--fi-chrome-accent: {{ $accent }}')
         ->and($blade)->toContain('data-fi-chrome-theme-override');
 });

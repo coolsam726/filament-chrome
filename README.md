@@ -53,6 +53,17 @@ public function panel(Panel $panel): Panel
 | `NavigationType::App` | Sidebar | Top bar (active L1 children) |
 | `NavigationType::AppInverse` | Top bar | Sidebar (active L1 children; offcanvas when none) |
 
+Each case has a fluent shorthand that sets the same state as passing the enum:
+
+| Helper | Equivalent |
+|--------|------------|
+| `->navigationTypeSide()` | `->navigationType(NavigationType::Side)` |
+| `->navigationTypeTop()` | `->navigationType(NavigationType::Top)` |
+| `->navigationTypeApp()` | `->navigationType(NavigationType::App)` |
+| `->navigationTypeAppInverse()` | `->navigationType(NavigationType::AppInverse)` |
+
+Resolution order: theme switcher override (when enabled) → explicit `->navigationType()` → theme `defaultNavigationType()` → App.
+
 ### `SideNavMode`
 
 Applies to **SIDE** desktop sidebars (multi-level trees). APP / APP_INVERSE ignore this on desktop — inverse secondary is always a flat list:
@@ -60,10 +71,16 @@ Applies to **SIDE** desktop sidebars (multi-level trees). APP / APP_INVERSE igno
 - `Accordion` (default) — exclusive open groups
 - `Static` — groups stay expanded
 
+Resolution order: theme switcher override (when enabled) → explicit `->sideNavMode()` → theme `defaultSideNavMode()` → Accordion.
+
 ```php
 ->sideNavMode(SideNavMode::Static)
 // or
+->sideNavModeStatic()
+// or
 ->navigationAccordion(false)
+
+->sideNavModeAccordion() // same as ->sideNavMode(SideNavMode::Accordion)
 ```
 
 Mobile always uses an accordion drawer regardless.
@@ -74,9 +91,10 @@ Filament’s native depth remains **3 levels** (group → item → child). Use c
 
 Nested-nav rail/tick connectors are optional. Resolution order:
 
-1. Explicit `->treeline(true|false)` on the plugin
-2. Theme `defaultTreeline()` when non-null
-3. Resolved `SideNavMode` heuristic: **Accordion → on**, **Static → off**
+1. Theme switcher override (when enabled)
+2. Explicit `->treeline(true|false)` on the plugin
+3. Theme `defaultTreeline()` when non-null
+4. Resolved `SideNavMode` heuristic: **Accordion → on**, **Static → off**
 
 | Setting | Treeline |
 |---------|----------|
@@ -183,9 +201,10 @@ Theme hooks cover sidebar, topbar, brand, navigation (item/group + active), cont
 
 Themes may prefer a navigation type / side-nav mode / treeline. Resolution order:
 
-1. Explicit `->navigationType()` / `->sideNavMode()` / `->navigationAccordion()` / `->treeline()` on the plugin
-2. Theme `defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()` when non-null
-3. Package defaults: `NavigationType::App` + `SideNavMode::Accordion` (+ Accordion treeline heuristic)
+1. Theme switcher override (when enabled)
+2. Explicit `->navigationType()` / `->sideNavMode()` / `->navigationAccordion()` / `->treeline()` on the plugin
+3. Theme `defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()` when non-null
+4. Package defaults: `NavigationType::App` + `SideNavMode::Accordion` (+ Accordion treeline heuristic)
 
 | Theme | `defaultNavigationType()` | `defaultSideNavMode()` | `defaultTreeline()` |
 |-------|---------------------------|------------------------|---------------------|
@@ -214,6 +233,74 @@ FilamentChromePlugin::make()
 - `primary()` / `accent()` — brand colors (wired through Filament’s color path where applicable)
 - `darkPrimary()` / `darkAccent()` / `darkGray()` — **only if set**, inject `.dark` CSS overrides
 - If dark colors are omitted, **Filament’s default dark logic** applies (no shade derivation)
+
+## Theme switcher
+
+Let signed-in users pick a theme, brand colors, and navigation overrides from a slide-over aside. Off by default.
+
+```php
+use Coolsam\FilamentChrome\Themes\MidnightGlassTheme;
+use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
+use Coolsam\FilamentChrome\Themes\SoftNeumorphicTheme;
+
+FilamentChromePlugin::make()
+    ->theme(SoftFloatingTheme::make())
+    ->themeSwitcher([
+        SoftFloatingTheme::class,                          // label: "Soft Floating"
+        MidnightGlassTheme::class => 'Midnight Glass',     // custom label (string or Htmlable)
+        SoftNeumorphicTheme::make(),                       // instance (customised themes)
+    ]);
+
+->themeSwitcher()      // every bundled theme (ThemeSwitcher::BUNDLED_THEMES)
+->themeSwitcher(false) // disable (default)
+```
+
+The array may mix three shapes: a class string (the label is the title-cased theme
+`id()`, so `soft-floating` becomes `Soft Floating`), a class-keyed map of labels, or a
+theme instance. An `Htmlable` label is shown as its text content.
+
+**Trigger:** a swatch icon button rendered at `PanelsRenderHook::GLOBAL_SEARCH_AFTER`
+(inside the topbar end cluster, before notifications / the user menu). To move it, pass
+another hook:
+
+```php
+->themeSwitcherRenderHook(PanelsRenderHook::USER_MENU_BEFORE)
+```
+
+The aside itself (a Livewire component with a Filament slide-over action) mounts at
+`BODY_END`, so themed topbars with transforms / backdrop filters cannot trap the modal.
+
+**Aside:** a radio list of the offered themes (with palette swatches), four optional color
+pickers (light primary + accent and dark primary + accent), plus optional navigation
+overrides for `NavigationType` (Side / Top / App / App Inverse), `SideNavMode`
+(Accordion / Static), and treeline (show / hide). Empty colors and “Theme default”
+navigation options fall back to the plugin
+`->primary()` / `->accent()` / `->darkPrimary()` / `->darkAccent()` /
+`->navigationType()` / `->sideNavMode()` / `->treeline()`, then the active theme’s
+tokens / `defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()`.
+
+**Apply on close:** dismissing the aside (X, backdrop click, Escape) persists the current
+form the same way **Apply** does, then reloads the page so the theme stylesheet, body
+attributes, and navigation layout re-render. **Apply** remains as an explicit apply+close.
+**Reset to defaults** clears the stored session + cookie overrides (theme, colors,
+navigation type, side-nav mode, treeline) so theme / panel defaults apply again.
+
+**Default theme:** the panel’s `->theme()` when the switcher offers it, otherwise the first
+theme in the array.
+
+**Persistence:** per panel, in the session (`filament-chrome.theme-switcher.{panel}`) and a
+one-year cookie (`filament_chrome_theme_{panel}`, encrypted by the panel’s `EncryptCookies`
+middleware) that restores the choice after the session expires. Unknown theme ids and
+malformed colors are ignored.
+
+**What switches:** the active theme drives the body `data-fi-chrome-theme` / class, the
+theme stylesheet (every offered theme’s pack is registered, only the active one is linked),
+Google fonts / font family, theme classes, and the theme’s layout defaults
+(`defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()`). Theme switcher
+navigation overrides win over explicit plugin config. Colors are applied as `--primary-*`
+(`:root`) and `.dark`
+`--primary-*` / `--accent-*` overrides after Filament’s own color variables, the same path
+`->darkPrimary()` / `->darkAccent()` already use.
 
 ## How chrome replaces Filament’s shell
 

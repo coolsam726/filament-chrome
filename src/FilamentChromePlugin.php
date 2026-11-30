@@ -7,11 +7,15 @@ namespace Coolsam\FilamentChrome;
 use Coolsam\FilamentChrome\Enums\NavigationType;
 use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\Livewire\ChromeSidebar;
+use Coolsam\FilamentChrome\Livewire\ChromeThemeSwitcher;
 use Coolsam\FilamentChrome\Livewire\ChromeTopbar;
 use Coolsam\FilamentChrome\Menu\MenuLayout;
 use Coolsam\FilamentChrome\Menu\NavigationBridge;
 use Coolsam\FilamentChrome\Support\BrandingCss;
 use Coolsam\FilamentChrome\Support\ColorFactory;
+use Coolsam\FilamentChrome\Support\ThemePreferences;
+use Coolsam\FilamentChrome\Support\ThemePreferenceStore;
+use Coolsam\FilamentChrome\Support\ThemeSwitcher;
 use Coolsam\FilamentChrome\Themes\ChromeTheme;
 use Coolsam\FilamentChrome\Themes\DefaultTheme;
 use Filament\Contracts\Plugin;
@@ -24,6 +28,8 @@ use Filament\Support\Assets\Js;
 use Filament\Support\Facades\FilamentAsset;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Facades\Blade;
 
 class FilamentChromePlugin implements Plugin
 {
@@ -63,6 +69,10 @@ class FilamentChromePlugin implements Plugin
 
     protected ?string $panelId = null;
 
+    protected ?ThemeSwitcher $themeSwitcher = null;
+
+    protected string $themeSwitcherRenderHook = PanelsRenderHook::GLOBAL_SEARCH_AFTER;
+
     public function __construct()
     {
         $this->theme = DefaultTheme::make();
@@ -85,13 +95,35 @@ class FilamentChromePlugin implements Plugin
         return $this;
     }
 
+    public function navigationTypeSide(): static
+    {
+        return $this->navigationType(NavigationType::Side);
+    }
+
+    public function navigationTypeTop(): static
+    {
+        return $this->navigationType(NavigationType::Top);
+    }
+
+    public function navigationTypeApp(): static
+    {
+        return $this->navigationType(NavigationType::App);
+    }
+
+    public function navigationTypeAppInverse(): static
+    {
+        return $this->navigationType(NavigationType::AppInverse);
+    }
+
     /**
-     * Resolved navigation type: explicit plugin config → theme default → App.
+     * Resolved navigation type: theme switcher override → explicit plugin config →
+     * active theme default → App.
      */
     public function getNavigationType(): NavigationType
     {
-        return $this->navigationType
-            ?? $this->theme->defaultNavigationType()
+        return $this->getThemePreferences()->navigationType
+            ?? $this->navigationType
+            ?? $this->getTheme()->defaultNavigationType()
             ?? NavigationType::App;
     }
 
@@ -102,13 +134,25 @@ class FilamentChromePlugin implements Plugin
         return $this;
     }
 
+    public function sideNavModeAccordion(): static
+    {
+        return $this->sideNavMode(SideNavMode::Accordion);
+    }
+
+    public function sideNavModeStatic(): static
+    {
+        return $this->sideNavMode(SideNavMode::Static);
+    }
+
     /**
-     * Resolved side-nav mode: explicit plugin config → theme default → Accordion.
+     * Resolved side-nav mode: theme switcher override → explicit plugin config →
+     * active theme default → Accordion.
      */
     public function getSideNavMode(): SideNavMode
     {
-        return $this->sideNavMode
-            ?? $this->theme->defaultSideNavMode()
+        return $this->getThemePreferences()->sideNavMode
+            ?? $this->sideNavMode
+            ?? $this->getTheme()->defaultSideNavMode()
             ?? SideNavMode::Accordion;
     }
 
@@ -134,12 +178,14 @@ class FilamentChromePlugin implements Plugin
     }
 
     /**
-     * Resolved treeline: explicit plugin → theme default → SideNavMode heuristic.
+     * Resolved treeline: theme switcher override → explicit plugin → theme default →
+     * SideNavMode heuristic.
      */
     public function hasTreeline(): bool
     {
-        return $this->treeline
-            ?? $this->theme->defaultTreeline()
+        return $this->getThemePreferences()->treeline
+            ?? $this->treeline
+            ?? $this->getTheme()->defaultTreeline()
             ?? $this->getSideNavMode()->defaultTreeline();
     }
 
@@ -150,9 +196,118 @@ class FilamentChromePlugin implements Plugin
         return $this;
     }
 
+    /**
+     * Active theme: the user's theme switcher choice → switcher default → `->theme()`.
+     */
     public function getTheme(): ChromeTheme
     {
+        if ($this->themeSwitcher === null) {
+            return $this->theme;
+        }
+
+        $chosen = $this->themeSwitcher->find($this->getThemePreferences()->theme);
+
+        if ($chosen === null) {
+            return $this->getDefaultTheme();
+        }
+
+        return $chosen->id() === $this->theme->id() ? $this->theme : $chosen;
+    }
+
+    /**
+     * Theme from `->theme()`, ignoring any theme switcher choice.
+     */
+    public function getConfiguredTheme(): ChromeTheme
+    {
         return $this->theme;
+    }
+
+    /**
+     * Theme used before a user picks one: `->theme()` when the switcher offers it,
+     * otherwise the first switcher theme.
+     */
+    public function getDefaultTheme(): ChromeTheme
+    {
+        return $this->themeSwitcher?->defaultTheme($this->theme) ?? $this->theme;
+    }
+
+    /**
+     * Let users pick a theme and brand colors from an aside modal.
+     *
+     * `false` disables it. An array lists the offered themes — class strings (label
+     * derived from the theme id), a class-keyed map of labels, or theme instances.
+     *
+     * @param  false|array<int|class-string<ChromeTheme>, class-string<ChromeTheme>|ChromeTheme|string|Htmlable>  $themes
+     */
+    public function themeSwitcher(false | array $themes = ThemeSwitcher::BUNDLED_THEMES): static
+    {
+        $this->themeSwitcher = $themes === false ? null : ThemeSwitcher::make($themes);
+
+        return $this;
+    }
+
+    /**
+     * Panel render hook that renders the theme switcher trigger button.
+     */
+    public function themeSwitcherRenderHook(string $hook): static
+    {
+        $this->themeSwitcherRenderHook = $hook;
+
+        return $this;
+    }
+
+    public function hasThemeSwitcher(): bool
+    {
+        return $this->themeSwitcher !== null;
+    }
+
+    public function getThemeSwitcher(): ?ThemeSwitcher
+    {
+        return $this->themeSwitcher;
+    }
+
+    public function getThemeSwitcherRenderHook(): string
+    {
+        return $this->themeSwitcherRenderHook;
+    }
+
+    public function getThemePreferences(): ThemePreferences
+    {
+        if ($this->themeSwitcher === null) {
+            return new ThemePreferences;
+        }
+
+        return ThemePreferenceStore::load($this->panelId);
+    }
+
+    /**
+     * Effective light primary: user choice → `->primary()` → active theme token.
+     */
+    public function getResolvedPrimary(): ?string
+    {
+        return $this->getThemePreferences()->primary
+            ?? $this->primary
+            ?? ColorFactory::normalizeHex($this->getTheme()->tokens()['primary'] ?? null);
+    }
+
+    /**
+     * Effective light accent: user choice → `->accent()` → theme token.
+     */
+    public function getResolvedAccent(?ChromeTheme $theme = null): ?string
+    {
+        return $this->getThemePreferences()->accent
+            ?? $this->accent
+            ?? (($theme ?? $this->getTheme())->tokens()['accent'] ?? null);
+    }
+
+    public function getResolvedDarkPrimary(): ?string
+    {
+        return $this->getThemePreferences()->darkPrimary ?? $this->darkPrimary;
+    }
+
+    public function getResolvedDarkAccent(): ?string
+    {
+        return $this->getThemePreferences()->darkAccent ?? $this->darkAccent;
     }
 
     public function primary(?string $hex): static
@@ -218,10 +373,25 @@ class FilamentChromePlugin implements Plugin
     public function brandingDarkCss(): string
     {
         return BrandingCss::build(
-            darkPrimary: $this->darkPrimary,
-            darkAccent: $this->darkAccent,
+            darkPrimary: $this->getResolvedDarkPrimary(),
+            darkAccent: $this->getResolvedDarkAccent(),
             darkGray: $this->darkGray,
         );
+    }
+
+    /**
+     * Branding CSS for the STYLES_AFTER hook.
+     *
+     * With the theme switcher on, the light primary is re-emitted at render time
+     * because the user's theme / color choice is only known once the session starts.
+     */
+    public function brandingCss(): string
+    {
+        $light = $this->themeSwitcher !== null
+            ? BrandingCss::lightOverrides($this->getResolvedPrimary())
+            : '';
+
+        return $light . $this->brandingDarkCss();
     }
 
     public function getPanelId(): ?string
@@ -314,31 +484,24 @@ class FilamentChromePlugin implements Plugin
             ->topbarLivewireComponent(ChromeTopbar::class);
 
         // TOP uses Filament's top-navigation body class; APP/INVERSE keep a sidebar column.
-        if ($this->getNavigationType() === NavigationType::Top) {
+        // With the switcher, the active theme's default is only known at render time.
+        if ($this->themeSwitcher !== null) {
+            $panel->topNavigation(fn (): bool => $this->getNavigationType() === NavigationType::Top);
+        } elseif ($this->getNavigationType() === NavigationType::Top) {
             $panel->topNavigation();
         }
 
-        if ($this->primary !== null) {
-            $primaryScale = ColorFactory::hex($this->primary);
+        $primaryScale = ColorFactory::hex($this->primary ?? ($this->getDefaultTheme()->tokens()['primary'] ?? null));
 
-            if ($primaryScale !== null) {
-                $panel->colors([
-                    'primary' => $primaryScale,
-                ]);
-            }
-        } elseif ($tokenPrimary = $this->theme->tokens()['primary'] ?? null) {
-            $primaryScale = ColorFactory::hex($tokenPrimary);
-
-            if ($primaryScale !== null) {
-                $panel->colors([
-                    'primary' => $primaryScale,
-                ]);
-            }
+        if ($primaryScale !== null) {
+            $panel->colors([
+                'primary' => $primaryScale,
+            ]);
         }
 
-        $fontFamily = $this->theme->fontFamily();
-
-        if (filled($fontFamily)) {
+        if ($this->themeSwitcher !== null) {
+            $panel->font(fn (): ?string => $this->getTheme()->fontFamily());
+        } elseif (filled($fontFamily = $this->theme->fontFamily())) {
             $panel->font($fontFamily);
         }
 
@@ -358,8 +521,8 @@ class FilamentChromePlugin implements Plugin
             PanelsRenderHook::STYLES_AFTER,
             fn (): string => view('filament-chrome::hooks.styles', [
                 'plugin' => $this,
-                'theme' => $this->theme,
-                'brandingCss' => $this->brandingDarkCss(),
+                'theme' => $this->getTheme(),
+                'brandingCss' => $this->brandingCss(),
             ])->render(),
         );
 
@@ -390,17 +553,49 @@ class FilamentChromePlugin implements Plugin
                 ])->render();
             },
         );
+
+        if ($this->themeSwitcher !== null) {
+            $this->registerThemeSwitcherHooks($panel);
+        }
     }
 
     public function boot(Panel $panel): void
     {
-        $stylesheet = $this->theme->stylesheet();
+        $themes = [$this->theme, ...array_values($this->themeSwitcher?->themes() ?? [])];
+
+        foreach ($themes as $theme) {
+            $this->registerThemeStylesheet($theme);
+        }
+    }
+
+    protected function registerThemeSwitcherHooks(Panel $panel): void
+    {
+        $panel->renderHook(
+            $this->themeSwitcherRenderHook,
+            fn (): string => filament()->auth()->check()
+                ? view('filament-chrome::theme-switcher.trigger')->render()
+                : '',
+        );
+
+        // The aside lives at BODY_END so the slide-over is not trapped inside a themed
+        // topbar (transforms / backdrop filters break `position: fixed`).
+        $panel->renderHook(
+            PanelsRenderHook::BODY_END,
+            fn (): string => filament()->auth()->check()
+                ? Blade::render("@livewire('" . ChromeThemeSwitcher::NAME . "', [], key('filament-chrome-theme-switcher'))")
+                : '',
+        );
+    }
+
+    protected function registerThemeStylesheet(ChromeTheme $theme): void
+    {
+        $stylesheet = $theme->stylesheet();
 
         if (blank($stylesheet) || str_starts_with((string) $stylesheet, 'http') || str_contains((string) $stylesheet, '/')) {
             return;
         }
 
-        $id = 'filament-chrome-' . $this->theme->id();
+        $id = 'filament-chrome-' . $theme->id();
 
         foreach (FilamentAsset::getStyles([self::ASSET_PACKAGE]) as $style) {
             if ($style->getId() === $id) {

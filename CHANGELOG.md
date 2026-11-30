@@ -4,7 +4,13 @@ All notable changes to `filament-chrome` will be documented in this file.
 
 ## Unreleased
 
+### Added
+- Navigation shorthands: `navigationTypeSide()`, `navigationTypeTop()`, `navigationTypeApp()`, `navigationTypeAppInverse()`, `sideNavModeAccordion()`, `sideNavModeStatic()`
+- Theme switcher: `->themeSwitcher(false|array $themes = ThemeSwitcher::BUNDLED_THEMES)` — slide-over aside to pick a theme, light / dark primary and accent, plus optional `NavigationType` / `SideNavMode` / treeline overrides; trigger at `PanelsRenderHook::GLOBAL_SEARCH_AFTER` (override with `->themeSwitcherRenderHook()`), aside mounted at `BODY_END`; themes as class list (label from `id()`), class-keyed label map, or instances; default = configured `->theme()` when offered, else first; choice persisted per panel in the session + a one-year encrypted cookie; closing the aside (X / backdrop / Escape) auto-applies like **Apply**
+- `getConfiguredTheme()` / `getDefaultTheme()` / `getResolvedPrimary()` / `getResolvedAccent()` / `brandingCss()` on the plugin; package translations (`filament-chrome::theme-switcher.*`)
+
 ### Changed
+- `getTheme()` returns the active theme (the theme switcher choice when enabled); navigation type, side-nav mode and treeline defaults follow the active theme
 - Chrome nav uses stock-like `<ul>` / `<li>` nesting (`li.fi-sidebar-item > a.fi-sidebar-item-btn`, topbar equivalents) so plugin child-combinator selectors match
 - CI test matrix covers Laravel 11–13 and Filament ^4 / ^5 (Laravel 13 on PHP 8.3–8.5)
 
