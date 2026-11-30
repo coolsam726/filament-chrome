@@ -117,13 +117,58 @@
     transform: translateY(-50%);
     margin-inline-start: 0.75rem !important;
     white-space: nowrap;
-    z-index: 2;
-    /*
-     * Parked brand sits on the light topbar/canvas, not the dark rail.
-     * Beat theme `.fi-topbar-start .fi-logo { color: sidebar-heading }` rules
-     * (Warm Forest / Navy) so “Laravel” stays readable on cream/white.
-     */
+    /* Above Warm Forest / Navy rail shadow bleed so brand stays crisp on canvas. */
+    z-index: 5;
+  }
+
+  /*
+   * Parked brand sits on the light topbar/canvas, not the dark rail.
+   * Themes set color on `.fi-logo` itself (Warm Forest / Navy sidebar-heading),
+   * so color the logo node — not only the wrapping <a> — or cream ink stays.
+   */
+  body.fi-chrome.fi-body-has-sidebar-collapsible-on-desktop:not(
+      [data-fi-chrome-sidebar-offcanvas='true']
+    ):has(.fi-sidebar:not(.fi-sidebar-open))
+    .fi-topbar-start
+    > a:has(.fi-logo),
+  body.fi-chrome.fi-body-has-sidebar-collapsible-on-desktop:not(
+      [data-fi-chrome-sidebar-offcanvas='true']
+    ):has(.fi-sidebar:not(.fi-sidebar-open))
+    .fi-topbar-start
+    > a:has(.fi-logo)
+    .fi-logo,
+  body.fi-chrome.fi-body-has-sidebar-collapsible-on-desktop:not(
+      [data-fi-chrome-sidebar-offcanvas='true']
+    ):has(.fi-sidebar:not(.fi-sidebar-open))
+    .fi-topbar-start
+    > .fi-logo {
     color: var(--fi-chrome-text, var(--gray-950, #030712)) !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  html.dark
+    body.fi-chrome.fi-body-has-sidebar-collapsible-on-desktop:not(
+      [data-fi-chrome-sidebar-offcanvas='true']
+    ):has(.fi-sidebar:not(.fi-sidebar-open))
+    .fi-topbar-start
+    > a:has(.fi-logo),
+  html.dark
+    body.fi-chrome.fi-body-has-sidebar-collapsible-on-desktop:not(
+      [data-fi-chrome-sidebar-offcanvas='true']
+    ):has(.fi-sidebar:not(.fi-sidebar-open))
+    .fi-topbar-start
+    > a:has(.fi-logo)
+    .fi-logo,
+  html.dark
+    body.fi-chrome.fi-body-has-sidebar-collapsible-on-desktop:not(
+      [data-fi-chrome-sidebar-offcanvas='true']
+    ):has(.fi-sidebar:not(.fi-sidebar-open))
+    .fi-topbar-start
+    > .fi-logo {
+    color: var(--fi-chrome-text, var(--gray-100, #f3f4f6)) !important;
+    -webkit-text-fill-color: currentColor !important;
   }
 
   /*
@@ -851,8 +896,14 @@ html.dark .fi-chrome-sidebar-collapsed-panel {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  opacity: 0.65;
+  /* Muted via color — never opacity (looks washed/blurred on white panels). */
+  opacity: 1;
   color: var(--fi-chrome-text-muted, var(--gray-500, #6b7280));
+}
+
+.fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-group-label,
+.fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-subgroup-label {
+  opacity: 1;
 }
 
 /* Full accordion / static rows inside the flyout — never icon-only rail tiles. */
@@ -963,6 +1014,8 @@ html.dark .fi-chrome-nav-collapsed-flyout-panel {
  */
 html:not(.dark) .fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-item {
   color: var(--fi-chrome-nav-inactive, var(--fi-chrome-text, #374151));
+  opacity: 1;
+  filter: none;
 }
 
 html:not(.dark)
@@ -991,6 +1044,8 @@ html:not(.dark)
 
 html.dark .fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-item {
   color: var(--fi-chrome-nav-inactive, var(--fi-chrome-text, #e5e7eb));
+  opacity: 1;
+  filter: none;
 }
 
 html.dark
@@ -1008,4 +1063,50 @@ html.dark
   background: transparent;
   color: var(--fi-chrome-text, var(--gray-100, #f3f4f6));
   box-shadow: none;
+}
+
+/*
+ * Crisp collapsed hover — shared for all themes.
+ * Themes often use 6–8% washes / opacity that look blurred on rail + flyout.
+ */
+@media (hover: hover) {
+  body.fi-body-has-sidebar-collapsible-on-desktop
+    .fi-sidebar:not(.fi-sidebar-open)
+    :is(.fi-chrome-nav-item, .fi-chrome-nav-collapsed-trigger):hover {
+    opacity: 1 !important;
+    filter: none !important;
+    background-color: color-mix(in srgb, var(--primary-500, #6366f1) 22%, transparent) !important;
+  }
+
+  html:not(.dark) .fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-item:hover {
+    opacity: 1 !important;
+    filter: none !important;
+    background-color: color-mix(in srgb, var(--primary-500, #6366f1) 14%, transparent) !important;
+    color: var(--fi-chrome-text, var(--gray-950, #030712)) !important;
+  }
+
+  html:not(.dark)
+    .fi-chrome-sidebar-collapsed-panel
+    .fi-chrome-nav-item:hover
+    :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+    color: inherit !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  html.dark .fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-item:hover {
+    opacity: 1 !important;
+    filter: none !important;
+    background-color: color-mix(in srgb, var(--primary-400, #818cf8) 18%, transparent) !important;
+    color: var(--fi-chrome-text, var(--gray-100, #f3f4f6)) !important;
+  }
+
+  html.dark
+    .fi-chrome-sidebar-collapsed-panel
+    .fi-chrome-nav-item:hover
+    :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+    color: inherit !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
 }
