@@ -95,10 +95,11 @@ body[data-fi-chrome-theme='soft-floating'] .fi-sidebar-header-ctn {
 }
 
 /*
- * Floating card geometry — viewport-capped height so Filament's lg:sticky stays
- * pinned. Never use height:100% of the document-tall flex parent: that oversizes
- * the sticky box past the remaining viewport and the sidebar scrolls away with
- * the page body. Nav (`.fi-sidebar-nav`) remains the independent scroll host.
+ * Floating card geometry — viewport-capped sticky shell.
+ * Never use height:100% of the document-tall flex parent: that oversizes the
+ * sticky box past the remaining viewport. Keep the Livewire wrapper stretched
+ * (tall sticky CB) and pin with an explicit top that matches the float margin.
+ * Nav (`.fi-sidebar-nav`) remains the independent scroll host.
  */
 body.fi-chrome-theme-soft-floating .fi-sidebar,
 body[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
@@ -111,10 +112,30 @@ body[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
 }
 
 @media (min-width: 1024px) {
+  body.fi-chrome-theme-soft-floating .fi-sidebar,
+  body[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
+    position: sticky;
+    top: 0.75rem;
+    height: calc(100dvh - 1.5rem);
+    max-height: calc(100dvh - 1.5rem);
+    overflow: hidden;
+  }
+
   body.fi-body-has-topbar.fi-chrome-theme-soft-floating .fi-sidebar,
   body.fi-body-has-topbar[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
+    top: calc(var(--topbar-height, 4rem) + 0.75rem);
     height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem);
     max-height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem);
+  }
+
+  body.fi-chrome-theme-soft-floating .fi-sidebar .fi-sidebar-nav,
+  body.fi-chrome-theme-soft-floating .fi-sidebar .fi-chrome-sidebar-nav-host,
+  body[data-fi-chrome-theme='soft-floating'] .fi-sidebar .fi-sidebar-nav,
+  body[data-fi-chrome-theme='soft-floating'] .fi-sidebar .fi-chrome-sidebar-nav-host {
+    overflow-x: hidden;
+    overflow-y: auto;
+    min-height: 0;
+    flex: 1 1 auto;
   }
 }
 

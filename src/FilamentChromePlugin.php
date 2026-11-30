@@ -295,7 +295,9 @@ class FilamentChromePlugin implements Plugin
             $path = __DIR__ . '/../resources/dist/css/' . $stylesheet;
 
             if (is_file($path)) {
-                $assets[] = Css::make('filament-chrome-theme-' . $this->theme->id(), $path);
+                // Match ServiceProvider pack IDs (`filament-chrome-{theme}`) so
+                // `php artisan filament:assets` publishes a file the <link> can hit.
+                $assets[] = Css::make('filament-chrome-' . $this->theme->id(), $path);
             }
         }
 

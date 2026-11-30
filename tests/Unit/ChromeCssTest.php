@@ -156,11 +156,14 @@ it('keeps the desktop sidebar viewport-pinned with an independently scrollable n
     $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
 
     expect($css)->toBeString()
-        ->and($css)->toContain('align-self: flex-start')
-        ->and($css)->toContain('div:has(> .fi-sidebar.fi-main-sidebar)')
+        // Wrapper must stay document-tall (flex stretch); flex-start on it kills sticky.
+        ->and($css)->not->toContain('div:has(> .fi-sidebar.fi-main-sidebar)')
+        ->and($css)->not->toMatch(
+            '/\.fi-layout\s*>\s*div:has\(>\s*\.fi-sidebar\.fi-main-sidebar\)\s*\{[^}]*align-self:\s*flex-start/'
+        )
+        ->and($css)->toContain('.fi-sidebar .fi-sidebar-nav')
         ->and($css)->toContain('overflow-y: auto')
-        ->and($css)->toContain('min-height: 0')
-        ->and($css)->toContain("body:not([data-fi-chrome-sidebar-offcanvas='true'])");
+        ->and($css)->toContain('min-height: 0');
 });
 
 it('styles TOP dropdown panels for nested accordion subnav', function () {
@@ -290,11 +293,15 @@ it('scopes Soft Floating light mock under html:not(.dark) and Soft Floating dark
         ->and($css)->toContain('color: var(--fi-chrome-nav-active-text)')
         ->and($css)->toContain('min-height: 4rem')
         ->and($css)->toContain('font-family: Inter')
-        // Floating sidebar card must be viewport-capped (not height:100% of a tall parent).
+        // Floating sidebar card must be viewport-capped sticky (not height:100% of a tall parent).
+        ->and($css)->toContain('position: sticky')
+        ->and($css)->toContain('top: 0.75rem')
+        ->and($css)->toContain('top: calc(var(--topbar-height, 4rem) + 0.75rem)')
         ->and($css)->toContain('height: calc(100dvh - 1.5rem)')
         ->and($css)->toContain('max-height: calc(100dvh - 1.5rem)')
         ->and($css)->toContain('height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem)')
         ->and($css)->toContain('overflow: hidden')
+        ->and($css)->toContain('overflow-y: auto')
         ->and($css)->not->toContain('height: calc(100% - 1.5rem)')
         ->and($css)->not->toContain('#ff4d00')
         ->and($css)->not->toContain('#FF4D00')

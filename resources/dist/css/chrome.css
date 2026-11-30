@@ -491,17 +491,14 @@ body > .fi-chrome-top-nav__more-menu {
 
 /*
  * Desktop sidebar stays viewport-pinned; `.fi-sidebar-nav` is the scroll host.
- * Align the Livewire wrapper to start so a document-tall flex stretch cannot
- * inflate sticky sizing. Themes may float/card the shell but must keep the
- * sticky box within the remaining viewport (see Soft Floating height caps).
+ *
+ * Do NOT set `align-self: flex-start` on the Livewire sidebar wrapper — that
+ * shrinks the sticky containing block to the sidebar's own height, so the card
+ * scrolls away with the page once you pass it. Keep the wrapper document-tall
+ * (default flex stretch). Themes must viewport-cap `.fi-sidebar` itself
+ * (height/max-height in dvh), never `height: 100%` of the tall parent.
  */
 @media (min-width: 1024px) {
-  body:not([data-fi-chrome-sidebar-offcanvas='true'])
-    .fi-layout
-    > div:has(> .fi-sidebar.fi-main-sidebar) {
-    align-self: flex-start;
-  }
-
   .fi-sidebar .fi-sidebar-nav,
   .fi-sidebar .fi-chrome-sidebar-nav-host {
     overflow-x: hidden;
