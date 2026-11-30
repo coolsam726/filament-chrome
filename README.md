@@ -7,18 +7,13 @@ Themes own the look; navigation modes own the layout.
 Filament Chrome lets you customize Filament’s panel chrome — themes control nearly every visual detail of the shell (sidebar, topbar, brand, content, auth, fonts, surfaces, and more), while navigation modes add **APP** and **APP_INVERSE** alongside Filament’s side and top layouts.
 
 > **Filament Chrome is a paid, premium Filament plugin.** A license is required to install
-> and use it in production — [buy it on Privato](https://privato.pub/packages/coolsam/filament-chrome).
+> and use it in production — [buy it on Privato](https://savannabits.privato.pub/portal/filament-chrome/checkout).
 > See [Purchase](#purchase) and [License](#license).
 
 ## Purchase
 
-<!-- TODO(privato): confirm once the package exists in Privato. The package page follows the
-     Composer name (`privato.pub/packages/coolsam/filament-chrome`); the registry and portal use
-     the Privato team slug, assumed `savannabits` (`savannabits.privato.pub`). If either
-     differs, replace every occurrence in this file. -->
-
 Filament Chrome is sold through [Privato](https://privato.pub):
-**[Buy Filament Chrome →](https://privato.pub/packages/coolsam/filament-chrome)**
+**[Buy Filament Chrome →](https://savannabits.privato.pub/portal/filament-chrome/checkout)**
 
 | License | Production Projects | Updates |
 |---------|---------------------|---------|
@@ -26,7 +21,7 @@ Filament Chrome is sold through [Privato](https://privato.pub):
 | **Unlimited Projects** | Unlimited (yours or your clients’) | 1 year, keep every version released in that year forever |
 
 Payment is handled by Stripe. After checkout Privato emails you a **license key**. Sign in to
-the [customer portal](https://savannabits.privato.pub/p) with your purchase email (Privato
+the [customer portal](https://savannabits.privato.pub/portal) with your purchase email (Privato
 sends a magic link, no password) to see your licenses, receipts and releases, copy the exact
 install commands, or roll a new key if one leaks.
 

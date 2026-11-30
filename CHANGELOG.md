@@ -12,9 +12,9 @@ All notable changes to `filament-chrome` will be documented in this file.
 - Installation now goes through a private Composer repository with license-key auth; see the
   README **Purchase** and **Installation** sections.
 - Sold and distributed through [Privato](https://privato.pub): package page and Stripe
-  checkout at `https://privato.pub/packages/coolsam/filament-chrome`, private Composer
+  checkout at `https://savannabits.privato.pub/portal/filament-chrome/checkout`, private Composer
   registry at `https://savannabits.privato.pub/composer` (username = purchase email,
-  password = license key), customer portal at `https://savannabits.privato.pub/p`,
+  password = license key), customer portal at `https://savannabits.privato.pub/portal`,
   `COMPOSER_AUTH` for CI. License terms name Privato as the distribution platform and
   restrict expired licenses to releases published during the update period.
   `composer.json` homepage / support point to the docs site instead of the GitHub repository.
