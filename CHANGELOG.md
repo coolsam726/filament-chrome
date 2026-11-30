@@ -11,6 +11,19 @@ All notable changes to `filament-chrome` will be documented in this file.
   now `proprietary`.
 - Installation now goes through a private Composer repository with license-key auth; see the
   README **Purchase** and **Installation** sections.
+- Sold and distributed through [Privato](https://privato.pub): package page and Stripe
+  checkout at `https://coolsam.privato.pub/portal/filament-chrome/checkout`, private Composer
+  registry at `https://coolsam.privato.pub/composer` (username = purchase email,
+  password = license key), customer portal at `https://coolsam.privato.pub/portal`,
+  `COMPOSER_AUTH` for CI. License terms name Privato as the distribution platform and
+  restrict expired licenses to releases published during the update period.
+  `composer.json` homepage / support point to the docs site instead of the GitHub repository.
+- Release pipeline: pushing a `v1.2.3` / `1.2.3` tag on `main` (or running the **Release**
+  workflow with a semver bump) validates `composer.json`, runs the full test matrix, then
+  publishes a GitHub release with the version's `CHANGELOG.md` notes, which Privato syncs
+  into the registry through its GitHub webhook; an optional job waits until the version is
+  installable from Privato. Design moodboards (`docs/`) are no longer shipped in the dist
+  archive.
 
 ### Added
 - Navigation shorthands: `navigationTypeSide()`, `navigationTypeTop()`, `navigationTypeApp()`, `navigationTypeAppInverse()`, `sideNavModeAccordion()`, `sideNavModeStatic()`

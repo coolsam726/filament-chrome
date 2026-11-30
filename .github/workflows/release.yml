@@ -1,0 +1,265 @@
+name: Release
+
+# Privato syncs published GitHub releases into the coolsam.privato.pub Composer registry
+# through the webhook it installs on this repository, and it cannot yank a release once
+# synced. The GitHub release is therefore only published after the full test matrix passes.
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+*"
+      - "[0-9]+.[0-9]+.[0-9]+*"
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Semver bump from the latest stable tag (ignored when version is set)
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      version:
+        description: Explicit version, e.g. 1.0.0 or 1.1.0-beta.1 (optional)
+        type: string
+        required: false
+      draft:
+        description: Create a draft release (Privato syncs it once you publish it)
+        type: boolean
+        default: false
+      dry_run:
+        description: Resolve the version and run tests without tagging or releasing
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PACKAGE: coolsam/filament-chrome
+  PRIVATO_REGISTRY: https://coolsam.privato.pub/composer
+
+jobs:
+  prepare:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+      sha: ${{ steps.version.outputs.sha }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.3
+          tools: composer:v2
+          coverage: none
+
+      - name: Validate composer.json
+        run: |
+          composer validate --strict --no-check-lock
+          if jq -e 'has("version")' composer.json > /dev/null; then
+            echo "::error file=composer.json::Remove the \"version\" field; Composer and Privato read versions from git tags."
+            exit 1
+          fi
+
+      - name: Resolve tag and version
+        id: version
+        env:
+          INPUT_BUMP: ${{ inputs.bump }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          semver='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'
+
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            tag="$GITHUB_REF_NAME"
+            version="${tag#v}"
+            if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+              echo "::error::Tag $tag points at $GITHUB_SHA, which is not on main. Tag a commit that is merged to main."
+              exit 1
+            fi
+          else
+            if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+              echo "::error::Run the release workflow from main (got $GITHUB_REF)."
+              exit 1
+            fi
+
+            stable_tags=$(git tag -l | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' || true)
+            latest=$(echo "$stable_tags" | sed 's/^v//' | sort -V | tail -n1)
+            prefix=v
+            if [ -n "$stable_tags" ] && ! echo "$stable_tags" | grep -q '^v'; then
+              prefix=
+            fi
+
+            if [ -n "$INPUT_VERSION" ]; then
+              version="${INPUT_VERSION#v}"
+            elif [ -z "$latest" ]; then
+              version=1.0.0
+            else
+              IFS=. read -r major minor patch <<< "$latest"
+              case "$INPUT_BUMP" in
+                major) version="$((major + 1)).0.0" ;;
+                minor) version="$major.$((minor + 1)).0" ;;
+                *) version="$major.$minor.$((patch + 1))" ;;
+              esac
+            fi
+            tag="$prefix$version"
+
+            if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+              echo "::error::Tag $tag already exists."
+              exit 1
+            fi
+            echo "Latest stable tag: ${latest:-none}"
+          fi
+
+          if ! [[ "$version" =~ $semver ]]; then
+            echo "::error::$version is not a semantic version (MAJOR.MINOR.PATCH[-pre.N])."
+            exit 1
+          fi
+
+          prerelease=false
+          if [[ "$version" == *-* ]]; then
+            prerelease=true
+          fi
+
+          {
+            echo "tag=$tag"
+            echo "version=$version"
+            echo "sha=$GITHUB_SHA"
+            echo "prerelease=$prerelease"
+          } >> "$GITHUB_OUTPUT"
+          echo "Releasing $tag ($version) from $GITHUB_SHA, prerelease=$prerelease"
+
+  tests:
+    name: Tests
+    needs: prepare
+    uses: ./.github/workflows/run-tests.yml
+    with:
+      ref: ${{ needs.prepare.outputs.sha }}
+
+  publish:
+    name: Publish GitHub release
+    needs: [prepare, tests]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+
+      - name: Verify the Composer dist archive
+        run: |
+          files=$(git archive --format=tar HEAD | tar -t)
+          for required in composer.json LICENSE.md src/ resources/; do
+            echo "$files" | grep -qx "$required" || { echo "::error::$required is missing from the dist archive."; exit 1; }
+          done
+          for excluded in .github/ tests/ docs/; do
+            if echo "$files" | grep -q "^$excluded"; then
+              echo "::error::$excluded must be export-ignored in .gitattributes."
+              exit 1
+            fi
+          done
+
+      - name: Extract release notes from CHANGELOG.md
+        id: notes
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          awk -v v="$VERSION" '
+            /^## / {
+              if (found) exit
+              heading = $0
+              sub(/^## +\[?v?/, "", heading)
+              split(heading, parts, /[] ]/)
+              if (parts[1] == v) { found = 1; next }
+            }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+
+          if grep -q '[^[:space:]]' release-notes.md; then
+            echo "file=release-notes.md" >> "$GITHUB_OUTPUT"
+            echo "generate=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No \"## $VERSION\" section in CHANGELOG.md; using GitHub-generated notes."
+            echo "file=" >> "$GITHUB_OUTPUT"
+            echo "generate=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          target_commitish: ${{ needs.prepare.outputs.sha }}
+          name: ${{ needs.prepare.outputs.tag }}
+          body_path: ${{ steps.notes.outputs.file }}
+          generate_release_notes: ${{ steps.notes.outputs.generate == 'true' }}
+          draft: ${{ inputs.draft == true }}
+          prerelease: ${{ needs.prepare.outputs.prerelease == 'true' }}
+          make_latest: ${{ needs.prepare.outputs.prerelease == 'true' && 'false' || 'true' }}
+
+      - name: Summary
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+          DRAFT: ${{ inputs.draft == true }}
+        run: |
+          {
+            echo "## Released $TAG"
+            if [ "$DRAFT" = "true" ]; then
+              echo "Draft release created. Publish it on GitHub; Privato syncs it within 1–2 minutes of publishing."
+            else
+              echo "Privato's GitHub webhook syncs this release into \`$PRIVATO_REGISTRY\` within 1–2 minutes."
+              echo "If it does not appear, open the package in Privato → **Releases** → **Sync releases**."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  privato:
+    name: Verify Privato sync
+    needs: [prepare, publish]
+    if: ${{ !inputs.dry_run && !inputs.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PRIVATO_USERNAME: ${{ secrets.PRIVATO_USERNAME }}
+      PRIVATO_LICENSE_KEY: ${{ secrets.PRIVATO_LICENSE_KEY }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - name: Wait for the version in the Privato registry
+        run: |
+          if [ -z "$PRIVATO_USERNAME" ] || [ -z "$PRIVATO_LICENSE_KEY" ]; then
+            echo "::notice::PRIVATO_USERNAME / PRIVATO_LICENSE_KEY secrets are not set; skipping registry verification."
+            exit 0
+          fi
+
+          auth="$PRIVATO_USERNAME:$PRIVATO_LICENSE_KEY"
+          origin=$(echo "$PRIVATO_REGISTRY" | grep -oE '^https://[^/]+')
+
+          metadata_url=$(curl -fsS -u "$auth" "$PRIVATO_REGISTRY/packages.json" | jq -r '."metadata-url" // empty')
+          case "$metadata_url" in
+            "") url="$PRIVATO_REGISTRY/packages.json" ;;
+            http*) url="${metadata_url//%package%/$PACKAGE}" ;;
+            /*) url="$origin${metadata_url//%package%/$PACKAGE}" ;;
+            *) url="$PRIVATO_REGISTRY/${metadata_url//%package%/$PACKAGE}" ;;
+          esac
+          echo "Polling $url for $PACKAGE $VERSION"
+
+          for attempt in $(seq 1 30); do
+            if curl -fsS -u "$auth" "$url" \
+              | jq -e --arg v "$VERSION" '[.. | objects | .version? // empty | strings | ltrimstr("v")] | index($v) != null' > /dev/null; then
+              echo "$PACKAGE $VERSION is available from Privato."
+              exit 0
+            fi
+            sleep 20
+          done
+
+          echo "::error::$PACKAGE $VERSION did not appear in $PRIVATO_REGISTRY after 10 minutes. In Privato open the package → Releases → Sync releases."
+          exit 1

@@ -12,11 +12,10 @@
         "navigation",
         "panel"
     ],
-    "homepage": "https://github.com/coolsam726/filament-chrome",
+    "homepage": "https://filament.savannabits.com/filament-chrome/",
     "support": {
         "email": "maosa.sam@gmail.com",
-        "issues": "https://github.com/coolsam726/filament-chrome/issues",
-        "source": "https://github.com/coolsam726/filament-chrome"
+        "docs": "https://filament.savannabits.com/filament-chrome/"
     },
     "license": "proprietary",
     "authors": [

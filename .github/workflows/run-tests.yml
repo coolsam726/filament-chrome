@@ -5,6 +5,16 @@ on:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to test (defaults to the calling workflow's ref)
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -67,6 +77,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2

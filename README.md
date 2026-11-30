@@ -7,15 +7,23 @@ Themes own the look; navigation modes own the layout.
 Filament Chrome lets you customize Filament’s panel chrome — themes control nearly every visual detail of the shell (sidebar, topbar, brand, content, auth, fonts, surfaces, and more), while navigation modes add **APP** and **APP_INVERSE** alongside Filament’s side and top layouts.
 
 > **Filament Chrome is a paid, premium Filament plugin.** A license is required to install
-> and use it in production. See [Purchase](#purchase) and [License](#license).
+> and use it in production — [buy it on Privato](https://coolsam.privato.pub/portal/filament-chrome/checkout).
+> See [Purchase](#purchase) and [License](#license).
 
 ## Purchase
 
-Buy a license at **TODO: purchase URL** (Filament Plugins marketplace listing /
-savannabits.com). Your order confirmation includes:
+Filament Chrome is sold through [Privato](https://privato.pub):
+**[Buy Filament Chrome →](https://coolsam.privato.pub/portal/filament-chrome/checkout)**
 
-- your **license key**, and
-- the **private Composer repository URL** used to install the package.
+| License | Production Projects | Updates |
+|---------|---------------------|---------|
+| **Single Project** | 1 | 1 year, keep every version released in that year forever |
+| **Unlimited Projects** | Unlimited (yours or your clients’) | 1 year, keep every version released in that year forever |
+
+Payment is handled by Stripe. After checkout Privato emails you a **license key**. Sign in to
+the [customer portal](https://coolsam.privato.pub/portal) with your purchase email (Privato
+sends a magic link, no password) to see your licenses, receipts and releases, copy the exact
+install commands, or roll a new key if one leaks.
 
 Licensing questions: [maosa.sam@gmail.com](mailto:maosa.sam@gmail.com).
 
@@ -27,44 +35,41 @@ Licensing questions: [maosa.sam@gmail.com](mailto:maosa.sam@gmail.com).
 
 ## Installation
 
-Filament Chrome is installed with Composer from a **private** package repository (it is not
-published on public Packagist). You need the repository URL and license key from your
-purchase.
+Filament Chrome is installed with Composer from the private Savannabits registry on Privato,
+`https://coolsam.privato.pub/composer`. It is **not** published on public Packagist, and
+the GitHub source is not an install source.
 
 ### 1. Add the private repository
 
-Add the repository to your app’s `composer.json` (replace the URL with the one from your
-purchase — **TODO: final repository URL**):
+```bash
+composer config repositories.coolsam composer https://coolsam.privato.pub/composer
+```
+
+This adds the following to your app’s `composer.json`:
 
 ```json
 {
-    "repositories": [
-        {
+    "repositories": {
+        "coolsam": {
             "type": "composer",
-            "url": "https://filament-chrome.composer.sh"
+            "url": "https://coolsam.privato.pub/composer"
         }
-    ]
+    }
 }
 ```
 
-Or from the command line:
+### 2. Authenticate with your license key
+
+Privato uses HTTP basic auth on the registry host: the **username** is the email address you
+purchased with and the **password** is your **license key**.
 
 ```bash
-composer config repositories.filament-chrome composer https://filament-chrome.composer.sh
-```
-
-### 2. Authenticate
-
-Store your credentials with Composer’s HTTP basic auth. The exact username / password pair
-is shown with your license (commonly your purchase email + license key):
-
-```bash
-composer config http-basic.filament-chrome.composer.sh "your-email@example.com" "your-license-key"
+composer config --auth http-basic.coolsam.privato.pub "you@example.com" "YOUR-LICENSE-KEY"
 ```
 
 This writes an `auth.json` next to your `composer.json`. **Never commit `auth.json`** — add
-it to `.gitignore`. Running the command with `--global` stores credentials in Composer’s
-home directory instead.
+it to `.gitignore`. Add `--global` to store the credentials in Composer’s home directory for
+every project on the machine instead.
 
 ### 3. Require the package
 
@@ -75,17 +80,19 @@ composer require coolsam/filament-chrome
 ### CI and deployments
 
 Provide the same credentials without committing them, using the `COMPOSER_AUTH`
-environment variable (GitHub Actions secret, Forge / Cloud environment, etc.):
+environment variable (GitHub Actions secret, Laravel Cloud / Forge environment, etc.):
 
 ```bash
-export COMPOSER_AUTH='{"http-basic":{"filament-chrome.composer.sh":{"username":"your-email@example.com","password":"your-license-key"}}}'
+export COMPOSER_AUTH='{"http-basic":{"coolsam.privato.pub":{"username":"you@example.com","password":"YOUR-LICENSE-KEY"}}}'
 composer install --no-dev --prefer-dist
 ```
 
-Bearer-token repositories (private Packagist, Satis behind a token proxy) use the same
-mechanism with `"bearer": {"host": "token"}` instead of `http-basic`.
+On Laravel Forge you can instead add the credentials under the server’s **Composer Package
+Authentication** settings (repository URL `coolsam.privato.pub`).
 
-Register the plugin on a panel:
+### Register the plugin
+
+Add the plugin to a panel:
 
 ```php
 use Coolsam\FilamentChrome\FilamentChromePlugin;
@@ -429,6 +436,35 @@ database notifications keeps the column docked.
 
 See sibling app [`filament-chrome-demo`](../filament-chrome-demo) (Composer path repo + smoke tests).
 
+## Releasing
+
+Maintainers only. Versions come from git tags (`composer.json` has no `version` field), and
+customers receive releases through Privato, never public Packagist.
+
+1. Move the `## Unreleased` notes in `CHANGELOG.md` under `## [1.0.0] - YYYY-MM-DD` and merge to `main`.
+2. Tag the merged commit and push the tag:
+
+   ```bash
+   git checkout main && git pull
+   git tag -a v1.0.0 -m "v1.0.0"
+   git push origin v1.0.0
+   ```
+
+   Or run **Actions → Release → Run workflow** on `main` with a `bump` (patch / minor /
+   major) or an explicit `version`; `dry_run` runs the checks without tagging.
+3. `.github/workflows/release.yml` validates `composer.json`, checks the tag is on `main`,
+   runs the full test matrix, then publishes the GitHub release with that version's
+   `CHANGELOG.md` section (`-beta.1` style versions become pre-releases).
+4. Privato's GitHub webhook syncs the published release into
+   `https://coolsam.privato.pub/composer` within 1–2 minutes. If it does not appear, open the
+   package in Privato → **Releases** → **Sync releases**. With the `PRIVATO_USERNAME` /
+   `PRIVATO_LICENSE_KEY` repository secrets set (the perpetual license from the package's
+   Privato **Overview** tab), the workflow waits until the version is installable.
+
+Privato cannot yank a synced release, so do not publish releases from the GitHub UI — they
+skip the test gate. The repository must stay **private**, with the Privato GitHub App granted
+access to it.
+
 ## License
 
 Filament Chrome is **commercial software** © Sam Maosa (Savannabits). It is licensed, not
@@ -440,8 +476,9 @@ sold, under the [Filament Chrome Commercial License](LICENSE.md). In short:
 - You may modify the code for your own licensed Projects.
 - You may **not** redistribute, resell, sublicense, or publish the source (including in public
   repositories), share your license key, or build a competing theme / chrome product from it.
-- Updates for the period included with your purchase; versions released in that period
-  stay usable forever.
+- One year of updates through the Privato Composer registry; when the license expires,
+  Composer access is restricted to the releases published in that year, which stay usable
+  forever. Renew through Privato for later releases.
 
 This summary is not a substitute for [LICENSE.md](LICENSE.md), which governs. If you need
 certainty about how the terms apply to your organisation, consult your own legal counsel.
