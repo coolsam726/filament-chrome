@@ -40,11 +40,15 @@
         </button>
     </x-slot>
 
+    {{--
+      Always accordion inside the flyout so nested groups get icon + label + chevron
+      rows (Static sidebar trees stay Static when expanded; only the popover nests).
+    --}}
     <div
         @class([
             'fi-chrome-sidebar-collapsed-panel',
         ])
-        @if ($useAccordion) data-fi-chrome-nav-accordion @endif
+        data-fi-chrome-nav-accordion
     >
         <div class="fi-chrome-sidebar-collapsed-panel__header">
             {{ $item->label }}
@@ -55,7 +59,7 @@
             :item-class="$itemClass"
             :item-active-class="$itemActiveClass"
             :group-active-class="$groupActiveClass"
-            :use-accordion="$useAccordion"
+            :use-accordion="true"
             :show-icons="true"
             :collapsed-rail="false"
         />

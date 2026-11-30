@@ -67,14 +67,25 @@ it('collapses chrome nav to icon-only tiles on the desktop rail', function () {
     $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
 
     expect($css)->toBeString()
-        ->and($css)->toContain('body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-chrome-nav-label')
-        ->and($css)->toContain('body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-chrome-nav-tree')
-        ->and($css)->toContain('body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-chrome-nav-group')
-        ->and($css)->toContain('body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) details.fi-chrome-nav-group-collapsible')
+        // Rail icon-only rules exclude the teleported flyout panel subtree.
+        ->and($css)->toContain('.fi-chrome-nav-label:not(.fi-chrome-sidebar-collapsed-panel *)')
+        ->and($css)->toContain('.fi-chrome-nav-tree:not(.fi-chrome-sidebar-collapsed-panel *)')
+        ->and($css)->toContain('.fi-chrome-nav-group:not(.fi-chrome-sidebar-collapsed-panel *)')
+        ->and($css)->toContain('details.fi-chrome-nav-group-collapsible:not(.fi-chrome-sidebar-collapsed-panel *)')
         ->and($css)->toContain('display: none !important')
         ->and($css)->toContain('max-width: 2.5rem')
         ->and($css)->toContain('fi-chrome-nav-collapsed-trigger')
         ->and($css)->toContain('.fi-chrome-sidebar-collapsed-panel')
+        // Flyout restores full rows + pointer; shared chrome (all themes).
+        ->and($css)->toContain('.fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-item')
+        ->and($css)->toContain('justify-content: flex-start')
+        ->and($css)->toContain('.fi-chrome-nav-collapsed-flyout .fi-dropdown-panel::before')
+        ->and($css)->toContain('--fi-chrome-flyout-surface')
+        // Collapsed brand after rail + APP/INVERSE top-nav clearance.
+        ->and($css)->toContain('--fi-chrome-collapsed-brand-reserve')
+        ->and($css)->toContain('inset-inline-start: 100%')
+        ->and($css)->toContain("data-fi-chrome-nav='app'")
+        ->and($css)->toContain("data-fi-chrome-nav='inverse'")
         // Expanded sidebar must not keep flyout triggers in the L1 list.
         ->and($css)->toContain('.fi-sidebar.fi-sidebar-open .fi-chrome-nav-collapsed-flyout');
 });
