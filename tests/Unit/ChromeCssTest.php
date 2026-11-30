@@ -40,6 +40,21 @@ it('hides offcanvas sidebar without breaking fi-main mx-auto centering', functio
         ->and($css)->toContain('width: 100%');
 });
 
+it('sizes desktop topbar-start to sidebar width for SIDE APP and APP_INVERSE', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain("data-fi-chrome-nav='side'")
+        ->and($css)->toContain("data-fi-chrome-nav='app'")
+        ->and($css)->toContain("data-fi-chrome-nav='inverse'")
+        ->and($css)->toContain('.fi-topbar-start')
+        ->and($css)->toContain('width: var(--sidebar-width)')
+        ->and($css)->toContain('flex: 0 0 var(--sidebar-width)')
+        ->and($css)->toContain("not([data-fi-chrome-sidebar-offcanvas='true']) .fi-topbar-start")
+        // TOP mode must not get a forced brand column width.
+        ->and($css)->not->toContain("data-fi-chrome-nav='top']:not([data-fi-chrome-sidebar-offcanvas='true']) .fi-topbar-start");
+});
+
 it('keeps source and dist chrome.css in sync for icon sizing', function () {
     $source = file_get_contents(__DIR__ . '/../../resources/css/chrome.css');
     $dist = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
@@ -382,6 +397,10 @@ it('scopes Soft Floating light mock under html:not(.dark) and Soft Floating dark
         // Flat topbar; float only the chrome top-nav cluster.
         ->and($css)->toContain('.fi-topbar-ctn')
         ->and($css)->not->toContain('padding: 0.75rem 0.75rem 0')
+        // Soft Floating topbar inline inset (avatar / brand breathing room).
+        ->and($css)->toMatch(
+            '/\.fi-topbar,\s*body[^{]*\.fi-topbar\s*\{[^}]*padding-inline:\s*0\.75rem/s'
+        )
         ->and($css)->toMatch(
             '/\.fi-topbar,\s*body[^{]*\.fi-topbar-ctn,\s*body[^{]*\.fi-topbar,\s*body[^{]*\.fi-topbar-ctn\s*\{[^}]*background-color:\s*transparent/s'
         )

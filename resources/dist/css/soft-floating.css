@@ -207,7 +207,18 @@ body[data-fi-chrome-theme='soft-floating'] .fi-topbar-ctn {
   border-bottom: none;
   border-radius: 0;
   box-shadow: none;
-  padding: 0;
+}
+
+/*
+ * Soft Floating float inset (0.75rem) on the flat topbar — keeps the user menu /
+ * avatar off the viewport edge and aligns the brand column with the floated
+ * sidebar card when chrome sets `.fi-topbar-start` to `--sidebar-width`.
+ * Only pad `.fi-topbar` (not `.fi-topbar-ctn`) so the inset is not doubled.
+ */
+body.fi-chrome-theme-soft-floating .fi-topbar,
+body[data-fi-chrome-theme='soft-floating'] .fi-topbar {
+  padding-block: 0;
+  padding-inline: 0.75rem;
 }
 
 /*

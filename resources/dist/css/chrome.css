@@ -33,6 +33,22 @@
   body[data-fi-chrome-sidebar-offcanvas='true'] .fi-main {
     margin-inline: auto;
   }
+
+  /*
+   * SIDE / APP / APP_INVERSE (desktop): brand column (`.fi-topbar-start`) matches
+   * Filament `--sidebar-width` so the logo column lines up with the sidebar card.
+   * Skip TOP and offcanvas (no sidebar column). Mobile keeps Filament fluid start.
+   * `data-fi-chrome-nav=inverse` is APP_INVERSE.
+   */
+  body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true']) .fi-topbar-start,
+  body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true']) .fi-topbar-start,
+  body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true']) .fi-topbar-start {
+    width: var(--sidebar-width);
+    max-width: var(--sidebar-width);
+    flex: 0 0 var(--sidebar-width);
+    margin-inline-end: 0;
+    box-sizing: border-box;
+  }
 }
 
 /* Nav item base */
