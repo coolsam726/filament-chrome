@@ -175,6 +175,18 @@ body[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
   }
 
   /*
+   * Collapsed rail: let Filament fixed-strategy flyouts escape the float card.
+   * Shared chrome.css also sets this; theme rule keeps Soft Floating explicit.
+   * `.fi-sidebar-nav` remains the scroll host (below).
+   */
+  body.fi-body-has-sidebar-collapsible-on-desktop.fi-chrome-theme-soft-floating
+    .fi-sidebar:not(.fi-sidebar-open),
+  body.fi-body-has-sidebar-collapsible-on-desktop[data-fi-chrome-theme='soft-floating']
+    .fi-sidebar:not(.fi-sidebar-open) {
+    overflow: visible;
+  }
+
+  /*
    * Flat topbar is --topbar-height; sidebar float margin (0.75rem) sits below it.
    */
   body.fi-body-has-topbar.fi-chrome-theme-soft-floating .fi-sidebar,

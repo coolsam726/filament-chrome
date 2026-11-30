@@ -67,7 +67,7 @@ it('collapses chrome nav to icon-only tiles on the desktop rail', function () {
     $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
 
     expect($css)->toBeString()
-        // Rail icon-only rules exclude the teleported flyout panel subtree.
+        // Rail icon-only rules exclude the in-tree flyout panel subtree.
         ->and($css)->toContain('.fi-chrome-nav-label:not(.fi-chrome-sidebar-collapsed-panel *)')
         ->and($css)->toContain('.fi-chrome-nav-tree:not(.fi-chrome-sidebar-collapsed-panel *)')
         ->and($css)->toContain('.fi-chrome-nav-group:not(.fi-chrome-sidebar-collapsed-panel *)')
@@ -76,6 +76,9 @@ it('collapses chrome nav to icon-only tiles on the desktop rail', function () {
         ->and($css)->toContain('max-width: 2.5rem')
         ->and($css)->toContain('fi-chrome-nav-collapsed-trigger')
         ->and($css)->toContain('.fi-chrome-sidebar-collapsed-panel')
+        // Collapsed rail must not clip Filament fixed-strategy flyouts (Soft Floating).
+        ->and($css)->toContain('.fi-sidebar:not(.fi-sidebar-open) {')
+        ->and($css)->toContain('overflow: visible')
         // Flyout restores full rows + pointer; shared chrome (all themes).
         ->and($css)->toContain('.fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-item')
         ->and($css)->toContain('justify-content: flex-start')
@@ -661,6 +664,10 @@ it('scopes Soft Floating light mock under html:not(.dark) and Soft Floating dark
         ->and($css)->toContain('max-height: calc(100dvh - 1.5rem)')
         ->and($css)->toContain('height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem)')
         ->and($css)->toContain('overflow: hidden')
+        // Collapsed Soft Floating rail must not clip Filament fixed flyouts.
+        ->and($css)->toContain('fi-body-has-sidebar-collapsible-on-desktop.fi-chrome-theme-soft-floating')
+        ->and($css)->toContain('.fi-sidebar:not(.fi-sidebar-open)')
+        ->and($css)->toContain('overflow: visible')
         ->and($css)->toContain('overflow-y: auto')
         // Flat topbar; float only the chrome top-nav cluster.
         ->and($css)->toContain('.fi-topbar-ctn')

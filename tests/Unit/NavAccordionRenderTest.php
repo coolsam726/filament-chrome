@@ -97,10 +97,11 @@ it('renders collapsed-rail flyouts for SIDE static and accordion groups', functi
     expect($flyout)->toBeString()
         ->and($flyout)->toContain('fi-chrome-nav-collapsed-flyout')
         ->and($flyout)->toContain('fi-chrome-nav-collapsed-trigger')
-        // Body teleport escapes Soft Floating overflow / dark-rail ink inheritance.
-        ->and($flyout)->toContain('x-teleport="body"')
-        ->and($flyout)->toContain('fi-chrome-nav-collapsed-flyout-panel')
-        ->and($flyout)->toContain('filamentDropdown')
+        // Filament dropdown teleport (strategy:fixed) — not Alpine body teleport
+        // (that breaks alpine-floating-ui parent [x-data] lookup / cloaks triggers).
+        ->and($flyout)->toContain('x-filament::dropdown')
+        ->and($flyout)->toContain('teleport')
+        ->and($flyout)->not->toContain('x-teleport="body"')
         ->and($flyout)->toContain('x-show="! $store.sidebar.isOpen"')
         ->and($flyout)->toContain('fi-chrome-sidebar-collapsed-panel')
         // Nested groups inside the flyout always use accordion (icon + label + chevron).
