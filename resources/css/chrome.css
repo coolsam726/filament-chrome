@@ -803,9 +803,19 @@ body > .fi-chrome-top-nav__more-menu {
   }
 
   /*
-   * Icon-only rules target the narrow rail only. The flyout panel is Alpine-
-   * teleported to <body>, but keep collapsed-panel exclusions so any in-tree
-   * leftovers never inherit centered icon tiles / `display:none` labels.
+   * Soft Floating (and any float-card theme) uses overflow:hidden on `.fi-sidebar`
+   * for radius clipping. Filament dropdown `teleport` only sets Floating UI
+   * strategy:fixed — the panel stays under `.fi-sidebar`, so overflow still
+   * clips it to a triangle sliver. Nav remains the scroll host; open the rail.
+   */
+  body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) {
+    overflow: visible;
+  }
+
+  /*
+   * Icon-only rules target the narrow rail only. Exclude the collapsed-panel
+   * subtree so in-tree flyout contents never inherit centered icon tiles /
+   * `display:none` labels (Filament teleport keeps the panel under `.fi-sidebar`).
    */
   body.fi-body-has-sidebar-collapsible-on-desktop
     .fi-sidebar:not(.fi-sidebar-open)
@@ -855,7 +865,7 @@ body > .fi-chrome-top-nav__more-menu {
 
 /*
  * Collapsed group flyout panel.
- * Panel is Alpine-teleported to <body> (see nav-sidebar-collapsed-flyout), so
+ * Filament `teleport` keeps the panel under `.fi-sidebar` (fixed strategy only);
  * restore full expanded rows here regardless of rail icon-only rules.
  *
  * Force workspace surface/text tokens: dark-sidebar themes (Warm Forest, Navy)
@@ -960,9 +970,9 @@ html.dark .fi-chrome-sidebar-collapsed-panel {
  * Theme-aware via `--fi-chrome-surface` (Midnight Glass / Navy / Warm Forest /
  * Soft Floating set this; fallback matches Filament dropdown white / dark).
  *
- * `.fi-chrome-nav-collapsed-flyout-panel` is the body-teleported panel (Soft
- * Floating overflow / stacking escape). Keep both selectors so in-tree panels
- * (if any) and teleported panels share the same surface + z-index.
+ * Keep `.fi-chrome-nav-collapsed-flyout-panel` as a legacy alias if a panel is
+ * ever moved outside `.fi-chrome-nav-collapsed-flyout` (do not Alpine-teleport
+ * to body — that breaks @awcodes/alpine-floating-ui parent [x-data] lookup).
  */
 .fi-chrome-nav-collapsed-flyout .fi-dropdown-panel,
 .fi-chrome-nav-collapsed-flyout-panel {
