@@ -77,9 +77,10 @@ it('preserves Filament dropdown floating-ui markup contract the flyout depends o
         ->and($dataPos)->toBeLessThan($panelPos);
 });
 
-it('keeps Soft Floating / shared chrome overflow visible so fixed flyouts are not clipped', function () {
+it('keeps Soft Floating / Soft Neumorphic / shared chrome overflow visible so fixed flyouts are not clipped', function () {
     $chrome = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
     $soft = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-floating.css');
+    $neumorphic = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-neumorphic.css');
 
     expect($chrome)->toBeString()
         ->and($chrome)->toContain('.fi-sidebar:not(.fi-sidebar-open) {')
@@ -92,4 +93,9 @@ it('keeps Soft Floating / shared chrome overflow visible so fixed flyouts are no
         ->and($soft)->toContain('fi-body-has-sidebar-collapsible-on-desktop.fi-chrome-theme-soft-floating')
         ->and($soft)->toContain('.fi-sidebar:not(.fi-sidebar-open)')
         ->and($soft)->toContain('overflow: visible');
+
+    expect($neumorphic)->toBeString()
+        ->and($neumorphic)->toContain('fi-body-has-sidebar-collapsible-on-desktop.fi-chrome-theme-soft-neumorphic')
+        ->and($neumorphic)->toContain('.fi-sidebar:not(.fi-sidebar-open)')
+        ->and($neumorphic)->toContain('overflow: visible');
 });

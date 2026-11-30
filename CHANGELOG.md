@@ -12,7 +12,8 @@ All notable changes to `filament-chrome` will be documented in this file.
 
 ### Added
 - Initial Filament v4 / v5 chrome plugin: themes, navigation modes, branding overrides
-- Themes: `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme`, `SoftFloatingTheme`, `MidnightGlassTheme`, `NeoBrutalistTheme`, `NavySidebarTheme`, `WarmForestEditorialTheme`
+- Themes: `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme`, `SoftFloatingTheme`, `SoftNeumorphicTheme`, `MidnightGlassTheme`, `NeoBrutalistTheme`, `NavySidebarTheme`, `WarmForestEditorialTheme`
+- Soft Neumorphic: Soft Floating float/sticky sidebar geometry with neumorphic dual elevate + inset press (`html:not(.dark)` / `html.dark`); canvas === surface (`#E6EAF2` / `#1E2230`); primary-first blue mock (`#4A6CF7` / `#7C9BFF`); sidebar radius 22; elevated cards; inset search/inputs; elevated buttons; defaults Side + Accordion
 - Neo Brutalist: docked Filament CSS skin (`html:not(.dark)` / `html.dark`) with yellow rail + butter canvas (and dark twin); hard 2–3px stroke borders + zero-blur offset shadows; primary-first pink mock (`#FF6B9D`); continuous sidebar-through-topbar seam; Space Grotesk; defaults Side + Accordion; hard-offset buttons / inputs / checkbox / toggle (`.fi-btn`, `.fi-input-wrp`, etc.)
 - Navy Sidebar: docked Filament CSS skin (`html:not(.dark)` / `html.dark`) with navy rail + light workspace (and dark twin); primary-first blue mock tokens; continuous sidebar-through-topbar seam; defaults Side + Accordion
 - Warm Forest Editorial: docked Filament CSS skin (`html:not(.dark)` / `html.dark`) with primary-first forest/cream mock tokens; continuous forest rail through topbar-start; Georgia serif; pill search; defaults Side + Accordion

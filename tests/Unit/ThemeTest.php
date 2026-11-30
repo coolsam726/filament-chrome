@@ -12,9 +12,10 @@ use Coolsam\FilamentChrome\Themes\NeoBrutalistTheme;
 use Coolsam\FilamentChrome\Themes\ObsidianTheme;
 use Coolsam\FilamentChrome\Themes\ShamarTheme;
 use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
+use Coolsam\FilamentChrome\Themes\SoftNeumorphicTheme;
 use Coolsam\FilamentChrome\Themes\WarmForestEditorialTheme;
 
-it('ships default shamar harbor obsidian soft-floating midnight-glass neo-brutalist navy-sidebar and warm-forest-editorial themes', function () {
+it('ships default shamar harbor obsidian soft-floating midnight-glass neo-brutalist soft-neumorphic navy-sidebar and warm-forest-editorial themes', function () {
     expect(DefaultTheme::make()->id())->toBe('default')
         ->and(DefaultTheme::make()->stylesheet())->toBe('chrome.css')
         ->and(DefaultTheme::make()->base())->toBe('both')
@@ -61,6 +62,15 @@ it('ships default shamar harbor obsidian soft-floating midnight-glass neo-brutal
         ->and(NeoBrutalistTheme::make()->defaultNavigationType())->toBe(NavigationType::Side)
         ->and(NeoBrutalistTheme::make()->defaultSideNavMode())->toBe(SideNavMode::Accordion)
         ->and(NeoBrutalistTheme::make()->defaultTreeline())->toBeNull()
+        ->and(SoftNeumorphicTheme::make()->id())->toBe('soft-neumorphic')
+        ->and(SoftNeumorphicTheme::make()->base())->toBe('both')
+        ->and(SoftNeumorphicTheme::make()->stylesheet())->toBe('soft-neumorphic.css')
+        ->and(SoftNeumorphicTheme::make()->googleFonts())->toBe(['Inter'])
+        ->and(SoftNeumorphicTheme::make()->fontFamily())->toContain('Inter')
+        ->and(SoftNeumorphicTheme::make()->tokens()['topbarHeight'])->toBe('4rem')
+        ->and(SoftNeumorphicTheme::make()->defaultNavigationType())->toBe(NavigationType::Side)
+        ->and(SoftNeumorphicTheme::make()->defaultSideNavMode())->toBe(SideNavMode::Accordion)
+        ->and(SoftNeumorphicTheme::make()->defaultTreeline())->toBeNull()
         ->and(NavySidebarTheme::make()->id())->toBe('navy-sidebar')
         ->and(NavySidebarTheme::make()->base())->toBe('both')
         ->and(NavySidebarTheme::make()->stylesheet())->toBe('navy-sidebar.css')
@@ -155,6 +165,20 @@ it('exposes neo-brutalist brand tokens', function () {
         ->and($tokens['darkPrimary'])->toBe('#FF6B9D')
         ->and($tokens['darkSurface'])->toBe('#23211A')
         ->and($tokens['darkHeading'])->toBe('#F4EFE0');
+});
+
+it('exposes soft-neumorphic brand tokens', function () {
+    $tokens = SoftNeumorphicTheme::make()->tokens();
+
+    expect($tokens['primary'])->toBe('#4A6CF7')
+        ->and($tokens['accent'])->toBe('#4A6CF7')
+        ->and($tokens['surface'])->toBe('#E6EAF2')
+        ->and($tokens['bodyBackground'])->toBe('#E6EAF2')
+        ->and($tokens['heading'])->toBe('#3A4256')
+        ->and($tokens['radius'])->toBe('18px')
+        ->and($tokens['darkPrimary'])->toBe('#7C9BFF')
+        ->and($tokens['darkSurface'])->toBe('#1E2230')
+        ->and($tokens['darkHeading'])->toBe('#D8DEEF');
 });
 
 it('exposes navy-sidebar brand tokens', function () {
