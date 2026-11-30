@@ -5,7 +5,10 @@ All notable changes to `filament-chrome` will be documented in this file.
 ## Unreleased
 
 ### Changed
-- CI test matrix covers Laravel 11–13 and Filament ^4 / ^5 (Laravel 13 on PHP 8.3+)
+- CI test matrix covers Laravel 11–13 and Filament ^4 / ^5 (Laravel 13 on PHP 8.3–8.5)
+
+### Fixed
+- Collapsed-rail flyout regression guards: Pest asserts Filament `<x-filament::dropdown teleport>` (forbids Alpine `x-teleport="body"`), L1 group+leaf exposure, floating-ui dropdown contract, and Soft Floating overflow:visible
 
 ### Added
 - Initial Filament v4 / v5 chrome plugin: themes, navigation modes, branding overrides
