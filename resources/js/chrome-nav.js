@@ -11,6 +11,7 @@
   var ACCORDION_SELECTOR = '[data-fi-chrome-nav-accordion]';
   var armTimer = 0;
   var layoutingTopMore = false;
+  var moreMenuSeq = 0;
 
   function accordionRoot(el) {
     return el && el.closest ? el.closest(ACCORDION_SELECTOR) : null;
@@ -120,6 +121,110 @@
     }
   }
 
+  function ensureNavId(nav) {
+    var id = nav.getAttribute('data-fi-chrome-more-owner');
+    if (id) return id;
+    moreMenuSeq += 1;
+    id = 'fi-chrome-more-' + moreMenuSeq;
+    nav.setAttribute('data-fi-chrome-more-owner', id);
+    return id;
+  }
+
+  function getMoreShell(nav) {
+    return nav.querySelector(':scope > .fi-chrome-top-nav__more');
+  }
+
+  function getMoreTrigger(nav) {
+    var more = getMoreShell(nav);
+    return more && more.querySelector('[data-fi-chrome-more-trigger]');
+  }
+
+  /**
+   * Menu may be portaled to <body> to escape Filament `.fi-topbar-ctn`
+   * `overflow-x-clip`, which otherwise clips the absolutely positioned panel.
+   */
+  function getMoreMenu(nav) {
+    var more = getMoreShell(nav);
+    var local = more && more.querySelector(':scope > .fi-chrome-top-nav__more-menu');
+    if (local) return local;
+    var owner = nav.getAttribute('data-fi-chrome-more-owner');
+    if (!owner) return null;
+    return document.querySelector(
+      '.fi-chrome-top-nav__more-menu[data-fi-chrome-more-owner="' + owner + '"]',
+    );
+  }
+
+  function restoreMoreMenu(nav, menu) {
+    var more = getMoreShell(nav);
+    if (!more || !menu || menu.parentElement === more) return;
+    more.appendChild(menu);
+    menu.style.position = '';
+    menu.style.top = '';
+    menu.style.left = '';
+    menu.style.right = '';
+    menu.style.insetInlineEnd = '';
+    menu.style.zIndex = '';
+  }
+
+  function positionMoreMenu(trigger, menu) {
+    if (!trigger || !menu || !document.body) return;
+    var owner = trigger.closest('.fi-chrome-top-nav');
+    var ownerId = owner ? ensureNavId(owner) : null;
+    if (ownerId) menu.setAttribute('data-fi-chrome-more-owner', ownerId);
+
+    // Portal out of the clipped topbar stacking/overflow context.
+    if (menu.parentElement !== document.body) {
+      document.body.appendChild(menu);
+    }
+
+    var rect = trigger.getBoundingClientRect();
+    menu.style.position = 'fixed';
+    menu.style.top = Math.round(rect.bottom + 4) + 'px';
+    menu.style.left = 'auto';
+    menu.style.right = Math.round(Math.max(8, window.innerWidth - rect.right)) + 'px';
+    menu.style.zIndex = '80';
+  }
+
+  function setMoreOpen(nav, open) {
+    var trigger = getMoreTrigger(nav);
+    var menu = getMoreMenu(nav);
+    if (!menu) return;
+    if (open) {
+      positionMoreMenu(trigger, menu);
+      menu.hidden = false;
+      if (trigger) trigger.setAttribute('aria-expanded', 'true');
+    } else {
+      menu.hidden = true;
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      restoreMoreMenu(nav, menu);
+    }
+  }
+
+  function closeAllMoreMenus(exceptNav) {
+    document.querySelectorAll('.fi-chrome-top-nav').forEach(function (nav) {
+      if (exceptNav && nav === exceptNav) return;
+      setMoreOpen(nav, false);
+    });
+  }
+
+  function appendOverflowItem(menu, item) {
+    var source = item.querySelector(':scope > template[data-fi-chrome-more-source]');
+    if (source && source.content) {
+      menu.appendChild(source.content.cloneNode(true));
+      return;
+    }
+
+    // Fallback for plain anchors without a template.
+    var link = item.matches && item.matches('a') ? item : item.querySelector('a');
+    if (link) {
+      var clone = document.createElement('a');
+      clone.className = 'fi-chrome-top-nav__more-item fi-chrome-nav-item';
+      clone.href = link.getAttribute('href') || '#';
+      clone.textContent = (link.textContent || '').trim();
+      menu.appendChild(clone);
+    }
+  }
+
   /**
    * Top-nav overflow: show More only when at least one item does not fit.
    * Requires `.fi-chrome-top-nav` to be flex-constrained in the topbar and
@@ -132,9 +237,11 @@
     layoutingTopMore = true;
     try {
       document.querySelectorAll('.fi-chrome-top-nav').forEach(function (nav) {
+        ensureNavId(nav);
         var track = nav.querySelector('.fi-chrome-top-nav__items');
-        var more = nav.querySelector('.fi-chrome-top-nav__more');
-        var menu = nav.querySelector('.fi-chrome-top-nav__more-menu');
+        var more = getMoreShell(nav);
+        var menu = getMoreMenu(nav);
+        var trigger = getMoreTrigger(nav);
         if (!track || !more || !menu) return;
 
         var wasOpen = !menu.hidden;
@@ -147,6 +254,8 @@
         menu.innerHTML = '';
         more.hidden = true;
         menu.hidden = true;
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        restoreMoreMenu(nav, menu);
 
         // Avoid measuring before layout settles.
         if (track.clientWidth <= 0 || !items.length) return;
@@ -176,14 +285,13 @@
         }
 
         overflowed.forEach(function (item) {
-          var clone = item.cloneNode(true);
-          clone.classList.remove('is-overflow-hidden', 'fi-chrome-top-nav__item');
-          clone.classList.add('fi-chrome-top-nav__more-item');
-          menu.appendChild(clone);
+          appendOverflowItem(menu, item);
         });
 
         // Preserve open state across re-layouts (MutationObserver / resize).
-        menu.hidden = !wasOpen;
+        if (wasOpen) {
+          setMoreOpen(nav, true);
+        }
       });
     } finally {
       layoutingTopMore = false;
@@ -191,27 +299,46 @@
   }
 
   function bindMoreTriggers() {
-    document.addEventListener('click', function (ev) {
-      var target = ev.target;
-      if (!target || !target.closest) return;
+    // Capture phase so Filament/Alpine click-outside handlers cannot dismiss
+    // the menu before we toggle it open.
+    document.addEventListener(
+      'click',
+      function (ev) {
+        var target = ev.target;
+        if (!target || !target.closest) return;
 
-      var trigger = target.closest('[data-fi-chrome-more-trigger]');
-      if (trigger) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        var nav = trigger.closest('.fi-chrome-top-nav');
-        var menu = nav && nav.querySelector('.fi-chrome-top-nav__more-menu');
-        if (menu) menu.hidden = !menu.hidden;
-        return;
-      }
+        var trigger = target.closest('[data-fi-chrome-more-trigger]');
+        if (trigger) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (typeof ev.stopImmediatePropagation === 'function') {
+            ev.stopImmediatePropagation();
+          }
+          var nav = trigger.closest('.fi-chrome-top-nav');
+          if (!nav) return;
+          var menu = getMoreMenu(nav);
+          var open = !(menu && !menu.hidden);
+          closeAllMoreMenus(nav);
+          setMoreOpen(nav, open);
+          return;
+        }
 
-      // Clicks inside an open More menu should not dismiss it.
-      if (target.closest('.fi-chrome-top-nav__more-menu')) return;
+        // Clicks inside an open More menu should not dismiss it.
+        if (target.closest('.fi-chrome-top-nav__more-menu')) return;
 
-      document.querySelectorAll('.fi-chrome-top-nav__more-menu').forEach(function (menu) {
-        menu.hidden = true;
+        closeAllMoreMenus();
+      },
+      true,
+    );
+
+    window.addEventListener('scroll', function () {
+      document.querySelectorAll('.fi-chrome-top-nav').forEach(function (nav) {
+        var menu = getMoreMenu(nav);
+        if (!menu || menu.hidden) return;
+        var trigger = getMoreTrigger(nav);
+        positionMoreMenu(trigger, menu);
       });
-    });
+    }, true);
   }
 
   function boot() {

@@ -5,17 +5,21 @@ declare(strict_types=1);
 it('renders nested details/summary for L2 groups when accordion is on', function () {
     $sidebar = file_get_contents(__DIR__ . '/../../resources/views/components/sidebar-nav.blade.php');
     $tree = file_get_contents(__DIR__ . '/../../resources/views/components/nav-tree-items.blade.php');
+    $full = file_get_contents(__DIR__ . '/../../resources/views/components/nav-full-tree.blade.php');
 
     expect($sidebar)->toBeString()
         ->and($sidebar)->toContain('nav-tree-items')
         ->and($sidebar)->toContain('usesSideNavModeOnDesktop()')
         ->and($sidebar)->toContain('data-fi-chrome-nav-accordion')
+        ->and($sidebar)->toContain('nav-full-tree')
         ->and($tree)->toContain('fi-chrome-nav-group-collapsible')
         ->and($tree)->toContain('isActiveBranch()')
         // Nested accordion recursion — L2/L3 groups also get details when accordion.
         ->and($tree)->toContain(':use-accordion="$useAccordion"')
         ->and($tree)->toContain('<details')
-        ->and($tree)->toContain('<summary');
+        ->and($tree)->toContain('<summary')
+        ->and($full)->toContain('fi-chrome-nav-group-collapsible')
+        ->and($full)->toContain('<details');
 });
 
 it('enables accordion for APP_INVERSE secondary when SideNavMode is Accordion', function () {
@@ -26,7 +30,22 @@ it('enables accordion for APP_INVERSE secondary when SideNavMode is Accordion', 
         ->and($sidebar)->toContain('fi-chrome-sidebar-nav--inverse')
         // Inverse no longer forced to a flat non-accordion list.
         ->and($sidebar)->not->toContain('never accordion')
-        ->and($sidebar)->toContain('@if ($useAccordion) data-fi-chrome-nav-accordion @endif');
+        ->and($sidebar)->toContain('@if ($useInverseAccordion) data-fi-chrome-nav-accordion @endif');
+});
+
+it('renders a mobile full-tree drawer for APP and APP_INVERSE honoring SideNavMode', function () {
+    $sidebar = file_get_contents(__DIR__ . '/../../resources/views/components/sidebar-nav.blade.php');
+    $tree = file_get_contents(__DIR__ . '/../../resources/views/components/nav-full-tree.blade.php');
+
+    expect($sidebar)->toBeString()
+        ->and($sidebar)->toContain('needsMobileFullTree')
+        ->and($sidebar)->toContain('menuTree')
+        ->and($sidebar)->toContain('fi-chrome-sidebar-nav--mobile-only')
+        ->and($sidebar)->toContain('variant="mobile"')
+        ->and($sidebar)->toContain('$useTreeAccordion = $sideNavMode === SideNavMode::Accordion')
+        ->and($sidebar)->toContain('NavigationType::Side || $type === NavigationType::Top')
+        ->and($tree)->toContain('fi-chrome-sidebar-nav--mobile')
+        ->and($tree)->toContain('fi-chrome-nav-group-collapsible');
 });
 
 it('collapses only sibling details so nested accordion can stay open', function () {

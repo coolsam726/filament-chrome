@@ -34,6 +34,39 @@
                 {{-- Active/theme classes only on the trigger chip — not the wrapper —
                      so Shamar asymmetric radius is not boxed by a square shaded parent. --}}
                 <div class="fi-chrome-top-nav__item fi-chrome-top-nav__dropdown">
+                    {{-- Static source for More overflow (Filament dropdown teleports; cloneNode is empty). --}}
+                    <template data-fi-chrome-more-source>
+                        <div class="fi-chrome-top-nav__more-item fi-chrome-top-nav__more-group">
+                            <div class="fi-chrome-top-nav__more-group-label">{{ $item->label }}</div>
+                            @foreach ($item->children as $child)
+                                @if ($child->hasChildren())
+                                    <div class="fi-chrome-top-nav__more-group-label fi-chrome-top-nav__more-group-label--nested">{{ $child->label }}</div>
+                                    @foreach ($child->children as $leaf)
+                                        <a
+                                            href="{{ $leaf->url ?: '#' }}"
+                                            @class([
+                                                'fi-chrome-nav-item',
+                                                'fi-chrome-nav-active' => $leaf->isActive,
+                                            ])
+                                        >
+                                            <span class="truncate">{{ $leaf->label }}</span>
+                                        </a>
+                                    @endforeach
+                                @else
+                                    <a
+                                        href="{{ $child->url ?: '#' }}"
+                                        @class([
+                                            'fi-chrome-nav-item',
+                                            'fi-chrome-nav-active' => $child->isActive,
+                                        ])
+                                    >
+                                        <span class="truncate">{{ $child->label }}</span>
+                                    </a>
+                                @endif
+                            @endforeach
+                        </div>
+                    </template>
+
                     <x-filament::dropdown placement="bottom-start" teleport>
                         <x-slot name="trigger">
                             <button
@@ -99,6 +132,17 @@
                         $itemActiveClass => $item->isActive,
                     ])
                 >
+                    <template data-fi-chrome-more-source>
+                        <a
+                            href="{{ $item->url ?: '#' }}"
+                            @class([
+                                'fi-chrome-top-nav__more-item fi-chrome-nav-item',
+                                'fi-chrome-nav-active' => $item->isActive,
+                            ])
+                        >
+                            <span class="truncate">{{ $item->label }}</span>
+                        </a>
+                    </template>
                     @if ($showIcons)
                         <x-filament-chrome::nav-icon :icon="$item->icon" />
                     @endif
@@ -114,6 +158,7 @@
             class="fi-chrome-nav-item"
             data-fi-chrome-more-trigger
             aria-haspopup="true"
+            aria-expanded="false"
         >
             {{ __('More') }}
             <x-filament::icon
@@ -121,6 +166,11 @@
                 class="fi-chrome-nav-chevron h-3 w-3 shrink-0 opacity-60"
             />
         </button>
-        <div class="fi-chrome-top-nav__more-menu" hidden></div>
+        <div
+            class="fi-chrome-top-nav__more-menu"
+            data-fi-chrome-more-menu
+            hidden
+            role="menu"
+        ></div>
     </div>
 </div>

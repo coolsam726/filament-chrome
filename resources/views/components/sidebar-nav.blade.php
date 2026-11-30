@@ -22,15 +22,22 @@
     $sideNavMode = $layout?->sideNavMode ?? $plugin?->getSideNavMode() ?? SideNavMode::Accordion;
     $roots = $layout?->menuRoots ?? [];
     $secondary = $layout?->menuSecondary ?? [];
-    // Accordion: SIDE + APP_INVERSE when SideNavMode::Accordion; TOP mobile drawer always accordion.
-    $useAccordion = ($type->usesSideNavModeOnDesktop() && $sideNavMode === SideNavMode::Accordion)
-        || $type === NavigationType::Top;
+    $menuTree = $layout?->menuTree ?: $roots;
+    // Full-tree sidebars (SIDE / TOP / mobile drawer) honor SideNavMode.
+    $useTreeAccordion = $sideNavMode === SideNavMode::Accordion;
+    // APP_INVERSE desktop secondary also honors SideNavMode.
+    $useInverseAccordion = $type->usesSideNavModeOnDesktop() && $sideNavMode === SideNavMode::Accordion;
+    // APP / APP_INVERSE need a separate mobile full tree; SIDE / TOP already are full trees.
+    $needsMobileFullTree = in_array($type, [NavigationType::App, NavigationType::AppInverse], true);
 @endphp
 
 @if ($type === NavigationType::App)
-    {{-- APP: L1 application roots only; L2 lives in the top bar. --}}
+    {{-- APP desktop: L1 application roots only; L2 lives in the top bar. --}}
     <nav
-        {{ $attributes->class(['fi-chrome-sidebar-nav fi-chrome-sidebar-nav--app', $navClass]) }}
+        {{ $attributes->class([
+            'fi-chrome-sidebar-nav fi-chrome-sidebar-nav--app fi-chrome-sidebar-nav--desktop',
+            $navClass,
+        ]) }}
         aria-label="{{ __('Applications') }}"
         data-fi-chrome-nav-slot="sidebar-roots"
     >
@@ -50,96 +57,49 @@
         @endforeach
     </nav>
 @elseif ($type === NavigationType::AppInverse)
-    {{-- APP_INVERSE: secondary L2/L3 — accordion when SideNavMode::Accordion, else flat/static. --}}
+    {{-- APP_INVERSE desktop: secondary L2/L3 — accordion when SideNavMode::Accordion. --}}
     <nav
-        {{ $attributes->class(['fi-chrome-sidebar-nav fi-chrome-sidebar-nav--inverse', $navClass]) }}
+        {{ $attributes->class([
+            'fi-chrome-sidebar-nav fi-chrome-sidebar-nav--inverse fi-chrome-sidebar-nav--desktop',
+            $navClass,
+        ]) }}
         aria-label="{{ $layout?->menuActiveRoot?->label ? __(':label menu', ['label' => $layout->menuActiveRoot->label]) : __('Navigation') }}"
         data-fi-chrome-nav-slot="sidebar-secondary"
-        @if ($useAccordion) data-fi-chrome-nav-accordion @endif
+        @if ($useInverseAccordion) data-fi-chrome-nav-accordion @endif
     >
         <x-filament-chrome::nav-tree-items
             :items="$secondary"
             :item-class="$itemClass"
             :item-active-class="$itemActiveClass"
             :group-active-class="$groupActiveClass"
-            :use-accordion="$useAccordion"
+            :use-accordion="$useInverseAccordion"
             :show-icons="true"
         />
     </nav>
 @elseif ($type === NavigationType::Side || $type === NavigationType::Top)
-    {{-- SIDE: full desktop tree. TOP: same full tree for the mobile drawer (desktop column is offcanvas-hidden). --}}
-    <nav
-        {{ $attributes->class([
-            'fi-chrome-sidebar-nav',
-            'fi-chrome-sidebar-nav--side' => $type === NavigationType::Side,
-            'fi-chrome-sidebar-nav--top-mobile' => $type === NavigationType::Top,
-            $navClass,
-        ]) }}
-        aria-label="{{ __('Navigation') }}"
-        data-fi-chrome-nav-slot="sidebar-roots"
-        @if ($useAccordion) data-fi-chrome-nav-accordion @endif
-    >
-        @foreach ($roots as $root)
-            @if ($root->hasChildren())
-                @if ($useAccordion)
-                    <details @class(['fi-chrome-nav-group-collapsible', 'fi-chrome-nav-group-active' => $root->isActive]) {{ $root->isActive ? 'open' : '' }}>
-                        <summary @class([
-                            'fi-chrome-nav-item',
-                            $itemClass,
-                            'fi-chrome-nav-active' => $root->isActive,
-                            $groupActiveClass => $root->isActive,
-                        ])>
-                            <x-filament-chrome::nav-icon :icon="$root->icon" />
-                            <span class="fi-chrome-nav-label truncate flex-1">{{ $root->label }}</span>
-                            <x-filament::icon
-                                icon="heroicon-o-chevron-down"
-                                class="fi-chrome-nav-chevron"
-                            />
-                        </summary>
-                        <div @class(['fi-chrome-nav-tree', 'fi-chrome-nav-tree--active' => $root->isActive])>
-                            <x-filament-chrome::nav-tree-items
-                                :items="$root->children"
-                                :item-class="$itemClass"
-                                :item-active-class="$itemActiveClass"
-                                :group-active-class="$groupActiveClass"
-                                :use-accordion="true"
-                                :show-icons="false"
-                            />
-                        </div>
-                    </details>
-                @else
-                    <div class="fi-chrome-nav-group">
-                        <p class="fi-chrome-nav-group-label">
-                            <x-filament-chrome::nav-icon :icon="$root->icon" size="sm" />
-                            {{ $root->label }}
-                        </p>
-                        <div @class(['fi-chrome-nav-tree', 'fi-chrome-nav-tree--active' => $root->isActive])>
-                            <x-filament-chrome::nav-tree-items
-                                :items="$root->children"
-                                :item-class="$itemClass"
-                                :item-active-class="$itemActiveClass"
-                                :group-active-class="$groupActiveClass"
-                                :use-accordion="false"
-                                :show-icons="false"
-                            />
-                        </div>
-                    </div>
-                @endif
-            @else
-                <a
-                    href="{{ $root->url ?: '#' }}"
-                    @class([
-                        'fi-chrome-nav-item',
-                        $itemClass,
-                        'fi-chrome-nav-active' => $root->isActive,
-                        $itemActiveClass => $root->isActive,
-                    ])
-                >
-                    <x-filament-chrome::nav-icon :icon="$root->icon" />
-                    <span class="fi-chrome-nav-label truncate">{{ $root->label }}</span>
-                </a>
-            @endif
-        @endforeach
-    </nav>
+    {{-- SIDE / TOP: full tree (TOP desktop column is offcanvas-hidden; mobile drawer still uses this). --}}
+    <x-filament-chrome::nav-full-tree
+        :items="$roots"
+        :item-class="$itemClass"
+        :item-active-class="$itemActiveClass"
+        :group-active-class="$groupActiveClass"
+        :use-accordion="$useTreeAccordion"
+        :nav-class="$navClass"
+        :variant="$type === NavigationType::Top ? 'top-mobile' : 'side'"
+        {{ $attributes }}
+    />
 @endif
-{{-- TOP: desktop sidebar is empty (offcanvas); mobile drawer handled by host app. --}}
+
+@if ($needsMobileFullTree)
+    {{-- Mobile: every mode gets the full tree in the drawer, honoring SideNavMode. --}}
+    <x-filament-chrome::nav-full-tree
+        :items="$menuTree"
+        :item-class="$itemClass"
+        :item-active-class="$itemActiveClass"
+        :group-active-class="$groupActiveClass"
+        :use-accordion="$useTreeAccordion"
+        :nav-class="$navClass"
+        variant="mobile"
+        class="fi-sidebar-nav-groups fi-chrome-sidebar-nav--mobile-only"
+    />
+@endif

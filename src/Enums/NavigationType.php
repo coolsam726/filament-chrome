@@ -41,7 +41,8 @@ enum NavigationType: string
 
     /**
      * Accordion/static side-nav mode applies to SIDE and APP_INVERSE desktop trees.
-     * APP / TOP ignore SideNavMode on desktop (TOP mobile drawer is always accordion).
+     * APP desktop L1 list ignores it; TOP desktop column is offcanvas-hidden.
+     * On mobile, every mode's full-tree drawer honors SideNavMode.
      */
     public function usesSideNavModeOnDesktop(): bool
     {

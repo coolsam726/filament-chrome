@@ -281,9 +281,32 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
 .fi-chrome-sidebar-nav--app,
 .fi-chrome-sidebar-nav--inverse,
 .fi-chrome-sidebar-nav--side,
-.fi-chrome-sidebar-nav--top-mobile {
+.fi-chrome-sidebar-nav--top-mobile,
+.fi-chrome-sidebar-nav--mobile {
   gap: 0.125rem;
   row-gap: 0.125rem;
+}
+
+/*
+ * Mobile: force primary navigation into the sidebar drawer.
+ * APP / APP_INVERSE render a full-tree clone for <lg; desktop mode nav stays lg+.
+ * Filament already hides `.fi-topbar-nav-groups` below lg — keep chrome top-nav hidden too.
+ */
+@media (max-width: 1023px) {
+  .fi-chrome-sidebar-nav--desktop {
+    display: none !important;
+  }
+
+  .fi-chrome-top-nav.fi-topbar-nav-groups,
+  .fi-topbar .fi-chrome-top-nav {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .fi-chrome-sidebar-nav--mobile-only {
+    display: none !important;
+  }
 }
 
 /*
@@ -335,11 +358,23 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   inset-inline-end: 0;
   top: calc(100% + 0.25rem);
   min-width: 12rem;
+  max-width: min(20rem, calc(100vw - 1rem));
+  max-height: min(24rem, calc(100vh - 5rem));
+  overflow-x: hidden;
+  overflow-y: auto;
   padding: 0.35rem;
   border-radius: 0.5rem;
   background: var(--color-white, #fff);
   box-shadow: 0 10px 30px rgb(0 0 0 / 12%);
-  z-index: 40;
+  z-index: 80;
+}
+
+/*
+ * Portaled More panel (appended to body) uses fixed positioning from JS so
+ * Filament `.fi-topbar-ctn { overflow-x-clip }` cannot clip the dropdown.
+ */
+body > .fi-chrome-top-nav__more-menu {
+  position: fixed;
 }
 
 .dark .fi-chrome-top-nav__more-menu {
@@ -357,4 +392,64 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
 
 .fi-chrome-top-nav__more-menu .fi-chrome-nav-item {
   width: 100%;
+}
+
+.fi-chrome-top-nav__more-group-label {
+  display: block;
+  padding: 0.35rem 0.75rem 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.fi-chrome-top-nav__more-group-label--nested {
+  padding-top: 0.5rem;
+  opacity: 0.45;
+}
+
+/*
+ * Thin sidebar scrollbar — hidden until the sidebar is hovered or focus-within.
+ * Targets Filament's scroll host (`.fi-sidebar-nav`) used by every chrome mode.
+ */
+.fi-sidebar .fi-sidebar-nav,
+.fi-sidebar .fi-chrome-sidebar-nav-host {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.fi-sidebar .fi-sidebar-nav:hover,
+.fi-sidebar .fi-sidebar-nav:focus-within,
+.fi-sidebar .fi-chrome-sidebar-nav-host:hover,
+.fi-sidebar .fi-chrome-sidebar-nav-host:focus-within,
+.fi-sidebar:hover .fi-sidebar-nav,
+.fi-sidebar:focus-within .fi-sidebar-nav {
+  scrollbar-color: color-mix(in srgb, var(--gray-500, #6b7280) 55%, transparent) transparent;
+}
+
+.fi-sidebar .fi-sidebar-nav::-webkit-scrollbar,
+.fi-sidebar .fi-chrome-sidebar-nav-host::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.fi-sidebar .fi-sidebar-nav::-webkit-scrollbar-track,
+.fi-sidebar .fi-chrome-sidebar-nav-host::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.fi-sidebar .fi-sidebar-nav::-webkit-scrollbar-thumb,
+.fi-sidebar .fi-chrome-sidebar-nav-host::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+}
+
+.fi-sidebar .fi-sidebar-nav:hover::-webkit-scrollbar-thumb,
+.fi-sidebar .fi-sidebar-nav:focus-within::-webkit-scrollbar-thumb,
+.fi-sidebar .fi-chrome-sidebar-nav-host:hover::-webkit-scrollbar-thumb,
+.fi-sidebar .fi-chrome-sidebar-nav-host:focus-within::-webkit-scrollbar-thumb,
+.fi-sidebar:hover .fi-sidebar-nav::-webkit-scrollbar-thumb,
+.fi-sidebar:focus-within .fi-sidebar-nav::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--gray-500, #6b7280) 55%, transparent);
 }
