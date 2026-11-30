@@ -36,6 +36,12 @@ class FilamentChromePlugin implements Plugin
      */
     protected ?SideNavMode $sideNavMode = null;
 
+    /**
+     * Explicit treeline from `->treeline()`. Null = not set; resolve via theme
+     * `defaultTreeline()` then {@see SideNavMode::defaultTreeline()}.
+     */
+    protected ?bool $treeline = null;
+
     protected ChromeTheme $theme;
 
     protected ?string $primary = null;
@@ -104,6 +110,30 @@ class FilamentChromePlugin implements Plugin
         $this->sideNavMode = $accordion ? SideNavMode::Accordion : SideNavMode::Static;
 
         return $this;
+    }
+
+    /**
+     * Force nested-nav treeline connectors on or off.
+     *
+     * When unset, theme {@see ChromeTheme::defaultTreeline()} applies, then the
+     * resolved {@see SideNavMode} heuristic (Accordion → on, Static → off).
+     * Applies globally — including TOP dropdown / More nested trees.
+     */
+    public function treeline(bool $enabled = true): static
+    {
+        $this->treeline = $enabled;
+
+        return $this;
+    }
+
+    /**
+     * Resolved treeline: explicit plugin → theme default → SideNavMode heuristic.
+     */
+    public function hasTreeline(): bool
+    {
+        return $this->treeline
+            ?? $this->theme->defaultTreeline()
+            ?? $this->getSideNavMode()->defaultTreeline();
     }
 
     public function theme(ChromeTheme $theme): static

@@ -142,4 +142,14 @@ interface ChromeTheme
      * Only meaningful for navigation types that honor SideNavMode on desktop.
      */
     public function defaultSideNavMode(): ?SideNavMode;
+
+    /**
+     * Preferred nested-nav treeline visibility when the plugin does not call
+     * `->treeline()`.
+     *
+     * Return `null` to follow the resolved {@see SideNavMode} heuristic
+     * ({@see SideNavMode::defaultTreeline()} — Accordion on, Static off).
+     * Explicit plugin `->treeline(true|false)` always wins.
+     */
+    public function defaultTreeline(): ?bool;
 }

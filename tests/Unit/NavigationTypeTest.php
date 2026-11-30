@@ -38,3 +38,8 @@ it('normalizes side nav mode', function (mixed $input, SideNavMode $expected) {
     [null, SideNavMode::Accordion],
     ['nope', SideNavMode::Accordion],
 ]);
+
+it('maps SideNavMode to default treeline visibility', function () {
+    expect(SideNavMode::Accordion->defaultTreeline())->toBeTrue()
+        ->and(SideNavMode::Static->defaultTreeline())->toBeFalse();
+});

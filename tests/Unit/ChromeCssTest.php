@@ -182,7 +182,10 @@ it('draws horizontal treeline branches for nested accordion group rows', functio
     $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
 
     expect($css)->toBeString()
-        // Leaf ticks remain.
+        // Treeline visuals gated by data attribute / body class.
+        ->and($css)->toContain("[data-fi-chrome-treeline='true']")
+        ->and($css)->toContain('.fi-chrome-nav--treeline')
+        // Leaf ticks remain (scoped).
         ->and($css)->toContain('.fi-chrome-nav-tree > .fi-chrome-nav-item::before')
         // L2+ group rows: summary sits inside details, not as a direct tree child.
         ->and($css)->toContain(
@@ -225,6 +228,18 @@ it('keeps treeline rail and ticks on one shared X (no jagged sibling offset)', f
         ->and($css)->not->toContain('border-left: 1px solid transparent')
         ->and($css)->not->toContain('left: calc(-0.75rem - 1px)')
         ->and($css)->not->toContain('left: -0.75rem');
+});
+
+it('keeps nested tree indent without rails when treeline is off', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        // Ungated nest container still provides hierarchy indent.
+        ->and($css)->toMatch('/\.fi-chrome-nav-tree\s*\{[^}]*margin-inline-start:\s*0\.5rem/s')
+        // Rail gutters only under the treeline gate.
+        ->and($css)->toMatch(
+            "/\[data-fi-chrome-treeline='true'\][^{]*\.fi-chrome-nav-tree[^{]*\{[^}]*--fi-chrome-nav-tree-gutter:\s*0\.75rem/s"
+        );
 });
 
 it('keeps source and dist obsidian.css in sync', function () {
@@ -308,5 +323,14 @@ it('scopes Soft Floating light mock under html:not(.dark) and Soft Floating dark
         ->and($css)->not->toContain('JetBrains Mono')
         ->and($css)->not->toContain('--fi-chrome-hard-shadow')
         ->and($css)->not->toContain('neo-brutalist')
-        ->and($css)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#5b5bf0/is');
+        ->and($css)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#5b5bf0/is')
+        // Soft Floating nav item spacing (L1 + nested + TOP panels).
+        ->and($css)->toContain('gap: 0.3125rem')
+        ->and($css)->toContain('row-gap: 0.3125rem')
+        ->and($css)->toMatch(
+            '/\.fi-chrome-top-nav__dropdown-panel,[^{]*\.fi-chrome-top-nav__more-menu[^{]*\{[^}]*gap:\s*0\.375rem/s'
+        )
+        ->and($css)->toMatch(
+            '/\.fi-chrome-nav-tree\s*\{[^}]*gap:\s*0\.25rem/s'
+        );
 });

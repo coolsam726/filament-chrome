@@ -176,6 +176,32 @@ body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-subgroup-label {
   opacity: 1;
 }
 
+/*
+ * Soft pill spacing — slightly airier than chrome defaults so rounded nav
+ * rows breathe. L1 sidebar ~0.3125rem; nested trees + TOP panels ~0.25–0.375rem.
+ * Prefer flex gap (not margin-top) so sticky / thin scrollbar stay intact.
+ */
+body.fi-chrome-theme-soft-floating .fi-chrome-sidebar-nav,
+body.fi-chrome-theme-soft-floating .fi-chrome-sidebar-nav.fi-sidebar-nav-groups,
+body[data-fi-chrome-theme='soft-floating'] .fi-chrome-sidebar-nav,
+body[data-fi-chrome-theme='soft-floating'] .fi-chrome-sidebar-nav.fi-sidebar-nav-groups {
+  gap: 0.3125rem;
+  row-gap: 0.3125rem;
+}
+
+body.fi-chrome-theme-soft-floating .fi-chrome-sidebar-nav > :not([hidden]) ~ :not([hidden]),
+body[data-fi-chrome-theme='soft-floating'] .fi-chrome-sidebar-nav > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0;
+}
+
+body.fi-chrome-theme-soft-floating .fi-chrome-top-nav__dropdown-panel,
+body.fi-chrome-theme-soft-floating .fi-chrome-top-nav__more-menu,
+body[data-fi-chrome-theme='soft-floating'] .fi-chrome-top-nav__dropdown-panel,
+body[data-fi-chrome-theme='soft-floating'] .fi-chrome-top-nav__more-menu {
+  gap: 0.375rem;
+  row-gap: 0.375rem;
+}
+
 /* Nav items — soft inactive */
 body.fi-chrome-theme-soft-floating .fi-chrome-nav-item,
 body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item {
@@ -281,6 +307,10 @@ html.dark body[data-fi-chrome-theme='soft-floating'] details.fi-chrome-nav-group
 
 body.fi-chrome-theme-soft-floating .fi-chrome-nav-tree,
 body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  row-gap: 0.25rem;
   --fi-chrome-nav-tree-line: color-mix(in srgb, var(--fi-chrome-text-muted) 45%, transparent);
 }
 

@@ -128,4 +128,12 @@ trait HasChromeThemeHooks
     {
         return null;
     }
+
+    /**
+     * No theme preference — SideNavMode heuristic applies.
+     */
+    public function defaultTreeline(): ?bool
+    {
+        return null;
+    }
 }

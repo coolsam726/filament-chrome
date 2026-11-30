@@ -70,6 +70,27 @@ Mobile always uses an accordion drawer regardless.
 
 Filament’s native depth remains **3 levels** (group → item → child). Use clusters / page sub-navigation for deeper IA.
 
+### Treeline
+
+Nested-nav rail/tick connectors are optional. Resolution order:
+
+1. Explicit `->treeline(true|false)` on the plugin
+2. Theme `defaultTreeline()` when non-null
+3. Resolved `SideNavMode` heuristic: **Accordion → on**, **Static → off**
+
+| Setting | Treeline |
+|---------|----------|
+| `SideNavMode::Accordion` (default) | shown |
+| `SideNavMode::Static` | hidden |
+| `->treeline(true)` / `->treeline(false)` | forced on/off (wins) |
+
+```php
+->sideNavMode(SideNavMode::Static) // treeline off by default
+->treeline(true)                   // force connectors back on
+```
+
+TOP dropdown / More nested trees follow the same resolved flag (gated via `data-fi-chrome-treeline` / `.fi-chrome-nav--treeline`).
+
 ## Themes
 
 Ship with five presets; author your own by implementing `ChromeTheme`:
@@ -136,20 +157,20 @@ CSS;
 }
 ```
 
-Theme hooks cover sidebar, topbar, brand, navigation (item/group + active), content, sidebar foot, auth, auth card, fonts, stylesheet, `base()`, tokens, and optional layout defaults (`defaultNavigationType()` / `defaultSideNavMode()`).
+Theme hooks cover sidebar, topbar, brand, navigation (item/group + active), content, sidebar foot, auth, auth card, fonts, stylesheet, `base()`, tokens, and optional layout defaults (`defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()`).
 
 ### Theme layout defaults
 
-Themes may prefer a navigation type / side-nav mode. Resolution order:
+Themes may prefer a navigation type / side-nav mode / treeline. Resolution order:
 
-1. Explicit `->navigationType()` / `->sideNavMode()` / `->navigationAccordion()` on the plugin
-2. Theme `defaultNavigationType()` / `defaultSideNavMode()` when non-null
-3. Package defaults: `NavigationType::App` + `SideNavMode::Accordion`
+1. Explicit `->navigationType()` / `->sideNavMode()` / `->navigationAccordion()` / `->treeline()` on the plugin
+2. Theme `defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()` when non-null
+3. Package defaults: `NavigationType::App` + `SideNavMode::Accordion` (+ Accordion treeline heuristic)
 
-| Theme | `defaultNavigationType()` | `defaultSideNavMode()` |
-|-------|---------------------------|------------------------|
-| `SoftFloatingTheme` | `Side` | `Accordion` |
-| `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme` | `null` | `null` |
+| Theme | `defaultNavigationType()` | `defaultSideNavMode()` | `defaultTreeline()` |
+|-------|---------------------------|------------------------|---------------------|
+| `SoftFloatingTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
+| `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme` | `null` | `null` | `null` |
 
 ```php
 // Uses SoftFloating Side + Accordion without calling ->navigationType()
