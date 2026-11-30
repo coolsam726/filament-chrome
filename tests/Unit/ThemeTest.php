@@ -8,12 +8,13 @@ use Coolsam\FilamentChrome\Themes\DefaultTheme;
 use Coolsam\FilamentChrome\Themes\HarborTheme;
 use Coolsam\FilamentChrome\Themes\MidnightGlassTheme;
 use Coolsam\FilamentChrome\Themes\NavySidebarTheme;
+use Coolsam\FilamentChrome\Themes\NeoBrutalistTheme;
 use Coolsam\FilamentChrome\Themes\ObsidianTheme;
 use Coolsam\FilamentChrome\Themes\ShamarTheme;
 use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
 use Coolsam\FilamentChrome\Themes\WarmForestEditorialTheme;
 
-it('ships default shamar harbor obsidian soft-floating midnight-glass navy-sidebar and warm-forest-editorial themes', function () {
+it('ships default shamar harbor obsidian soft-floating midnight-glass neo-brutalist navy-sidebar and warm-forest-editorial themes', function () {
     expect(DefaultTheme::make()->id())->toBe('default')
         ->and(DefaultTheme::make()->stylesheet())->toBe('chrome.css')
         ->and(DefaultTheme::make()->base())->toBe('both')
@@ -51,6 +52,15 @@ it('ships default shamar harbor obsidian soft-floating midnight-glass navy-sideb
         ->and(MidnightGlassTheme::make()->defaultNavigationType())->toBe(NavigationType::Side)
         ->and(MidnightGlassTheme::make()->defaultSideNavMode())->toBe(SideNavMode::Accordion)
         ->and(MidnightGlassTheme::make()->defaultTreeline())->toBeNull()
+        ->and(NeoBrutalistTheme::make()->id())->toBe('neo-brutalist')
+        ->and(NeoBrutalistTheme::make()->base())->toBe('both')
+        ->and(NeoBrutalistTheme::make()->stylesheet())->toBe('neo-brutalist.css')
+        ->and(NeoBrutalistTheme::make()->googleFonts())->toBe(['Space Grotesk'])
+        ->and(NeoBrutalistTheme::make()->fontFamily())->toContain('Space Grotesk')
+        ->and(NeoBrutalistTheme::make()->tokens()['topbarHeight'])->toBe('4rem')
+        ->and(NeoBrutalistTheme::make()->defaultNavigationType())->toBe(NavigationType::Side)
+        ->and(NeoBrutalistTheme::make()->defaultSideNavMode())->toBe(SideNavMode::Accordion)
+        ->and(NeoBrutalistTheme::make()->defaultTreeline())->toBeNull()
         ->and(NavySidebarTheme::make()->id())->toBe('navy-sidebar')
         ->and(NavySidebarTheme::make()->base())->toBe('both')
         ->and(NavySidebarTheme::make()->stylesheet())->toBe('navy-sidebar.css')
@@ -131,6 +141,20 @@ it('exposes midnight-glass brand tokens', function () {
         ->and($tokens['darkPrimary'])->toBe('#8B5CF6')
         ->and($tokens['darkSurface'])->toBe('#0E1019')
         ->and($tokens['darkHeading'])->toBe('#FFFFFF');
+});
+
+it('exposes neo-brutalist brand tokens', function () {
+    $tokens = NeoBrutalistTheme::make()->tokens();
+
+    expect($tokens['primary'])->toBe('#FF6B9D')
+        ->and($tokens['accent'])->toBe('#FF6B9D')
+        ->and($tokens['surface'])->toBe('#FFFFFF')
+        ->and($tokens['bodyBackground'])->toBe('#FFF6DC')
+        ->and($tokens['heading'])->toBe('#111111')
+        ->and($tokens['radius'])->toBe('4px')
+        ->and($tokens['darkPrimary'])->toBe('#FF6B9D')
+        ->and($tokens['darkSurface'])->toBe('#23211A')
+        ->and($tokens['darkHeading'])->toBe('#F4EFE0');
 });
 
 it('exposes navy-sidebar brand tokens', function () {

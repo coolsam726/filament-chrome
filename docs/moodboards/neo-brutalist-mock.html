@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeoBrutalistTheme — Neo-brutalist mock tokens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /*
+     * Authoritative Neo-brutalist tokens from the six-theme collage script
+     * (name:'Neo-brutalist', pad:14, gap:16, ir:4, cr:4, sr:4, br:0, brut:1).
+     * Drives resources/css/neo-brutalist.css under html:not(.dark) / html.dark.
+     *
+     * light: { pg:'#FFF6DC', sb:'#FFE14D', sbT:'#111', sbH:'#111',
+     *   sbB:'border:3px solid #111', sbR:'6px', sbS:'5px 5px 0 #111',
+     *   aB:'#111', aT:'#fff', aBd:'border:2px solid #111',
+     *   tp:'transparent',
+     *   cd:'#fff', cdB:'border:2px solid #111', cdS:'4px 4px 0 #111',
+     *   tx:'#111', mu:'#555', ac:'#FF6B9D', so:'#FFE14D',
+     *   sr:'#fff', srB:'border:2px solid #111', srS:'3px 3px 0 #111' }
+     *
+     * dark: { pg:'#14130F', sb:'#23211A', sbT:'#F4EFE0', sbH:'#F4EFE0',
+     *   sbB:'border:3px solid #F4EFE0', sbR:'6px', sbS:'5px 5px 0 #FFE14D',
+     *   aB:'#FFE14D', aT:'#111', aBd:'border:2px solid #F4EFE0',
+     *   tp:'transparent',
+     *   cd:'#23211A', cdB:'border:2px solid #F4EFE0', cdS:'4px 4px 0 #FF6B9D',
+     *   tx:'#F4EFE0', mu:'#A39D88', ac:'#FF6B9D', so:'#6B5E1E',
+     *   sr:'#23211A', srB:'border:2px solid #F4EFE0', srS:'3px 3px 0 #FF6B9D' }
+     *
+     * Docked CSS skin (no Soft Floating float) keeps sharp radii and hard shadows;
+     * collage pad/sbR are decorative. Theme chrome is primary-first via --primary-*.
+     */
+    :root {
+      --font: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+      --ir: 4px;
+      --cr: 4px;
+      --sr: 4px;
+    }
+
+    .theme-light {
+      --pg: #fff6dc;
+      --sb: #ffe14d;
+      --sb-t: #111;
+      --sb-h: #111;
+      --sb-b: #111;
+      --a-b: #111;
+      --a-t: #fff;
+      --tp-b: #111;
+      --cd: #fff;
+      --cd-b: #111;
+      --cd-s: 4px 4px 0 #111;
+      --tx: #111;
+      --mu: #555;
+      --ac: #ff6b9d;
+      --so: #ffe14d;
+      --sr-bg: #fff;
+      --sr-b: #111;
+      --sr-s: 3px 3px 0 #111;
+    }
+
+    .theme-dark {
+      --pg: #14130f;
+      --sb: #23211a;
+      --sb-t: #f4efe0;
+      --sb-h: #f4efe0;
+      --sb-b: #f4efe0;
+      --a-b: #ffe14d;
+      --a-t: #111;
+      --tp-b: #f4efe0;
+      --cd: #23211a;
+      --cd-b: #f4efe0;
+      --cd-s: 4px 4px 0 #ff6b9d;
+      --tx: #f4efe0;
+      --mu: #a39d88;
+      --ac: #ff6b9d;
+      --so: #6b5e1e;
+      --sr-bg: #23211a;
+      --sr-b: #f4efe0;
+      --sr-s: 3px 3px 0 #ff6b9d;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 12px;
+      background: #111;
+      color: #ddd;
+      padding: 24px;
+    }
+    h1 { font-size: 16px; font-weight: 700; margin: 0 0 8px; letter-spacing: -0.02em; }
+    p { margin: 0 0 16px; color: #999; max-width: 52rem; line-height: 1.45; }
+    .row { display: flex; flex-wrap: wrap; gap: 20px; }
+    .panel { flex: 1 1 320px; max-width: 420px; }
+    .label { font-size: 12px; color: #aaa; margin-bottom: 6px; font-weight: 600; }
+    .mock {
+      display: flex;
+      height: 250px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--pg);
+      color: var(--tx);
+      border: 2px solid #333;
+    }
+    .sidebar {
+      width: 142px;
+      flex: none;
+      background: var(--sb);
+      border-right: 3px solid var(--sb-b);
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 2px 6px 10px;
+      font-weight: 700;
+      color: var(--sb-h);
+      font-size: 14px;
+      letter-spacing: -0.03em;
+    }
+    .logo span {
+      width: 18px;
+      height: 18px;
+      background: var(--ac);
+      border: 2px solid var(--sb-b);
+      border-radius: 2px;
+    }
+    .nav {
+      padding: 7px 8px;
+      border-radius: var(--ir);
+      color: var(--sb-t);
+      font-weight: 600;
+    }
+    .nav.on {
+      background: var(--a-b);
+      color: var(--a-t);
+      box-shadow: inset 0 0 0 2px var(--sb-b);
+      font-weight: 700;
+    }
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--tp-b);
+      min-height: 44px;
+    }
+    .title {
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+      flex: none;
+    }
+    .search {
+      flex: 1;
+      background: var(--sr-bg);
+      border: 2px solid var(--sr-b);
+      box-shadow: var(--sr-s);
+      border-radius: var(--sr);
+      padding: 6px 10px;
+      color: var(--mu);
+      font-weight: 500;
+    }
+    .avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 2px;
+      background: var(--ac);
+      border: 2px solid var(--sb-b);
+      flex: none;
+    }
+    .content {
+      flex: 1;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .card {
+      background: var(--cd);
+      border: 2px solid var(--cd-b);
+      border-radius: var(--cr);
+      box-shadow: var(--cd-s);
+      padding: 9px 11px;
+    }
+    .card .mu { color: var(--mu); font-weight: 600; text-transform: uppercase; font-size: 9px; letter-spacing: 0.05em; }
+    .card .val { font-size: 18px; font-weight: 700; letter-spacing: -0.03em; }
+    .chart {
+      flex: 1;
+      background: var(--cd);
+      border: 2px solid var(--cd-b);
+      border-radius: var(--cr);
+      box-shadow: var(--cd-s);
+      padding: 10px;
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+    }
+    .bar {
+      flex: 1;
+      border-radius: 2px;
+      background: var(--so);
+      border: 2px solid var(--cd-b);
+    }
+    .bar.hi { background: var(--ac); }
+  </style>
+</head>
+<body>
+  <h1>NeoBrutalistTheme — mock tokens</h1>
+  <p>
+    Theme #3 from the six-theme set. Docked butter canvas + yellow rail (and dark twin)
+    with hard 2–3px stroke borders and zero-blur offset shadows. Primary fallback
+    <code>#FF6B9D</code>; active pill is black (light) / yellow (dark). Continuous rail
+    through the brand / topbar-start seam. Sharp radii (<code>4px</code>).
+  </p>
+  <div class="row">
+    <div class="panel theme-light">
+      <div class="label">Light</div>
+      <div class="mock">
+        <div class="sidebar">
+          <div class="logo"><span></span>Acme</div>
+          <div class="nav on">Dashboard</div>
+          <div class="nav">Orders</div>
+          <div class="nav">Customers</div>
+          <div class="nav">Settings</div>
+        </div>
+        <div class="main">
+          <div class="topbar">
+            <div class="title">Dashboard</div>
+            <div class="search">Search</div>
+            <div class="avatar"></div>
+          </div>
+          <div class="content">
+            <div class="stats">
+              <div class="card"><div class="mu">Revenue</div><div class="val">$48.2k</div></div>
+              <div class="card"><div class="mu">Orders</div><div class="val">1,204</div></div>
+              <div class="card"><div class="mu">Users</div><div class="val">8,931</div></div>
+            </div>
+            <div class="chart">
+              <div class="bar" style="height:35%"></div>
+              <div class="bar" style="height:55%"></div>
+              <div class="bar" style="height:45%"></div>
+              <div class="bar hi" style="height:80%"></div>
+              <div class="bar" style="height:60%"></div>
+              <div class="bar" style="height:70%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel theme-dark">
+      <div class="label">Dark</div>
+      <div class="mock">
+        <div class="sidebar">
+          <div class="logo"><span></span>Acme</div>
+          <div class="nav on">Dashboard</div>
+          <div class="nav">Orders</div>
+          <div class="nav">Customers</div>
+          <div class="nav">Settings</div>
+        </div>
+        <div class="main">
+          <div class="topbar">
+            <div class="title">Dashboard</div>
+            <div class="search">Search</div>
+            <div class="avatar"></div>
+          </div>
+          <div class="content">
+            <div class="stats">
+              <div class="card"><div class="mu">Revenue</div><div class="val">$48.2k</div></div>
+              <div class="card"><div class="mu">Orders</div><div class="val">1,204</div></div>
+              <div class="card"><div class="mu">Users</div><div class="val">8,931</div></div>
+            </div>
+            <div class="chart">
+              <div class="bar" style="height:35%"></div>
+              <div class="bar" style="height:55%"></div>
+              <div class="bar" style="height:45%"></div>
+              <div class="bar hi" style="height:80%"></div>
+              <div class="bar" style="height:60%"></div>
+              <div class="bar" style="height:70%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

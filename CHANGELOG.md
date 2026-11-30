@@ -12,7 +12,8 @@ All notable changes to `filament-chrome` will be documented in this file.
 
 ### Added
 - Initial Filament v4 / v5 chrome plugin: themes, navigation modes, branding overrides
-- Themes: `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme`, `SoftFloatingTheme`, `MidnightGlassTheme`, `NavySidebarTheme`, `WarmForestEditorialTheme`
+- Themes: `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme`, `SoftFloatingTheme`, `MidnightGlassTheme`, `NeoBrutalistTheme`, `NavySidebarTheme`, `WarmForestEditorialTheme`
+- Neo Brutalist: docked Filament CSS skin (`html:not(.dark)` / `html.dark`) with yellow rail + butter canvas (and dark twin); hard 2–3px stroke borders + zero-blur offset shadows; primary-first pink mock (`#FF6B9D`); continuous sidebar-through-topbar seam; Space Grotesk; defaults Side + Accordion
 - Navy Sidebar: docked Filament CSS skin (`html:not(.dark)` / `html.dark`) with navy rail + light workspace (and dark twin); primary-first blue mock tokens; continuous sidebar-through-topbar seam; defaults Side + Accordion
 - Warm Forest Editorial: docked Filament CSS skin (`html:not(.dark)` / `html.dark`) with primary-first forest/cream mock tokens; continuous forest rail through topbar-start; Georgia serif; pill search; defaults Side + Accordion
 - Midnight Glass: docked Filament CSS skin (`html:not(.dark)` / `html.dark`) with primary-first violet mock tokens; hairline borders / glass panels (not Soft Floating float cards); defaults Side + Accordion

@@ -9,6 +9,7 @@ use Coolsam\FilamentChrome\Themes\DefaultTheme;
 use Coolsam\FilamentChrome\Themes\HarborTheme;
 use Coolsam\FilamentChrome\Themes\MidnightGlassTheme;
 use Coolsam\FilamentChrome\Themes\NavySidebarTheme;
+use Coolsam\FilamentChrome\Themes\NeoBrutalistTheme;
 use Coolsam\FilamentChrome\Themes\ShamarTheme;
 use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
 use Coolsam\FilamentChrome\Themes\WarmForestEditorialTheme;
@@ -67,6 +68,13 @@ it('applies soft-floating theme navigation defaults when plugin does not overrid
 
 it('applies midnight-glass theme navigation defaults when plugin does not override', function () {
     $plugin = FilamentChromePlugin::make()->theme(MidnightGlassTheme::make());
+
+    expect($plugin->getNavigationType())->toBe(NavigationType::Side)
+        ->and($plugin->getSideNavMode())->toBe(SideNavMode::Accordion);
+});
+
+it('applies neo-brutalist theme navigation defaults when plugin does not override', function () {
+    $plugin = FilamentChromePlugin::make()->theme(NeoBrutalistTheme::make());
 
     expect($plugin->getNavigationType())->toBe(NavigationType::Side)
         ->and($plugin->getSideNavMode())->toBe(SideNavMode::Accordion);
