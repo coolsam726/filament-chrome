@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Coolsam\FilamentChrome\Themes;
 
+use Coolsam\FilamentChrome\Enums\NavigationType;
 use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
 
 /**
@@ -12,8 +13,8 @@ use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
  * Active nav uses `shamar-nav-active rounded-tl-none rounded-br-none`.
  * Primary #F1511B, accent #286291. Fonts: Poppins / Outfit.
  *
- * No preferred navigation layout (null defaults) — pair with any
- * `NavigationType` / `SideNavMode` via the plugin; historically used with App.
+ * Default layout when the plugin does not override: {@see NavigationType::AppInverse}
+ * (top L1 roots + sidebar secondary). Side-nav mode / treeline stay package defaults.
  */
 class ShamarTheme implements ChromeTheme
 {
@@ -29,6 +30,11 @@ class ShamarTheme implements ChromeTheme
     public function id(): string
     {
         return 'shamar';
+    }
+
+    public function defaultNavigationType(): ?NavigationType
+    {
+        return NavigationType::AppInverse;
     }
 
     /**

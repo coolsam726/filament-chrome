@@ -6,6 +6,7 @@ use Coolsam\FilamentChrome\Enums\NavigationType;
 use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\FilamentChromePlugin;
 use Coolsam\FilamentChrome\Themes\DefaultTheme;
+use Coolsam\FilamentChrome\Themes\HarborTheme;
 use Coolsam\FilamentChrome\Themes\MidnightGlassTheme;
 use Coolsam\FilamentChrome\Themes\NavySidebarTheme;
 use Coolsam\FilamentChrome\Themes\ShamarTheme;
@@ -111,8 +112,15 @@ it('lets navigationAccordion win over theme sideNavMode default', function () {
     expect($plugin->getSideNavMode())->toBe(SideNavMode::Static);
 });
 
-it('keeps package defaults when theme has no navigation preference', function () {
+it('applies shamar theme AppInverse navigation default when plugin does not override', function () {
     $plugin = FilamentChromePlugin::make()->theme(ShamarTheme::make());
+
+    expect($plugin->getNavigationType())->toBe(NavigationType::AppInverse)
+        ->and($plugin->getSideNavMode())->toBe(SideNavMode::Accordion);
+});
+
+it('keeps package defaults when theme has no navigation preference', function () {
+    $plugin = FilamentChromePlugin::make()->theme(HarborTheme::make());
 
     expect($plugin->getNavigationType())->toBe(NavigationType::App)
         ->and($plugin->getSideNavMode())->toBe(SideNavMode::Accordion);

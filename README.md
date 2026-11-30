@@ -185,7 +185,9 @@ Themes may prefer a navigation type / side-nav mode / treeline. Resolution order
 | `MidnightGlassTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
 | `NavySidebarTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
 | `WarmForestEditorialTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
-| `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme` | `null` | `null` | `null` |
+| `DefaultTheme` | `Side` | `Static` | `null` (→ Static off) |
+| `ShamarTheme` | `AppInverse` | `null` | `null` |
+| `HarborTheme`, `ObsidianTheme` | `null` | `null` | `null` |
 
 ```php
 // Uses SoftFloating Side + Accordion without calling ->navigationType()
