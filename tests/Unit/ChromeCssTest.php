@@ -404,6 +404,12 @@ it('skins Midnight Glass as docked Filament chrome with primary-first tokens', f
         ->and($css)->toContain('--fi-chrome-search-radius: 8px')
         ->and($css)->toContain('border-inline-end: 1px solid var(--fi-chrome-border)')
         ->and($css)->toContain('border-bottom: 1px solid var(--fi-chrome-border)')
+        // Brand column continues the sidebar hairline; bottom hairline only past start.
+        ->and($css)->toContain('.fi-topbar-start')
+        ->and($css)->toContain('.fi-topbar::after')
+        ->and($css)->toContain('inset-inline-start: var(--sidebar-width)')
+        ->and($css)->toContain('background-color: var(--fi-chrome-sidebar)')
+        ->and($css)->toContain('padding-inline-start: 0')
         ->and($css)->toContain('--fi-chrome-nav-tree-line: var(--primary-500, #7c3aed)')
         ->and($css)->toContain('--fi-chrome-nav-tree-line: var(--primary-500, #8b5cf6)')
         // Docked skin — no Soft Floating float geometry.
