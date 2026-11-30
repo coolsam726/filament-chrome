@@ -19,6 +19,17 @@ final class NavigationBridge
     /**
      * Convert Filament panel navigation into chrome MenuItem roots.
      *
+     * Nesting rule — parent URL + children:
+     * When a Filament item is both navigable (has a URL / active target) and a
+     * parent of child items (e.g. Products with Variants/Archived via
+     * `$navigationParentItem`), Filament keeps the URL on the parent while
+     * attaching children. Chrome render paths treat any node with children as
+     * an accordion/group summary (not an `<a>`), which would swallow the
+     * Products list link. {@see self::ensureNavigableParentLeaves()} therefore
+     * prepends an explicit first leaf (same label + URL) under that parent so
+     * TOP dropdowns, SIDE/APP trees, and mobile full-tree all expose a clickable
+     * Products item. Parents with children but no URL stay summary-only.
+     *
      * @param  array<int|string, NavigationGroup>|null  $navigation
      * @return list<MenuItem>
      */
@@ -44,6 +55,7 @@ final class NavigationBridge
                     )),
                 );
 
+                $children = self::ensureNavigableParentLeaves($children);
                 $url = self::firstUrl($children);
 
                 $roots[] = new MenuItem(
@@ -57,10 +69,19 @@ final class NavigationBridge
                 continue;
             }
 
+            // Ungrouped Filament items (no group label) — normalize parents with
+            // URL + children. Do NOT run this on labeled group roots: those borrow
+            // firstUrl() for APP L1 navigation and must stay summary-only groups.
+            $ungrouped = [];
+
             foreach ($items as $item) {
                 if ($item instanceof NavigationItem) {
-                    $roots[] = self::fromNavigationItem($item);
+                    $ungrouped[] = self::fromNavigationItem($item);
                 }
+            }
+
+            foreach (self::ensureNavigableParentLeaves($ungrouped) as $root) {
+                $roots[] = $root;
             }
         }
 
@@ -101,15 +122,94 @@ final class NavigationBridge
             $url = null;
         }
 
+        // Branch-active includes descendants; the synthetic leaf (if any) uses
+        // self-active only so Variants/Archived do not paint the Products leaf.
+        $selfActive = $item->isActive();
+
         return new MenuItem(
             label: self::stringifyLabel($item->getLabel()) ?? '',
             url: $url,
-            icon: $item->isActive()
+            icon: $selfActive
                 ? ($item->getActiveIcon() ?? $item->getIcon())
                 : $item->getIcon(),
-            isActive: $item->isActive() || $item->hasActiveChildItems(),
+            isActive: $selfActive || $item->hasActiveChildItems(),
             children: $children,
         );
+    }
+
+    /**
+     * For each node that has both a URL and children, prepend a leaf that
+     * carries the parent destination so group summaries stay expandable while
+     * the list URL remains clickable. Idempotent when a matching leaf already
+     * exists as the first child.
+     *
+     * @param  list<MenuItem>  $items
+     * @return list<MenuItem>
+     */
+    public static function ensureNavigableParentLeaves(array $items): array
+    {
+        $normalized = [];
+
+        foreach ($items as $item) {
+            $children = self::ensureNavigableParentLeaves($item->children);
+
+            if ($children !== [] && filled($item->url) && ! self::hasLeadingSelfLeaf($children, $item)) {
+                $selfActive = $item->url !== null && (
+                    // Prefer exact prior self-active only when no child is active;
+                    // URL re-resolution in MenuItem::withActiveFromUrl refines this.
+                    $item->isActive && ! self::anyChildActive($children)
+                );
+
+                array_unshift($children, new MenuItem(
+                    label: $item->label,
+                    url: $item->url,
+                    icon: null,
+                    isActive: $selfActive,
+                    children: [],
+                ));
+            }
+
+            $normalized[] = new MenuItem(
+                label: $item->label,
+                url: $item->url,
+                icon: $item->icon,
+                isActive: $item->isActive,
+                children: $children,
+            );
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * @param  list<MenuItem>  $children
+     */
+    private static function hasLeadingSelfLeaf(array $children, MenuItem $parent): bool
+    {
+        $first = $children[0] ?? null;
+
+        if ($first === null || $first->hasChildren()) {
+            return false;
+        }
+
+        return $first->label === $parent->label
+            && $first->url !== null
+            && $parent->url !== null
+            && rtrim($first->url, '/') === rtrim($parent->url, '/');
+    }
+
+    /**
+     * @param  list<MenuItem>  $children
+     */
+    private static function anyChildActive(array $children): bool
+    {
+        foreach ($children as $child) {
+            if ($child->isActiveBranch()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

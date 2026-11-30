@@ -13,6 +13,7 @@
     $type = $layout?->navigationType ?? $plugin?->getNavigationType() ?? NavigationType::App;
     $itemClass = $theme?->navigationItem() ?? '';
     $itemActiveClass = $theme?->navigationItemActive() ?? '';
+    $groupActiveClass = $theme?->navigationGroupActive() ?? '';
     $navClass = $theme?->navigation() ?? '';
     $topbarClass = $theme?->topbar() ?? '';
     // APP secondary links are text-only (Shamar parity). L1 roots (inverse/top) keep icons.
@@ -27,6 +28,7 @@
         $topbarClass,
     ]) }}
     data-fi-chrome-top-nav="{{ $type->value }}"
+    data-fi-chrome-more-active-class="{{ $itemActiveClass }}"
 >
     <div class="fi-chrome-top-nav__items">
         @foreach ($items as $item)
@@ -90,35 +92,21 @@
                             </button>
                         </x-slot>
 
-                        <x-filament::dropdown.list>
-                            @foreach ($item->children as $child)
-                                @if ($child->hasChildren())
-                                    <x-filament::dropdown.list.item disabled>
-                                        <span class="text-xs font-semibold uppercase tracking-wide opacity-60">{{ $child->label }}</span>
-                                    </x-filament::dropdown.list.item>
-                                    @foreach ($child->children as $leaf)
-                                        <x-filament::dropdown.list.item
-                                            :color="$leaf->isActive ? 'primary' : 'gray'"
-                                            :href="$leaf->url"
-                                            tag="a"
-                                            :aria-current="$leaf->isActive ? 'page' : null"
-                                        >
-                                            {{ $leaf->label }}
-                                        </x-filament::dropdown.list.item>
-                                    @endforeach
-                                @else
-                                    <x-filament::dropdown.list.item
-                                        :color="$child->isActive ? 'primary' : 'gray'"
-                                        :href="$child->url"
-                                        :icon="$showIcons ? $child->icon : null"
-                                        tag="a"
-                                        :aria-current="$child->isActive ? 'page' : null"
-                                    >
-                                        {{ $child->label }}
-                                    </x-filament::dropdown.list.item>
-                                @endif
-                            @endforeach
-                        </x-filament::dropdown.list>
+                        {{-- TOP subnav is always nested accordion — SideNavMode must not apply here. --}}
+                        <div
+                            class="fi-chrome-top-nav__dropdown-panel"
+                            data-fi-chrome-nav-accordion
+                            data-fi-chrome-top-subnav="accordion"
+                        >
+                            <x-filament-chrome::nav-tree-items
+                                :items="$item->children"
+                                :item-class="$itemClass"
+                                :item-active-class="$itemActiveClass"
+                                :group-active-class="$groupActiveClass"
+                                :use-accordion="true"
+                                :show-icons="$showIcons"
+                            />
+                        </div>
                     </x-filament::dropdown>
                 </div>
             @else
@@ -155,10 +143,15 @@
     <div class="fi-chrome-top-nav__more" hidden>
         <button
             type="button"
-            class="fi-chrome-nav-item"
+            @class([
+                'fi-chrome-nav-item',
+                $itemClass,
+            ])
             data-fi-chrome-more-trigger
+            data-fi-chrome-more-active-class="{{ $itemActiveClass }}"
             aria-haspopup="true"
             aria-expanded="false"
+            aria-current="false"
         >
             {{ __('More') }}
             <x-filament::icon

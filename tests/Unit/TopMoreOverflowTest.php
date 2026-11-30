@@ -20,6 +20,19 @@ it('constrains top-nav so More overflow can measure remaining topbar space', fun
         ->and($css)->toContain('position: fixed');
 });
 
+it('keeps More flush with L1 chips without a growing items-track gap', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        // Items track shrinks for overflow but does not grow (no dead space before More).
+        ->and($css)->toMatch('/\.fi-chrome-top-nav__items\s*\{[^}]*flex:\s*0 1 auto;/s')
+        ->and($css)->toContain('.fi-chrome-top-nav__more')
+        ->and($css)->toMatch('/\.fi-chrome-top-nav__more\s*\{[^}]*margin-inline-start:\s*0;/s')
+        ->and($css)->toMatch('/\.fi-chrome-top-nav__more\s*\{[^}]*border-inline-start:\s*0;/s')
+        // Parent row still uses the shared chip gap.
+        ->and($css)->toMatch('/\.fi-chrome-top-nav\s*\{[^}]*gap:\s*0\.25rem;/s');
+});
+
 it('packs overflowing L1 into More and hides them in the track', function () {
     $js = file_get_contents(__DIR__ . '/../../resources/dist/js/chrome-nav.js');
 
@@ -52,6 +65,39 @@ it('opens More on trigger click without immediate dismiss and portals the panel'
         ->and($js)->toContain("target.closest('.fi-chrome-top-nav__more-menu')")
         // Capture-phase click so Alpine/Filament outside handlers cannot win.
         ->and($js)->toMatch('/addEventListener\(\s*[\'"]click[\'"]\s*,[\s\S]*?true\s*\)/');
+});
+
+it('keeps More menu links stable so overflow items remain navigable', function () {
+    $js = file_get_contents(__DIR__ . '/../../resources/dist/js/chrome-nav.js');
+
+    expect($js)->toBeString()
+        // Portal/rebuild must not re-enter layout via MutationObserver.
+        ->and($js)->toContain('function beginQuietMoreMutations')
+        ->and($js)->toContain('function quietMoreActive')
+        ->and($js)->toContain('function mutationIsMoreMenuOnly')
+        ->and($js)->toContain('function measureOverflow')
+        // Reuse menu DOM when overflow membership is unchanged.
+        ->and($js)->toContain('canReuse')
+        // stopImmediatePropagation only on the More trigger path.
+        ->and($js)->toContain('stopImmediatePropagation is scoped')
+        // Menu item <a> clicks must not preventDefault.
+        ->and($js)->toContain('Real overflow links must navigate');
+});
+
+it('marks More active when a stashed overflow item is the current page', function () {
+    $js = file_get_contents(__DIR__ . '/../../resources/dist/js/chrome-nav.js');
+    $blade = file_get_contents(__DIR__ . '/../../resources/views/components/top-nav.blade.php');
+
+    expect($js)->toBeString()
+        ->and($js)->toContain('function syncMoreActive')
+        ->and($js)->toContain('function itemIsActiveBranch')
+        ->and($js)->toContain('data-fi-chrome-more-active-class')
+        ->and($js)->toContain('fi-chrome-nav-active')
+        ->and($js)->toContain('shamar-nav-active');
+
+    expect($blade)->toBeString()
+        ->and($blade)->toContain('data-fi-chrome-more-active-class="{{ $itemActiveClass }}"')
+        ->and($blade)->toContain('aria-current="false"');
 });
 
 it('renders More control and overflow source templates in top-nav markup', function () {

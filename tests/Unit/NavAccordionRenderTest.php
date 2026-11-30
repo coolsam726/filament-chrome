@@ -42,10 +42,29 @@ it('renders a mobile full-tree drawer for APP and APP_INVERSE honoring SideNavMo
         ->and($sidebar)->toContain('menuTree')
         ->and($sidebar)->toContain('fi-chrome-sidebar-nav--mobile-only')
         ->and($sidebar)->toContain('variant="mobile"')
-        ->and($sidebar)->toContain('$useTreeAccordion = $sideNavMode === SideNavMode::Accordion')
+        ->and($sidebar)->toContain('NavigationType::Top')
+        ->and($sidebar)->toContain('$sideNavMode === SideNavMode::Accordion')
         ->and($sidebar)->toContain('NavigationType::Side || $type === NavigationType::Top')
         ->and($tree)->toContain('fi-chrome-sidebar-nav--mobile')
         ->and($tree)->toContain('fi-chrome-nav-group-collapsible');
+});
+
+it('forces TOP subnav accordion regardless of SideNavMode', function () {
+    $sidebar = file_get_contents(__DIR__ . '/../../resources/views/components/sidebar-nav.blade.php');
+    $top = file_get_contents(__DIR__ . '/../../resources/views/components/top-nav.blade.php');
+
+    expect($sidebar)->toBeString()
+        ->and($sidebar)->toContain('$type === NavigationType::Top')
+        ->and($sidebar)->toContain('$useTreeAccordion = $type === NavigationType::Top');
+
+    expect($top)->toBeString()
+        ->and($top)->toContain('data-fi-chrome-top-subnav="accordion"')
+        ->and($top)->toContain('data-fi-chrome-nav-accordion')
+        ->and($top)->toContain(':use-accordion="true"')
+        ->and($top)->toContain('nav-tree-items')
+        // Static disabled subgroup labels must not remain in TOP dropdowns.
+        ->and($top)->not->toContain('dropdown.list.item disabled')
+        ->and($top)->not->toContain('uppercase tracking-wide opacity-60');
 });
 
 it('collapses only sibling details so nested accordion can stay open', function () {

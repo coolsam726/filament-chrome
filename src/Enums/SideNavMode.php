@@ -12,8 +12,9 @@ enum SideNavMode: string
     /**
      * Normalize aliases to a canonical SideNavMode.
      *
-     * Applies to SIDE and APP_INVERSE desktop trees, and to the mobile full-tree
-     * drawer for every navigation type. APP desktop L1 ignores this.
+     * Applies to SIDE and APP_INVERSE desktop trees, and to APP / APP_INVERSE
+     * mobile full-tree drawers. TOP never uses this — topbar subnav and TOP
+     * mobile tree are always accordion. APP desktop L1 ignores this.
      * Static keeps groups open; Accordion nests exclusive <details> at every
      * level that has children.
      */
