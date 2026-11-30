@@ -5,17 +5,20 @@
         "coolsam",
         "laravel",
         "filament",
+        "filament-plugin",
         "filament-chrome",
+        "filament-theme",
         "theme",
         "navigation",
         "panel"
     ],
     "homepage": "https://github.com/coolsam726/filament-chrome",
     "support": {
+        "email": "maosa.sam@gmail.com",
         "issues": "https://github.com/coolsam726/filament-chrome/issues",
         "source": "https://github.com/coolsam726/filament-chrome"
     },
-    "license": "MIT",
+    "license": "proprietary",
     "authors": [
         {
             "name": "Sam Maosa",
