@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NavySidebarTheme — Navy sidebar light workspace mock tokens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /*
+     * Authoritative Navy sidebar tokens from the mock HTML script
+     * (name:'Navy sidebar, light workspace', ir:6, cr:8, sr:6, br:3).
+     * Drives resources/css/navy-sidebar.css under html:not(.dark) / html.dark.
+     *
+     * light: { pg:'#F4F6FA', sb:'#0F172A', sbT:'#94A3B8', sbH:'#fff',
+     *   aB:'#1E293B', aT:'#fff',
+     *   tp:'#fff', tpB:'border-bottom:1px solid #E2E8F0',
+     *   cd:'#fff', cdB:'border:1px solid #E2E8F0', cdS:'0 1px 2px rgba(15,23,42,.06)',
+     *   tx:'#0F172A', mu:'#64748B', ac:'#2563EB', so:'#BFDBFE',
+     *   sr:'transparent', srB:'border:1px solid #E2E8F0' }
+     *
+     * dark: { pg:'#0B1120', sb:'#020617', sbT:'#94A3B8', sbH:'#F1F5F9',
+     *   sbB:'border-right:1px solid #1E293B',
+     *   aB:'#1E293B', aT:'#fff',
+     *   tp:'#0F172A', tpB:'border-bottom:1px solid #1E293B',
+     *   cd:'#0F172A', cdB:'border:1px solid #1E293B',
+     *   tx:'#E2E8F0', mu:'#94A3B8', ac:'#3B82F6', so:'#1E3A5F',
+     *   sr:'transparent', srB:'border:1px solid #1E293B' }
+     */
+    :root {
+      --font: Inter, ui-sans-serif, system-ui, sans-serif;
+      --ir: 6px;
+      --cr: 8px;
+      --sr: 6px;
+    }
+
+    .theme-light {
+      --pg: #f4f6fa;
+      --sb: #0f172a;
+      --sb-t: #94a3b8;
+      --sb-h: #fff;
+      --sb-b: transparent;
+      --a-b: #1e293b;
+      --a-t: #fff;
+      --tp: #fff;
+      --tp-b: #e2e8f0;
+      --cd: #fff;
+      --cd-b: #e2e8f0;
+      --cd-s: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --tx: #0f172a;
+      --mu: #64748b;
+      --ac: #2563eb;
+      --so: #bfdbfe;
+      --sr-b: #e2e8f0;
+    }
+
+    .theme-dark {
+      --pg: #0b1120;
+      --sb: #020617;
+      --sb-t: #94a3b8;
+      --sb-h: #f1f5f9;
+      --sb-b: #1e293b;
+      --a-b: #1e293b;
+      --a-t: #fff;
+      --tp: #0f172a;
+      --tp-b: #1e293b;
+      --cd: #0f172a;
+      --cd-b: #1e293b;
+      --cd-s: none;
+      --tx: #e2e8f0;
+      --mu: #94a3b8;
+      --ac: #3b82f6;
+      --so: #1e3a5f;
+      --sr-b: #1e293b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 12px;
+      background: #111;
+      color: #ddd;
+      padding: 24px;
+    }
+    h1 { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+    p { margin: 0 0 16px; color: #999; max-width: 52rem; line-height: 1.45; }
+    .row { display: flex; flex-wrap: wrap; gap: 20px; }
+    .panel { flex: 1 1 320px; max-width: 420px; }
+    .label { font-size: 12px; color: #aaa; margin-bottom: 6px; }
+    .mock {
+      display: flex;
+      height: 250px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--pg);
+      color: var(--tx);
+    }
+    .sidebar {
+      width: 142px;
+      flex: none;
+      background: var(--sb);
+      border-right: 1px solid var(--sb-b);
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 2px 6px 10px;
+      font-weight: 500;
+      color: var(--sb-h);
+      font-size: 14px;
+    }
+    .logo span {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: var(--ac);
+      flex: none;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: var(--ir);
+      color: var(--sb-t);
+    }
+    .nav.on {
+      background: var(--a-b);
+      color: var(--a-t);
+    }
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      background: var(--tp);
+      border-bottom: 1px solid var(--tp-b);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+    }
+    .topbar .title { flex: 1; font-weight: 500; font-size: 13px; }
+    .search {
+      padding: 5px 11px;
+      color: var(--mu);
+      border-radius: var(--sr);
+      border: 1px solid var(--sr-b);
+    }
+    .avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--ac);
+      flex: none;
+    }
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px;
+      min-height: 0;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .card {
+      background: var(--cd);
+      border: 1px solid var(--cd-b);
+      border-radius: var(--cr);
+      box-shadow: var(--cd-s);
+      padding: 9px 11px;
+    }
+    .card .mu { color: var(--mu); }
+    .card .val { font-size: 18px; font-weight: 500; }
+    .chart {
+      flex: 1;
+      background: var(--cd);
+      border: 1px solid var(--cd-b);
+      border-radius: var(--cr);
+      box-shadow: var(--cd-s);
+      padding: 10px;
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+    }
+    .bar {
+      flex: 1;
+      border-radius: 3px;
+      background: var(--so);
+    }
+    .bar.hi { background: var(--ac); }
+  </style>
+</head>
+<body>
+  <h1>NavySidebarTheme — mock tokens</h1>
+  <p>
+    Theme #4 from the six-theme set. Docked navy sidebar + light workspace (and dark twin).
+    Primary fallback <code>#2563EB</code> / <code>#3B82F6</code>; active pill mixes primary into slate
+    <code>#1E293B</code>. Continuous navy column through the brand / topbar-start seam.
+  </p>
+  <div class="row">
+    <div class="panel theme-light">
+      <div class="label">Light</div>
+      <div class="mock">
+        <div class="sidebar">
+          <div class="logo"><span></span>Acme</div>
+          <div class="nav on">Dashboard</div>
+          <div class="nav">Orders</div>
+          <div class="nav">Customers</div>
+          <div class="nav">Settings</div>
+        </div>
+        <div class="main">
+          <div class="topbar">
+            <div class="title">Dashboard</div>
+            <div class="search">Search</div>
+            <div class="avatar"></div>
+          </div>
+          <div class="content">
+            <div class="stats">
+              <div class="card"><div class="mu">Revenue</div><div class="val">$48.2k</div></div>
+              <div class="card"><div class="mu">Orders</div><div class="val">1,204</div></div>
+              <div class="card"><div class="mu">Users</div><div class="val">8,931</div></div>
+            </div>
+            <div class="chart">
+              <div class="bar" style="height:35%"></div>
+              <div class="bar" style="height:55%"></div>
+              <div class="bar" style="height:45%"></div>
+              <div class="bar hi" style="height:80%"></div>
+              <div class="bar" style="height:60%"></div>
+              <div class="bar" style="height:70%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel theme-dark">
+      <div class="label">Dark</div>
+      <div class="mock">
+        <div class="sidebar">
+          <div class="logo"><span></span>Acme</div>
+          <div class="nav on">Dashboard</div>
+          <div class="nav">Orders</div>
+          <div class="nav">Customers</div>
+          <div class="nav">Settings</div>
+        </div>
+        <div class="main">
+          <div class="topbar">
+            <div class="title">Dashboard</div>
+            <div class="search">Search</div>
+            <div class="avatar"></div>
+          </div>
+          <div class="content">
+            <div class="stats">
+              <div class="card"><div class="mu">Revenue</div><div class="val">$48.2k</div></div>
+              <div class="card"><div class="mu">Orders</div><div class="val">1,204</div></div>
+              <div class="card"><div class="mu">Users</div><div class="val">8,931</div></div>
+            </div>
+            <div class="chart">
+              <div class="bar" style="height:35%"></div>
+              <div class="bar" style="height:55%"></div>
+              <div class="bar" style="height:45%"></div>
+              <div class="bar hi" style="height:80%"></div>
+              <div class="bar" style="height:60%"></div>
+              <div class="bar" style="height:70%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

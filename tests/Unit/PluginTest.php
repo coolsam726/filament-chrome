@@ -6,6 +6,7 @@ use Coolsam\FilamentChrome\Enums\NavigationType;
 use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\FilamentChromePlugin;
 use Coolsam\FilamentChrome\Themes\MidnightGlassTheme;
+use Coolsam\FilamentChrome\Themes\NavySidebarTheme;
 use Coolsam\FilamentChrome\Themes\ShamarTheme;
 use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
 
@@ -58,6 +59,13 @@ it('applies soft-floating theme navigation defaults when plugin does not overrid
 
 it('applies midnight-glass theme navigation defaults when plugin does not override', function () {
     $plugin = FilamentChromePlugin::make()->theme(MidnightGlassTheme::make());
+
+    expect($plugin->getNavigationType())->toBe(NavigationType::Side)
+        ->and($plugin->getSideNavMode())->toBe(SideNavMode::Accordion);
+});
+
+it('applies navy-sidebar theme navigation defaults when plugin does not override', function () {
+    $plugin = FilamentChromePlugin::make()->theme(NavySidebarTheme::make());
 
     expect($plugin->getNavigationType())->toBe(NavigationType::Side)
         ->and($plugin->getSideNavMode())->toBe(SideNavMode::Accordion);
