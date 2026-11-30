@@ -23,8 +23,10 @@ use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
  * `--primary-*` (plugin `->primary()`). Mock blue remains only as `var()` fallbacks.
  * Surface matches canvas (true neumorphism) — not Soft Floating’s white card look.
  *
- * Buttons elevate; inputs / search inset. Default layout when the plugin does not
- * override: {@see NavigationType::Side} + {@see SideNavMode::Accordion}.
+ * Buttons elevate; inputs / search inset. Topbar stays flat — only `.fi-chrome-top-nav`
+ * (TOP / APP / APP_INVERSE) is dual-elevated; items flat, active inset like sidebar.
+ * Default layout when the plugin does not override: {@see NavigationType::Side} +
+ * {@see SideNavMode::Accordion}.
  *
  * References:
  * - `docs/moodboards/soft-neumorphic-mock.html`

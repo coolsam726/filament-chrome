@@ -515,15 +515,24 @@ it('skins Soft Neumorphic with Soft Floating float geometry and dual/inset shado
         ->and($css)->toContain('--fi-chrome-control-shadow')
         ->and($css)->toContain('.fi-section:not(.fi-section-not-contained):not(.fi-aside)')
         ->and($css)->toContain('.fi-chrome-nav-item:is(.fi-chrome-nav-active, .is-active, .fi-active):not(summary)')
-        // Raised topbar bar + top-nav pill (dual elevate, like sidebar).
+        // Flat topbar; only the chrome top-nav strip is dual-elevated.
         ->and($css)->toMatch(
-            '/\.fi-topbar,\s*body[^{]*\.fi-topbar\s*\{[^}]*box-shadow:\s*var\(--fi-chrome-soft-shadow\)/s'
+            '/\.fi-topbar,\s*body[^{]*\.fi-topbar-ctn,\s*body[^{]*\.fi-topbar,\s*body[^{]*\.fi-topbar-ctn\s*\{[^}]*background-color:\s*transparent/s'
         )
+        ->and($css)->toMatch(
+            '/\.fi-topbar,\s*body[^{]*\.fi-topbar-ctn,\s*body[^{]*\.fi-topbar,\s*body[^{]*\.fi-topbar-ctn\s*\{[^}]*box-shadow:\s*none/s'
+        )
+        ->and($css)->toContain('top: calc(var(--topbar-height, 4rem) + 0.75rem)')
+        ->and($css)->toContain('height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem)')
         ->and($css)->toMatch(
             '/\.fi-topbar\s+\.fi-chrome-top-nav,\s*body[^{]*\.fi-topbar\s+\.fi-chrome-top-nav\s*\{[^}]*box-shadow:\s*var\(--fi-chrome-soft-shadow\)/s'
         )
         ->and($css)->toMatch(
             '/\.fi-topbar\s+\.fi-chrome-top-nav,\s*body[^{]*\.fi-topbar\s+\.fi-chrome-top-nav\s*\{[^}]*border-radius:\s*999px/s'
+        )
+        // Idle top-nav items stay flat on the raised strip (active uses inset).
+        ->and($css)->toMatch(
+            '/\.fi-topbar\s+\.fi-chrome-nav-item:not\(\.fi-chrome-nav-active\):not\(\.is-active\):not\(\.fi-active\),\s*body[^{]*\.fi-topbar\s+\.fi-chrome-nav-item:not\(\.fi-chrome-nav-active\):not\(\.is-active\):not\(\.fi-active\)\s*\{[^}]*box-shadow:\s*none/s'
         )
         ->and($css)->toContain('--fi-chrome-nav-tree-line: var(--primary-500, #4a6cf7)')
         ->and($css)->toContain('--fi-chrome-nav-tree-line: var(--primary-400, #7c9bff)')

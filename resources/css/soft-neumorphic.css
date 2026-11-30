@@ -169,14 +169,13 @@ body[data-fi-chrome-theme='soft-neumorphic'] .fi-sidebar {
   }
 
   /*
-   * Raised topbar adds 0.75rem block margin above + below the 4rem bar —
-   * keep the sticky sidebar clear of that float card.
+   * Flat topbar is --topbar-height; sidebar float margin (0.75rem) sits below it.
    */
   body.fi-body-has-topbar.fi-chrome-theme-soft-neumorphic .fi-sidebar,
   body.fi-body-has-topbar[data-fi-chrome-theme='soft-neumorphic'] .fi-sidebar {
-    top: calc(var(--topbar-height, 4rem) + 1.5rem);
-    height: calc(100dvh - var(--topbar-height, 4rem) - 2.25rem);
-    max-height: calc(100dvh - var(--topbar-height, 4rem) - 2.25rem);
+    top: calc(var(--topbar-height, 4rem) + 0.75rem);
+    height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem);
+    max-height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem);
   }
 
   body.fi-chrome-theme-soft-neumorphic .fi-sidebar .fi-sidebar-nav,
@@ -196,14 +195,15 @@ body[data-fi-chrome-theme='soft-neumorphic'] .fi-sidebar.fi-sidebar-open {
 }
 
 /*
- * Raised topbar bar — same dual elevate + surface language as the floating
- * sidebar (canvas === surface). Outer `.fi-topbar-ctn` stays transparent so the
- * inset float margin reads cleanly; paint lives on `.fi-topbar`.
+ * Flat topbar — brand, global search, and user menu sit on the normal shell.
+ * Do NOT float / elevate the whole `.fi-topbar` / `.fi-topbar-ctn`.
  */
+body.fi-chrome-theme-soft-neumorphic .fi-topbar,
 body.fi-chrome-theme-soft-neumorphic .fi-topbar-ctn,
+body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar,
 body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar-ctn {
-  min-height: 0;
-  height: auto;
+  min-height: 4rem;
+  height: 4rem;
   background-color: transparent;
   color: var(--fi-chrome-text);
   border-bottom: none;
@@ -211,25 +211,15 @@ body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar-ctn {
   box-shadow: none;
 }
 
+/*
+ * Soft Floating float inset (0.75rem) on the flat topbar — keeps the user menu /
+ * avatar off the viewport edge and aligns the brand column with the floated
+ * sidebar card when chrome sets `.fi-topbar-start` to `--sidebar-width`.
+ */
 body.fi-chrome-theme-soft-neumorphic .fi-topbar,
 body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar {
-  min-height: 4rem;
-  height: 4rem;
-  margin-block: 0.75rem;
-  margin-inline: 0.75rem;
   padding-block: 0;
   padding-inline: 0.75rem;
-  border-radius: var(--fi-chrome-sidebar-radius);
-  background-color: var(--fi-chrome-surface);
-  color: var(--fi-chrome-text);
-  border-bottom: none;
-  box-shadow: var(--fi-chrome-soft-shadow);
-  --tw-shadow: 0 0 #0000;
-  --tw-shadow-colored: 0 0 #0000;
-  --tw-ring-shadow: 0 0 #0000;
-  --tw-ring-offset-shadow: 0 0 #0000;
-  --tw-inset-shadow: 0 0 #0000;
-  --tw-inset-ring-shadow: 0 0 #0000;
 }
 
 /* Hide empty top-nav shells (APP leaf L1). */
@@ -239,9 +229,9 @@ body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar .fi-chrome-top-nav:not(:
 }
 
 /*
- * Top-nav cluster (TOP / APP / APP_INVERSE) — raised neumorphic pill on the
- * topbar bar (dual elevate). Soft Floating uses a white pill; Soft Neumorphic
- * keeps canvas===surface + soft-shadow so the menu reads like the sidebar.
+ * Top-nav cluster (TOP / APP / APP_INVERSE) — ONLY this strip is raised
+ * (dual elevate), like the floating sidebar rail. Items inside stay flat;
+ * active leaf uses inset (same tokens as sidebar). SIDE mode often has no strip.
  */
 body.fi-chrome-theme-soft-neumorphic .fi-topbar .fi-chrome-top-nav,
 body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar .fi-chrome-top-nav {
@@ -254,8 +244,11 @@ body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar .fi-chrome-top-nav {
   height: auto;
   gap: 0.375rem;
   --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
   --tw-ring-shadow: 0 0 #0000;
   --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-inset-shadow: 0 0 #0000;
+  --tw-inset-ring-shadow: 0 0 #0000;
 }
 
 body.fi-chrome-theme-soft-neumorphic .fi-logo,
@@ -386,12 +379,14 @@ html.dark body[data-fi-chrome-theme='soft-neumorphic']
   color: var(--fi-chrome-nav-active-text);
 }
 
-/* Topbar chips — elevated idle (item radius 14) */
-body.fi-chrome-theme-soft-neumorphic .fi-topbar .fi-chrome-nav-item:not(.fi-chrome-nav-active):not(.is-active),
-body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar .fi-chrome-nav-item:not(.fi-chrome-nav-active):not(.is-active) {
-  box-shadow: var(--fi-chrome-control-shadow);
-  background-color: var(--fi-chrome-surface);
-  color: var(--fi-chrome-text);
+/*
+ * Top-nav items stay flat on the raised strip (no per-item elevate).
+ * Active leaf inset is covered by the shared `.fi-chrome-nav-item` active rules.
+ */
+body.fi-chrome-theme-soft-neumorphic .fi-topbar .fi-chrome-nav-item:not(.fi-chrome-nav-active):not(.is-active):not(.fi-active),
+body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar .fi-chrome-nav-item:not(.fi-chrome-nav-active):not(.is-active):not(.fi-active) {
+  box-shadow: none;
+  background-color: transparent;
 }
 
 /* Active parent / group header: no inset pill — primary icon + treeline */

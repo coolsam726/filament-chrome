@@ -156,13 +156,23 @@
       min-width: 0;
     }
 
+    /* Flat topbar — only the nav strip elevates (not brand/search/actions). */
     .topbar {
       display: flex;
       align-items: center;
       gap: 10px;
       min-height: 36px;
-      padding: 6px 10px;
-      border-radius: var(--sb-r);
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
       background: var(--sb);
       box-shadow: var(--elevate);
     }
@@ -184,18 +194,27 @@
       height: 28px;
       padding: 0 12px;
       border-radius: var(--ir);
-      background: var(--pg);
-      box-shadow: var(--control-elevate);
+      background: transparent;
+      box-shadow: none;
       display: grid;
       place-items: center;
-      font-weight: 600;
+      font-weight: 500;
       font-size: 11px;
-      color: var(--tx);
+      color: var(--mu);
     }
 
     .chip.active {
       box-shadow: var(--inset);
+      font-weight: 600;
       color: var(--ac);
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--ac) 18%, var(--sb));
+      flex: 0 0 auto;
     }
 
     .cards {
@@ -271,9 +290,13 @@
       </aside>
       <div class="main">
         <div class="topbar">
+          <nav class="top-nav" aria-label="Top navigation">
+            <div class="chip">Orders</div>
+            <div class="chip active">QA</div>
+            <div class="chip">More</div>
+          </nav>
           <div class="search">Search…</div>
-          <div class="chip">More</div>
-          <div class="chip active">QA</div>
+          <div class="avatar" aria-hidden="true"></div>
         </div>
         <div class="cards">
           <div class="card"><div class="label">Revenue</div><div class="value">$48.2k</div></div>
@@ -306,9 +329,13 @@
       </aside>
       <div class="main">
         <div class="topbar">
+          <nav class="top-nav" aria-label="Top navigation">
+            <div class="chip">Orders</div>
+            <div class="chip active">QA</div>
+            <div class="chip">More</div>
+          </nav>
           <div class="search">Search…</div>
-          <div class="chip">More</div>
-          <div class="chip active">QA</div>
+          <div class="avatar" aria-hidden="true"></div>
         </div>
         <div class="cards">
           <div class="card"><div class="label">Revenue</div><div class="value">$48.2k</div></div>
@@ -329,6 +356,6 @@
       </div>
     </div>
   </div>
-  <p class="caption">Light #E6EAF2 dual elevate / inset · Dark #1E2230 · primary-first #4A6CF7 / #7C9BFF</p>
+  <p class="caption">Light #E6EAF2 · raised sidebar + top-nav strip · flat items · inset active · Dark #1E2230 · #4A6CF7 / #7C9BFF</p>
 </body>
 </html>
