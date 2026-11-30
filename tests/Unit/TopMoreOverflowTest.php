@@ -54,6 +54,39 @@ it('opens More on trigger click without immediate dismiss and portals the panel'
         ->and($js)->toMatch('/addEventListener\(\s*[\'"]click[\'"]\s*,[\s\S]*?true\s*\)/');
 });
 
+it('keeps More menu links stable so overflow items remain navigable', function () {
+    $js = file_get_contents(__DIR__ . '/../../resources/dist/js/chrome-nav.js');
+
+    expect($js)->toBeString()
+        // Portal/rebuild must not re-enter layout via MutationObserver.
+        ->and($js)->toContain('function beginQuietMoreMutations')
+        ->and($js)->toContain('function quietMoreActive')
+        ->and($js)->toContain('function mutationIsMoreMenuOnly')
+        ->and($js)->toContain('function measureOverflow')
+        // Reuse menu DOM when overflow membership is unchanged.
+        ->and($js)->toContain('canReuse')
+        // stopImmediatePropagation only on the More trigger path.
+        ->and($js)->toContain('stopImmediatePropagation is scoped')
+        // Menu item <a> clicks must not preventDefault.
+        ->and($js)->toContain('Real overflow links must navigate');
+});
+
+it('marks More active when a stashed overflow item is the current page', function () {
+    $js = file_get_contents(__DIR__ . '/../../resources/dist/js/chrome-nav.js');
+    $blade = file_get_contents(__DIR__ . '/../../resources/views/components/top-nav.blade.php');
+
+    expect($js)->toBeString()
+        ->and($js)->toContain('function syncMoreActive')
+        ->and($js)->toContain('function itemIsActiveBranch')
+        ->and($js)->toContain('data-fi-chrome-more-active-class')
+        ->and($js)->toContain('fi-chrome-nav-active')
+        ->and($js)->toContain('shamar-nav-active');
+
+    expect($blade)->toBeString()
+        ->and($blade)->toContain('data-fi-chrome-more-active-class="{{ $itemActiveClass }}"')
+        ->and($blade)->toContain('aria-current="false"');
+});
+
 it('renders More control and overflow source templates in top-nav markup', function () {
     $blade = file_get_contents(__DIR__ . '/../../resources/views/components/top-nav.blade.php');
 

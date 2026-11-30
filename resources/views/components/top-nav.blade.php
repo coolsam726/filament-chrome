@@ -27,6 +27,7 @@
         $topbarClass,
     ]) }}
     data-fi-chrome-top-nav="{{ $type->value }}"
+    data-fi-chrome-more-active-class="{{ $itemActiveClass }}"
 >
     <div class="fi-chrome-top-nav__items">
         @foreach ($items as $item)
@@ -155,10 +156,15 @@
     <div class="fi-chrome-top-nav__more" hidden>
         <button
             type="button"
-            class="fi-chrome-nav-item"
+            @class([
+                'fi-chrome-nav-item',
+                $itemClass,
+            ])
             data-fi-chrome-more-trigger
+            data-fi-chrome-more-active-class="{{ $itemActiveClass }}"
             aria-haspopup="true"
             aria-expanded="false"
+            aria-current="false"
         >
             {{ __('More') }}
             <x-filament::icon

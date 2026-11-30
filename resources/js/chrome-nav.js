@@ -9,12 +9,43 @@
 
   var ACCORDION_ATTR = 'data-fi-chrome-nav-accordion-armed';
   var ACCORDION_SELECTOR = '[data-fi-chrome-nav-accordion]';
+  var ACTIVE_SELECTOR =
+    '.fi-chrome-nav-active, .is-active, .shamar-nav-active, .fi-active';
   var armTimer = 0;
   var layoutingTopMore = false;
+  /** Suppress MutationObserver→layout feedback while we portal/rebuild More. */
+  var quietMoreDepth = 0;
+  var quietMoreTimer = 0;
   var moreMenuSeq = 0;
+  /** @type {WeakMap<Element, string>|null} */
+  var lastOverflowSig = typeof WeakMap === 'function' ? new WeakMap() : null;
 
   function accordionRoot(el) {
     return el && el.closest ? el.closest(ACCORDION_SELECTOR) : null;
+  }
+
+  function quietMoreActive() {
+    // Depth covers sync portal/rebuild work; the timer covers the trailing
+    // MutationObserver microtask so portal↔restore cannot re-enter layout.
+    return quietMoreDepth > 0 || quietMoreTimer !== 0;
+  }
+
+  function beginQuietMoreMutations() {
+    quietMoreDepth += 1;
+    if (quietMoreTimer) {
+      clearTimeout(quietMoreTimer);
+      quietMoreTimer = 0;
+    }
+  }
+
+  function endQuietMoreMutations() {
+    quietMoreDepth = Math.max(0, quietMoreDepth - 1);
+    if (quietMoreDepth > 0) return;
+    if (quietMoreTimer) clearTimeout(quietMoreTimer);
+    // Stay quiet through the MutationObserver microtask from our DOM ops.
+    quietMoreTimer = setTimeout(function () {
+      quietMoreTimer = 0;
+    }, 0);
   }
 
   /**
@@ -75,7 +106,7 @@
       if (opens.length <= 1) return;
       var keep = null;
       opens.forEach(function (d) {
-        if (d.querySelector('.fi-chrome-nav-active, a.fi-chrome-nav-active, .shamar-nav-active')) {
+        if (d.querySelector(ACTIVE_SELECTOR)) {
           keep = d;
         }
       });
@@ -98,10 +129,10 @@
   }
 
   function scheduleArm() {
-    if (armTimer || layoutingTopMore) return;
+    if (armTimer || layoutingTopMore || quietMoreActive()) return;
     armTimer = setTimeout(function () {
       armTimer = 0;
-      if (layoutingTopMore) return;
+      if (layoutingTopMore || quietMoreActive()) return;
       armAccordion();
       syncOffcanvasFromBootstrap();
       layoutTopMore();
@@ -157,13 +188,18 @@
   function restoreMoreMenu(nav, menu) {
     var more = getMoreShell(nav);
     if (!more || !menu || menu.parentElement === more) return;
-    more.appendChild(menu);
-    menu.style.position = '';
-    menu.style.top = '';
-    menu.style.left = '';
-    menu.style.right = '';
-    menu.style.insetInlineEnd = '';
-    menu.style.zIndex = '';
+    beginQuietMoreMutations();
+    try {
+      more.appendChild(menu);
+      menu.style.position = '';
+      menu.style.top = '';
+      menu.style.left = '';
+      menu.style.right = '';
+      menu.style.insetInlineEnd = '';
+      menu.style.zIndex = '';
+    } finally {
+      endQuietMoreMutations();
+    }
   }
 
   function positionMoreMenu(trigger, menu) {
@@ -172,17 +208,22 @@
     var ownerId = owner ? ensureNavId(owner) : null;
     if (ownerId) menu.setAttribute('data-fi-chrome-more-owner', ownerId);
 
-    // Portal out of the clipped topbar stacking/overflow context.
-    if (menu.parentElement !== document.body) {
-      document.body.appendChild(menu);
-    }
+    beginQuietMoreMutations();
+    try {
+      // Portal out of the clipped topbar stacking/overflow context.
+      if (menu.parentElement !== document.body) {
+        document.body.appendChild(menu);
+      }
 
-    var rect = trigger.getBoundingClientRect();
-    menu.style.position = 'fixed';
-    menu.style.top = Math.round(rect.bottom + 4) + 'px';
-    menu.style.left = 'auto';
-    menu.style.right = Math.round(Math.max(8, window.innerWidth - rect.right)) + 'px';
-    menu.style.zIndex = '80';
+      var rect = trigger.getBoundingClientRect();
+      menu.style.position = 'fixed';
+      menu.style.top = Math.round(rect.bottom + 4) + 'px';
+      menu.style.left = 'auto';
+      menu.style.right = Math.round(Math.max(8, window.innerWidth - rect.right)) + 'px';
+      menu.style.zIndex = '80';
+    } finally {
+      endQuietMoreMutations();
+    }
   }
 
   function setMoreOpen(nav, open) {
@@ -221,8 +262,101 @@
       clone.className = 'fi-chrome-top-nav__more-item fi-chrome-nav-item';
       clone.href = link.getAttribute('href') || '#';
       clone.textContent = (link.textContent || '').trim();
+      if (link.classList.contains('fi-chrome-nav-active') || link.classList.contains('is-active')) {
+        clone.classList.add('fi-chrome-nav-active', 'is-active');
+      }
       menu.appendChild(clone);
     }
+  }
+
+  function itemIsActiveBranch(item) {
+    if (!item) return false;
+    if (
+      item.classList.contains('fi-chrome-nav-active') ||
+      item.classList.contains('is-active') ||
+      item.classList.contains('shamar-nav-active') ||
+      item.classList.contains('fi-active')
+    ) {
+      return true;
+    }
+    return !!item.querySelector(ACTIVE_SELECTOR);
+  }
+
+  function moreActiveClassList(nav) {
+    var trigger = getMoreTrigger(nav);
+    var raw =
+      (nav && nav.getAttribute('data-fi-chrome-more-active-class')) ||
+      (trigger && trigger.getAttribute('data-fi-chrome-more-active-class')) ||
+      '';
+    return ['fi-chrome-nav-active', 'is-active'].concat(
+      raw.split(/\s+/).filter(Boolean),
+    );
+  }
+
+  /**
+   * Paint the More trigger as parent-active when any stashed L1 (or descendant)
+   * is the current page — matches Default + Shamar active hooks.
+   */
+  function syncMoreActive(nav, overflowed) {
+    var trigger = getMoreTrigger(nav);
+    if (!trigger) return;
+    var active = (overflowed || []).some(itemIsActiveBranch);
+    moreActiveClassList(nav).forEach(function (cls) {
+      trigger.classList.toggle(cls, active);
+    });
+    trigger.setAttribute('aria-current', active ? 'true' : 'false');
+  }
+
+  function overflowSignature(overflowed) {
+    return overflowed
+      .map(function (item) {
+        return (
+          item.getAttribute('data-fi-chrome-item-key') ||
+          item.textContent.replace(/\s+/g, ' ').trim()
+        );
+      })
+      .join('\u0001');
+  }
+
+  /**
+   * Measure which trailing L1s overflow. Mutates is-overflow-hidden on items
+   * and more.hidden; does not touch menu contents.
+   *
+   * @returns {Element[]}
+   */
+  function measureOverflow(track, more, items) {
+    items.forEach(function (item) {
+      item.classList.remove('is-overflow-hidden');
+    });
+    more.hidden = true;
+
+    if (track.clientWidth <= 0 || !items.length) {
+      return [];
+    }
+
+    if (track.scrollWidth <= track.clientWidth + 1) {
+      return [];
+    }
+
+    more.hidden = false;
+    var overflowed = [];
+    var guard = 0;
+    while (track.scrollWidth > track.clientWidth + 1 && guard < 40) {
+      guard += 1;
+      var visible = items.filter(function (item) {
+        return !item.classList.contains('is-overflow-hidden');
+      });
+      if (visible.length <= 1) break;
+      var last = visible[visible.length - 1];
+      last.classList.add('is-overflow-hidden');
+      overflowed.unshift(last);
+    }
+
+    if (!overflowed.length) {
+      more.hidden = true;
+    }
+
+    return overflowed;
   }
 
   /**
@@ -235,6 +369,7 @@
   function layoutTopMore() {
     if (layoutingTopMore) return;
     layoutingTopMore = true;
+    beginQuietMoreMutations();
     try {
       document.querySelectorAll('.fi-chrome-top-nav').forEach(function (nav) {
         ensureNavId(nav);
@@ -248,59 +383,99 @@
         var items = Array.prototype.slice.call(
           track.querySelectorAll(':scope > .fi-chrome-top-nav__item'),
         );
-        items.forEach(function (item) {
-          item.classList.remove('is-overflow-hidden');
-        });
-        menu.innerHTML = '';
-        more.hidden = true;
-        menu.hidden = true;
-        if (trigger) trigger.setAttribute('aria-expanded', 'false');
-        restoreMoreMenu(nav, menu);
 
-        // Avoid measuring before layout settles.
-        if (track.clientWidth <= 0 || !items.length) return;
+        var overflowed = measureOverflow(track, more, items);
 
-        // Everything fits in the constrained track — keep More hidden.
-        if (track.scrollWidth <= track.clientWidth + 1) return;
-
-        // Confirmed overflow: reveal More, then park trailing items that no longer fit.
-        more.hidden = false;
-        var overflowed = [];
-        var guard = 0;
-        while (track.scrollWidth > track.clientWidth + 1 && guard < 40) {
-          guard += 1;
-          var visible = items.filter(function (item) {
-            return !item.classList.contains('is-overflow-hidden');
-          });
-          if (visible.length <= 1) break;
-          var last = visible[visible.length - 1];
-          last.classList.add('is-overflow-hidden');
-          overflowed.unshift(last);
-        }
-
-        // Keep at least one L1 visible; if nothing actually moved, hide More.
         if (!overflowed.length) {
-          more.hidden = true;
+          if (menu.childNodes.length) menu.innerHTML = '';
+          menu.hidden = true;
+          if (trigger) trigger.setAttribute('aria-expanded', 'false');
+          restoreMoreMenu(nav, menu);
+          syncMoreActive(nav, []);
+          if (lastOverflowSig) lastOverflowSig.set(nav, '');
           return;
         }
 
-        overflowed.forEach(function (item) {
-          appendOverflowItem(menu, item);
-        });
+        var sig = overflowSignature(overflowed);
+        var prev = lastOverflowSig ? lastOverflowSig.get(nav) : null;
+        var canReuse =
+          prev === sig &&
+          menu.childNodes.length > 0 &&
+          menu.querySelectorAll('a[href]').length > 0;
 
-        // Preserve open state across re-layouts (MutationObserver / resize).
+        if (!canReuse) {
+          menu.innerHTML = '';
+          overflowed.forEach(function (item) {
+            appendOverflowItem(menu, item);
+          });
+          if (lastOverflowSig) lastOverflowSig.set(nav, sig);
+        }
+
+        syncMoreActive(nav, overflowed);
+
+        // Preserve open state across re-layouts without detaching in-flight
+        // clicks when overflow membership is unchanged.
         if (wasOpen) {
-          setMoreOpen(nav, true);
+          if (canReuse && menu.parentElement === document.body) {
+            positionMoreMenu(trigger, menu);
+            menu.hidden = false;
+            if (trigger) trigger.setAttribute('aria-expanded', 'true');
+          } else {
+            setMoreOpen(nav, true);
+          }
+        } else {
+          menu.hidden = true;
+          if (trigger) trigger.setAttribute('aria-expanded', 'false');
         }
       });
     } finally {
       layoutingTopMore = false;
+      endQuietMoreMutations();
     }
+  }
+
+  function mutationIsMoreMenuOnly(mutations) {
+    if (!mutations || !mutations.length) return false;
+    for (var i = 0; i < mutations.length; i += 1) {
+      var m = mutations[i];
+      var nodes = [];
+      if (m.target && m.target.nodeType === 1) nodes.push(m.target);
+      var j;
+      for (j = 0; j < m.addedNodes.length; j += 1) nodes.push(m.addedNodes[j]);
+      for (j = 0; j < m.removedNodes.length; j += 1) nodes.push(m.removedNodes[j]);
+      for (j = 0; j < nodes.length; j += 1) {
+        var node = nodes[j];
+        if (!node || node.nodeType !== 1) {
+          // Text nodes inside the more menu are fine.
+          if (node && node.parentElement) {
+            var p = node.parentElement;
+            if (
+              p.classList &&
+              (p.classList.contains('fi-chrome-top-nav__more-menu') ||
+                p.closest('.fi-chrome-top-nav__more-menu') ||
+                p.closest('.fi-chrome-top-nav__more'))
+            ) {
+              continue;
+            }
+          }
+          continue;
+        }
+        var el = node;
+        var inMore =
+          (el.classList && el.classList.contains('fi-chrome-top-nav__more-menu')) ||
+          (el.closest && el.closest('.fi-chrome-top-nav__more-menu')) ||
+          (el.classList && el.classList.contains('fi-chrome-top-nav__more')) ||
+          (el.closest && el.closest('.fi-chrome-top-nav__more'));
+        if (!inMore) return false;
+      }
+    }
+    return true;
   }
 
   function bindMoreTriggers() {
     // Capture phase so Filament/Alpine click-outside handlers cannot dismiss
-    // the menu before we toggle it open.
+    // the menu before we toggle it open. stopImmediatePropagation is scoped
+    // to the More *trigger* only — never to menu item <a> clicks.
     document.addEventListener(
       'click',
       function (ev) {
@@ -323,8 +498,31 @@
           return;
         }
 
-        // Clicks inside an open More menu should not dismiss it.
-        if (target.closest('.fi-chrome-top-nav__more-menu')) return;
+        var menuEl = target.closest('.fi-chrome-top-nav__more-menu');
+        if (menuEl) {
+          // Real overflow links must navigate. Do not preventDefault / stop
+          // the event. Close after a link click so SPA navigations tidy up;
+          // full-page loads will tear the menu down anyway.
+          var link = target.closest('a[href]');
+          if (link && menuEl.contains(link)) {
+            var href = link.getAttribute('href');
+            if (href && href !== '#') {
+              var owner = menuEl.getAttribute('data-fi-chrome-more-owner');
+              var ownerNav = owner
+                ? document.querySelector(
+                    '.fi-chrome-top-nav[data-fi-chrome-more-owner="' + owner + '"]',
+                  )
+                : null;
+              // Defer close so we do not detach the <a> before the browser /
+              // Livewire handles navigation.
+              setTimeout(function () {
+                if (ownerNav) setMoreOpen(ownerNav, false);
+                else closeAllMoreMenus();
+              }, 0);
+            }
+          }
+          return;
+        }
 
         closeAllMoreMenus();
       },
@@ -350,8 +548,9 @@
     document.addEventListener('livewire:navigated', scheduleArm);
     window.addEventListener('resize', scheduleArm);
     if (typeof MutationObserver === 'function') {
-      var obs = new MutationObserver(function () {
-        if (layoutingTopMore) return;
+      var obs = new MutationObserver(function (mutations) {
+        if (layoutingTopMore || quietMoreActive()) return;
+        if (mutationIsMoreMenuOnly(mutations)) return;
         scheduleArm();
       });
       obs.observe(document.documentElement, { childList: true, subtree: true });
