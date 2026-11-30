@@ -362,6 +362,7 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   height: calc(50% + 0.125rem + (var(--fi-chrome-nav-tree-line-width) / 2));
 }
 
+
 /* Top "More" overflow stubs */
 .fi-chrome-top-nav {
   display: flex;
