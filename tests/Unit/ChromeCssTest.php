@@ -48,9 +48,17 @@ it('sizes desktop topbar-start to sidebar width for SIDE APP and APP_INVERSE', f
         ->and($css)->toContain("data-fi-chrome-nav='app'")
         ->and($css)->toContain("data-fi-chrome-nav='inverse'")
         ->and($css)->toContain('.fi-topbar-start')
-        ->and($css)->toContain('width: var(--sidebar-width)')
-        ->and($css)->toContain('flex: 0 0 var(--sidebar-width)')
+        ->and($css)->toContain('--fi-chrome-sidebar-rail-width: var(--sidebar-width)')
+        ->and($css)->toContain('--fi-chrome-sidebar-rail-width: var(--sidebar-collapsed-width)')
+        ->and($css)->toContain('width: var(--fi-chrome-sidebar-rail-width)')
+        ->and($css)->toContain('flex: 0 0 var(--fi-chrome-sidebar-rail-width)')
         ->and($css)->toContain("not([data-fi-chrome-sidebar-offcanvas='true']) .fi-topbar-start")
+        // Collapsed Filament rail: remap --sidebar-width inside .fi-topbar so docked
+        // theme hairlines (inset-inline-start: var(--sidebar-width)) track without
+        // per-theme CSS, without mutating the sidebar's Filament width token.
+        ->and($css)->toContain('fi-body-has-sidebar-collapsible-on-desktop')
+        ->and($css)->toContain('.fi-sidebar:not(.fi-sidebar-open)')
+        ->and($css)->toContain('--sidebar-width: var(--sidebar-collapsed-width)')
         // TOP mode must not get a forced brand column width.
         ->and($css)->not->toContain("data-fi-chrome-nav='top']:not([data-fi-chrome-sidebar-offcanvas='true']) .fi-topbar-start");
 });

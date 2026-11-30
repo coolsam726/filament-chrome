@@ -36,16 +36,43 @@
 
   /*
    * SIDE / APP / APP_INVERSE (desktop): brand column (`.fi-topbar-start`) matches
-   * Filament `--sidebar-width` so the logo column lines up with the sidebar card.
+   * the docked sidebar rail. Filament collapses `.fi-sidebar` to
+   * `--sidebar-collapsed-width` when `fi-body-has-sidebar-collapsible-on-desktop`
+   * and the sidebar lacks `.fi-sidebar-open` — chrome tracks that with
+   * `--fi-chrome-sidebar-rail-width` so topbar-start (and docked theme seams that
+   * read `--sidebar-width` under `.fi-topbar`) stay aligned.
    * Skip TOP and offcanvas (no sidebar column). Mobile keeps Filament fluid start.
    * `data-fi-chrome-nav=inverse` is APP_INVERSE.
    */
+  body.fi-chrome {
+    --fi-chrome-sidebar-rail-width: var(--sidebar-width);
+  }
+
+  body.fi-chrome.fi-body-has-sidebar-collapsible-on-desktop:not(
+      [data-fi-chrome-sidebar-offcanvas='true']
+    ):has(.fi-sidebar:not(.fi-sidebar-open)) {
+    --fi-chrome-sidebar-rail-width: var(--sidebar-collapsed-width);
+  }
+
+  /*
+   * Docked themes (Midnight Glass, Navy, Warm Forest, …) paint continuous rails and
+   * place topbar hairlines with `inset-inline-start: var(--sidebar-width)`. Remap
+   * that token inside `.fi-topbar` only so seams track the collapsed rail without
+   * changing Filament's sidebar `--sidebar-width` (Soft Floating float layout safe).
+   */
+  body.fi-chrome.fi-body-has-sidebar-collapsible-on-desktop:not(
+      [data-fi-chrome-sidebar-offcanvas='true']
+    ):has(.fi-sidebar:not(.fi-sidebar-open))
+    .fi-topbar {
+    --sidebar-width: var(--sidebar-collapsed-width);
+  }
+
   body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true']) .fi-topbar-start,
   body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true']) .fi-topbar-start,
   body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true']) .fi-topbar-start {
-    width: var(--sidebar-width);
-    max-width: var(--sidebar-width);
-    flex: 0 0 var(--sidebar-width);
+    width: var(--fi-chrome-sidebar-rail-width);
+    max-width: var(--fi-chrome-sidebar-rail-width);
+    flex: 0 0 var(--fi-chrome-sidebar-rail-width);
     margin-inline-end: 0;
     box-sizing: border-box;
   }
