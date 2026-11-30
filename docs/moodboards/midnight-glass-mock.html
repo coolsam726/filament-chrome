@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MidnightGlassTheme — Midnight Glass mock tokens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /*
+     * Authoritative Midnight Glass tokens from the mock HTML script
+     * (name:'Midnight glass', ir:8, cr:10, sr:8).
+     * Drives resources/css/midnight-glass.css under html:not(.dark) / html.dark.
+     *
+     * light: { pg:'#F6F7FB', sb:'#fff', sbT:'#6B7080', sbH:'#14161F',
+     *   sbB:'border-right:1px solid rgba(0,0,0,.08)',
+     *   aB:'rgba(124,58,237,.10)', aT:'#6D28D9', aBd:'border:1px solid rgba(124,58,237,.3)',
+     *   tp:'#fff', tpB:'border-bottom:1px solid rgba(0,0,0,.08)',
+     *   cd:'#fff', cdB:'border:1px solid rgba(0,0,0,.08)',
+     *   tx:'#14161F', mu:'#7A7F92', ac:'#7C3AED', so:'#DDD2FB',
+     *   sr:'transparent', srB:'border:1px solid rgba(0,0,0,.1)' }
+     *
+     * dark: { pg:'#0A0C13', sb:'#0E1019', sbT:'#7F849E', sbH:'#fff',
+     *   sbB:'border-right:1px solid rgba(255,255,255,.08)',
+     *   aB:'rgba(139,92,246,.14)', aT:'#C4B0FF', aBd:'border:1px solid rgba(139,92,246,.35)',
+     *   tp:'rgba(255,255,255,.02)', tpB:'border-bottom:1px solid rgba(255,255,255,.08)',
+     *   cd:'rgba(255,255,255,.03)', cdB:'border:1px solid rgba(255,255,255,.09)',
+     *   tx:'#C9CDE0', mu:'#7F849E', ac:'#8B5CF6', so:'rgba(139,92,246,.3)',
+     *   sr:'transparent', srB:'border:1px solid rgba(255,255,255,.1)' }
+     */
+    :root {
+      --font: Inter, ui-sans-serif, system-ui, sans-serif;
+      --ir: 8px;
+      --cr: 10px;
+      --sr: 8px;
+    }
+
+    .theme-light {
+      --pg: #f6f7fb;
+      --sb: #fff;
+      --sb-t: #6b7080;
+      --sb-h: #14161f;
+      --sb-b: rgba(0, 0, 0, 0.08);
+      --a-b: rgba(124, 58, 237, 0.1);
+      --a-t: #6d28d9;
+      --a-bd: rgba(124, 58, 237, 0.3);
+      --tp: #fff;
+      --tp-b: rgba(0, 0, 0, 0.08);
+      --cd: #fff;
+      --cd-b: rgba(0, 0, 0, 0.08);
+      --tx: #14161f;
+      --mu: #7a7f92;
+      --ac: #7c3aed;
+      --so: #ddd2fb;
+      --sr-b: rgba(0, 0, 0, 0.1);
+    }
+
+    .theme-dark {
+      --pg: #0a0c13;
+      --sb: #0e1019;
+      --sb-t: #7f849e;
+      --sb-h: #fff;
+      --sb-b: rgba(255, 255, 255, 0.08);
+      --a-b: rgba(139, 92, 246, 0.14);
+      --a-t: #c4b0ff;
+      --a-bd: rgba(139, 92, 246, 0.35);
+      --tp: rgba(255, 255, 255, 0.02);
+      --tp-b: rgba(255, 255, 255, 0.08);
+      --cd: rgba(255, 255, 255, 0.03);
+      --cd-b: rgba(255, 255, 255, 0.09);
+      --tx: #c9cde0;
+      --mu: #7f849e;
+      --ac: #8b5cf6;
+      --so: rgba(139, 92, 246, 0.3);
+      --sr-b: rgba(255, 255, 255, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      font-size: 12px;
+      background: #151515;
+      color: #e8e8e8;
+      display: grid;
+      gap: 24px;
+      place-content: center;
+      padding: 24px;
+    }
+
+    h1 { margin: 0 0 4px; font-size: 18px; font-weight: 700; }
+    p.note { margin: 0 0 12px; color: #9a9a9a; max-width: 720px; }
+
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      width: min(960px, 100%);
+    }
+
+    .frame {
+      height: 360px;
+      background: var(--pg);
+      border-radius: 16px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      color: var(--tx);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .sidebar {
+      background: var(--sb);
+      border-right: 1px solid var(--sb-b);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--sb-h);
+      margin-bottom: 12px;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--ac);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--ir);
+      color: var(--sb-t);
+      font-weight: 500;
+    }
+
+    .nav.active {
+      background: var(--a-b);
+      color: var(--a-t);
+      border: 1px solid var(--a-bd);
+    }
+
+    .main { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 48px;
+      background: var(--tp);
+      border-bottom: 1px solid var(--tp-b);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 14px;
+    }
+
+    .search {
+      width: 140px;
+      height: 30px;
+      border-radius: var(--sr);
+      border: 1px solid var(--sr-b);
+      background: transparent;
+      color: var(--mu);
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+    }
+
+    .content {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      align-content: start;
+    }
+
+    .card {
+      background: var(--cd);
+      border: 1px solid var(--cd-b);
+      border-radius: var(--cr);
+      padding: 12px;
+      min-height: 72px;
+    }
+
+    .card .label { color: var(--mu); margin-bottom: 6px; }
+    .card .value { font-size: 18px; font-weight: 700; color: var(--sb-h); }
+    .theme-dark .card .value { color: #fff; }
+
+    .chart {
+      grid-column: 1 / -1;
+      height: 120px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 12px;
+    }
+
+    .bar {
+      flex: 1;
+      border-radius: 4px 4px 0 0;
+      background: var(--so);
+      min-height: 24px;
+    }
+    .bar.hi { background: var(--ac); }
+  </style>
+</head>
+<body>
+  <div>
+    <h1>Midnight Glass</h1>
+    <p class="note">
+      Docked sidebar + hairline borders (not Soft Floating float cards).
+      Theme CSS maps these tokens through <code>--primary-*</code> so plugin branding wins.
+    </p>
+    <div class="pair">
+      <div class="frame theme-light" aria-label="Midnight Glass light">
+        <aside class="sidebar">
+          <div class="brand"><span class="brand-mark"></span>Acme</div>
+          <div class="nav active">Dashboard</div>
+          <div class="nav">Orders</div>
+          <div class="nav">Products</div>
+          <div class="nav">Customers</div>
+        </aside>
+        <div class="main">
+          <div class="topbar"><div class="search">Search</div></div>
+          <div class="content">
+            <div class="card"><div class="label">Revenue</div><div class="value">$48.2k</div></div>
+            <div class="card"><div class="label">Orders</div><div class="value">1,284</div></div>
+            <div class="card"><div class="label">Conversion</div><div class="value">3.8%</div></div>
+            <div class="card chart">
+              <div class="bar" style="height:40%"></div>
+              <div class="bar" style="height:55%"></div>
+              <div class="bar hi" style="height:85%"></div>
+              <div class="bar" style="height:48%"></div>
+              <div class="bar" style="height:62%"></div>
+              <div class="bar" style="height:35%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="frame theme-dark" aria-label="Midnight Glass dark">
+        <aside class="sidebar">
+          <div class="brand"><span class="brand-mark"></span>Acme</div>
+          <div class="nav active">Dashboard</div>
+          <div class="nav">Orders</div>
+          <div class="nav">Products</div>
+          <div class="nav">Customers</div>
+        </aside>
+        <div class="main">
+          <div class="topbar"><div class="search">Search</div></div>
+          <div class="content">
+            <div class="card"><div class="label">Revenue</div><div class="value">$48.2k</div></div>
+            <div class="card"><div class="label">Orders</div><div class="value">1,284</div></div>
+            <div class="card"><div class="label">Conversion</div><div class="value">3.8%</div></div>
+            <div class="card chart">
+              <div class="bar" style="height:40%"></div>
+              <div class="bar" style="height:55%"></div>
+              <div class="bar hi" style="height:85%"></div>
+              <div class="bar" style="height:48%"></div>
+              <div class="bar" style="height:62%"></div>
+              <div class="bar" style="height:35%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

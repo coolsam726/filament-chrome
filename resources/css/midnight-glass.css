@@ -1,0 +1,410 @@
+/**
+ * MidnightGlassTheme — Midnight Glass chrome.
+ * Scoped to body.fi-chrome-theme-midnight-glass / data-fi-chrome-theme=midnight-glass.
+ *
+ * CSS skin over stock Filament layout (docked sidebar + topbar). Hairline borders and
+ * subtle translucency — not Soft Floating’s float-card / soft-shadow silhouette.
+ *
+ * Color chrome is primary-first: canvas tint, active/hover washes, active text, and
+ * active rings derive from Filament `--primary-*` (plugin `->primary()`). Mock violet
+ * (#7C3AED light / #8B5CF6 dark) remains only as var() fallbacks when primary is unset.
+ *
+ * Do NOT hardcode --fi-chrome-accent on the body — that shadows :root branding from
+ * plugin->accent() / theme tokens. Prefer box-shadow rings over layout borders so
+ * treeline rail X stays stable.
+ */
+
+/* Shared non-color chrome (both modes) */
+body.fi-chrome-theme-midnight-glass,
+body[data-fi-chrome-theme='midnight-glass'] {
+  --fi-chrome-radius: 10px;
+  --fi-chrome-nav-radius: 8px;
+  --fi-chrome-search-radius: 8px;
+  --sidebar-width: 16rem;
+  --sidebar-collapsed-width: 4.5rem;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* —— Light (mock) —— */
+html:not(.dark) body.fi-chrome-theme-midnight-glass,
+html:not(.dark) body[data-fi-chrome-theme='midnight-glass'] {
+  --fi-chrome-canvas: color-mix(in srgb, var(--primary-500, #7c3aed) 5%, #f6f7fb);
+  --fi-chrome-surface: #ffffff;
+  --fi-chrome-sidebar: #ffffff;
+  --fi-chrome-topbar: #ffffff;
+  --fi-chrome-border: rgba(0, 0, 0, 0.08);
+  --fi-chrome-border-strong: rgba(0, 0, 0, 0.1);
+  --fi-chrome-text: #14161f;
+  --fi-chrome-text-muted: #7a7f92;
+  --fi-chrome-text-label: #6b7080;
+  --fi-chrome-nav-inactive: #6b7080;
+  --fi-chrome-nav-active-bg: color-mix(in srgb, var(--primary-500, #7c3aed) 10%, transparent);
+  --fi-chrome-nav-active-text: var(--primary-700, #6d28d9);
+  --fi-chrome-nav-active-ring: color-mix(in srgb, var(--primary-500, #7c3aed) 30%, transparent);
+  --fi-chrome-card: #ffffff;
+  --fi-chrome-chart-soft: color-mix(in srgb, var(--primary-500, #7c3aed) 22%, #f6f7fb);
+  --fi-chrome-shell-bg: var(--fi-chrome-canvas);
+  color: var(--fi-chrome-text);
+  background-color: var(--fi-chrome-shell-bg);
+}
+
+/* —— Dark (mock) —— */
+html.dark body.fi-chrome-theme-midnight-glass,
+html.dark body[data-fi-chrome-theme='midnight-glass'] {
+  --fi-chrome-canvas: color-mix(in srgb, var(--primary-500, #8b5cf6) 6%, #0a0c13);
+  --fi-chrome-surface: rgba(255, 255, 255, 0.03);
+  --fi-chrome-sidebar: #0e1019;
+  --fi-chrome-topbar: rgba(255, 255, 255, 0.02);
+  --fi-chrome-border: rgba(255, 255, 255, 0.08);
+  --fi-chrome-border-strong: rgba(255, 255, 255, 0.1);
+  --fi-chrome-text: #c9cde0;
+  --fi-chrome-text-muted: #7f849e;
+  --fi-chrome-text-label: #7f849e;
+  --fi-chrome-nav-inactive: #7f849e;
+  --fi-chrome-nav-active-bg: color-mix(in srgb, var(--primary-500, #8b5cf6) 14%, transparent);
+  --fi-chrome-nav-active-text: var(--primary-300, #c4b0ff);
+  --fi-chrome-nav-active-ring: color-mix(in srgb, var(--primary-500, #8b5cf6) 35%, transparent);
+  --fi-chrome-card: rgba(255, 255, 255, 0.03);
+  --fi-chrome-chart-soft: color-mix(in srgb, var(--primary-500, #8b5cf6) 30%, transparent);
+  --fi-chrome-shell-bg: var(--fi-chrome-canvas);
+  color: var(--fi-chrome-text);
+  background-color: var(--fi-chrome-shell-bg);
+}
+
+/* Shell canvas — stock Filament layout, no float geometry */
+body.fi-chrome-theme-midnight-glass .fi-layout,
+body.fi-chrome-theme-midnight-glass .fi-main,
+body.fi-chrome-theme-midnight-glass .fi-main-ctn,
+body[data-fi-chrome-theme='midnight-glass'] .fi-layout,
+body[data-fi-chrome-theme='midnight-glass'] .fi-main,
+body[data-fi-chrome-theme='midnight-glass'] .fi-main-ctn {
+  background-color: var(--fi-chrome-canvas);
+  box-shadow: none;
+  backdrop-filter: none;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+}
+
+/* Docked sidebar — hairline end border, no Soft Floating card float */
+body.fi-chrome-theme-midnight-glass .fi-sidebar,
+body.fi-chrome-theme-midnight-glass .fi-sidebar-header,
+body.fi-chrome-theme-midnight-glass .fi-sidebar-header-ctn,
+body[data-fi-chrome-theme='midnight-glass'] .fi-sidebar,
+body[data-fi-chrome-theme='midnight-glass'] .fi-sidebar-header,
+body[data-fi-chrome-theme='midnight-glass'] .fi-sidebar-header-ctn {
+  background-color: var(--fi-chrome-sidebar);
+  color: var(--fi-chrome-text);
+  box-shadow: none;
+  backdrop-filter: none;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+}
+
+body.fi-chrome-theme-midnight-glass .fi-sidebar,
+body[data-fi-chrome-theme='midnight-glass'] .fi-sidebar {
+  border-inline-end: 1px solid var(--fi-chrome-border);
+  border-radius: 0;
+  margin: 0;
+}
+
+body.fi-chrome-theme-midnight-glass .fi-sidebar.fi-sidebar-open,
+body[data-fi-chrome-theme='midnight-glass'] .fi-sidebar.fi-sidebar-open {
+  box-shadow: none;
+  --tw-ring-shadow: 0 0 #0000;
+}
+
+/* Topbar — surface; bottom hairline owned by `.fi-topbar` (not the ctn) */
+body.fi-chrome-theme-midnight-glass .fi-topbar,
+body.fi-chrome-theme-midnight-glass .fi-topbar-ctn,
+body[data-fi-chrome-theme='midnight-glass'] .fi-topbar,
+body[data-fi-chrome-theme='midnight-glass'] .fi-topbar-ctn {
+  min-height: 4rem;
+  height: 4rem;
+  background-color: var(--fi-chrome-topbar);
+  color: var(--fi-chrome-text);
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+}
+
+body.fi-chrome-theme-midnight-glass .fi-topbar-ctn,
+body[data-fi-chrome-theme='midnight-glass'] .fi-topbar-ctn {
+  border-bottom: none;
+}
+
+/*
+ * Default: full-width bottom hairline (TOP / offcanvas / mobile — no sidebar column).
+ * Desktop SIDE / APP / APP_INVERSE replace this with a partial hairline below.
+ */
+body.fi-chrome-theme-midnight-glass .fi-topbar,
+body[data-fi-chrome-theme='midnight-glass'] .fi-topbar {
+  position: relative;
+  border-bottom: 1px solid var(--fi-chrome-border);
+}
+
+/*
+ * Sidebar column through the topbar: `.fi-topbar-start` matches `--sidebar-width`
+ * (chrome.css). Extend the sidebar end hairline through the brand column and keep
+ * the bottom hairline only on the main/actions span — no horizontal cut across
+ * the sidebar column.
+ */
+@media (min-width: 1024px) {
+  body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-midnight-glass .fi-topbar,
+  body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-midnight-glass .fi-topbar,
+  body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-midnight-glass .fi-topbar,
+  body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='midnight-glass'] .fi-topbar,
+  body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='midnight-glass'] .fi-topbar,
+  body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='midnight-glass'] .fi-topbar {
+    /* Flush start so brand column end edge aligns with the docked sidebar. */
+    padding-inline-start: 0;
+    padding-inline-end: 1rem;
+    border-bottom: none;
+  }
+
+  body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-midnight-glass .fi-topbar::after,
+  body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-midnight-glass .fi-topbar::after,
+  body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-midnight-glass .fi-topbar::after,
+  body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='midnight-glass'] .fi-topbar::after,
+  body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='midnight-glass'] .fi-topbar::after,
+  body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='midnight-glass'] .fi-topbar::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: var(--sidebar-width);
+    inset-inline-end: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: var(--fi-chrome-border);
+    pointer-events: none;
+  }
+
+  body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-midnight-glass .fi-topbar-start,
+  body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-midnight-glass .fi-topbar-start,
+  body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-midnight-glass .fi-topbar-start,
+  body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='midnight-glass'] .fi-topbar-start,
+  body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='midnight-glass'] .fi-topbar-start,
+  body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='midnight-glass'] .fi-topbar-start {
+    align-self: stretch;
+    background-color: var(--fi-chrome-sidebar);
+    border-inline-end: 1px solid var(--fi-chrome-border);
+    border-bottom: none;
+    box-sizing: border-box;
+  }
+}
+
+body.fi-chrome-theme-midnight-glass .fi-logo,
+body[data-fi-chrome-theme='midnight-glass'] .fi-logo {
+  color: var(--fi-chrome-text);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+html.dark body.fi-chrome-theme-midnight-glass .fi-logo,
+html.dark body[data-fi-chrome-theme='midnight-glass'] .fi-logo {
+  color: #ffffff;
+}
+
+/* Group labels */
+body.fi-chrome-theme-midnight-glass .fi-chrome-nav-group-label,
+body.fi-chrome-theme-midnight-glass .fi-chrome-nav-subgroup-label,
+body[data-fi-chrome-theme='midnight-glass'] .fi-chrome-nav-group-label,
+body[data-fi-chrome-theme='midnight-glass'] .fi-chrome-nav-subgroup-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fi-chrome-text-label);
+  opacity: 1;
+}
+
+/* Nav items */
+body.fi-chrome-theme-midnight-glass .fi-chrome-nav-item,
+body[data-fi-chrome-theme='midnight-glass'] .fi-chrome-nav-item {
+  border-radius: var(--fi-chrome-nav-radius);
+  color: var(--fi-chrome-nav-inactive);
+  font-weight: 500;
+  box-shadow: none;
+  border: 0;
+}
+
+html:not(.dark) body.fi-chrome-theme-midnight-glass .fi-chrome-nav-item:hover,
+html:not(.dark) body[data-fi-chrome-theme='midnight-glass'] .fi-chrome-nav-item:hover {
+  background: color-mix(in srgb, var(--primary-500, #7c3aed) 7%, transparent);
+  color: var(--fi-chrome-text);
+}
+
+html.dark body.fi-chrome-theme-midnight-glass .fi-chrome-nav-item:hover,
+html.dark body[data-fi-chrome-theme='midnight-glass'] .fi-chrome-nav-item:hover {
+  background: color-mix(in srgb, var(--primary-500, #8b5cf6) 10%, transparent);
+  color: var(--fi-chrome-text);
+}
+
+/*
+ * Active leaf — primary wash + primary text + inset ring (mock hairline border).
+ * box-shadow ring (not layout border) keeps treeline rail X stable.
+ */
+body.fi-chrome-theme-midnight-glass .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+body.fi-chrome-theme-midnight-glass .fi-chrome-nav-item.is-active:not(summary),
+body.fi-chrome-theme-midnight-glass .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+body.fi-chrome-theme-midnight-glass .fi-topbar .fi-chrome-nav-item.is-active,
+body[data-fi-chrome-theme='midnight-glass'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+body[data-fi-chrome-theme='midnight-glass'] .fi-chrome-nav-item.is-active:not(summary),
+body[data-fi-chrome-theme='midnight-glass'] .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+body[data-fi-chrome-theme='midnight-glass'] .fi-topbar .fi-chrome-nav-item.is-active {
+  background-color: var(--fi-chrome-nav-active-bg);
+  color: var(--fi-chrome-nav-active-text);
+  border-radius: var(--fi-chrome-nav-radius);
+  font-weight: 500;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--fi-chrome-nav-active-ring);
+}
+
+body.fi-chrome-theme-midnight-glass .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+body.fi-chrome-theme-midnight-glass .fi-chrome-nav-item.is-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+body[data-fi-chrome-theme='midnight-glass'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+body[data-fi-chrome-theme='midnight-glass'] .fi-chrome-nav-item.is-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+  color: var(--fi-chrome-nav-active-text);
+}
+
+/* Active parent / group header: no pill — primary icon + treeline */
+body.fi-chrome-theme-midnight-glass details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item.fi-chrome-nav-active,
+body[data-fi-chrome-theme='midnight-glass'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item.fi-chrome-nav-active {
+  background: transparent;
+  color: var(--fi-chrome-text);
+  box-shadow: none;
+  border: 0;
+}
+
+html:not(.dark) body.fi-chrome-theme-midnight-glass details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
+  :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html:not(.dark) body[data-fi-chrome-theme='midnight-glass'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
+  :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+  color: var(--primary-500, #7c3aed);
+}
+
+html.dark body.fi-chrome-theme-midnight-glass details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
+  :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html.dark body[data-fi-chrome-theme='midnight-glass'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
+  :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+  color: var(--primary-500, #8b5cf6);
+}
+
+body.fi-chrome-theme-midnight-glass .fi-chrome-nav-tree,
+body[data-fi-chrome-theme='midnight-glass'] .fi-chrome-nav-tree {
+  --fi-chrome-nav-tree-line: color-mix(in srgb, var(--fi-chrome-text-muted) 45%, transparent);
+}
+
+html:not(.dark) body.fi-chrome-theme-midnight-glass .fi-chrome-nav-tree--active,
+html:not(.dark) body.fi-chrome-theme-midnight-glass details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree,
+html:not(.dark) body[data-fi-chrome-theme='midnight-glass'] .fi-chrome-nav-tree--active,
+html:not(.dark) body[data-fi-chrome-theme='midnight-glass'] details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree {
+  --fi-chrome-nav-tree-line: var(--primary-500, #7c3aed);
+}
+
+html.dark body.fi-chrome-theme-midnight-glass .fi-chrome-nav-tree--active,
+html.dark body.fi-chrome-theme-midnight-glass details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree,
+html.dark body[data-fi-chrome-theme='midnight-glass'] .fi-chrome-nav-tree--active,
+html.dark body[data-fi-chrome-theme='midnight-glass'] details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree {
+  --fi-chrome-nav-tree-line: var(--primary-500, #8b5cf6);
+}
+
+@media (hover: hover) {
+  body.fi-chrome-theme-midnight-glass .fi-chrome-nav-item.fi-chrome-nav-active:not(summary):hover,
+  body.fi-chrome-theme-midnight-glass .fi-chrome-nav-item.is-active:not(summary):hover,
+  body[data-fi-chrome-theme='midnight-glass'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary):hover,
+  body[data-fi-chrome-theme='midnight-glass'] .fi-chrome-nav-item.is-active:not(summary):hover {
+    background-color: color-mix(in srgb, var(--fi-chrome-nav-active-bg) 85%, var(--fi-chrome-text) 4%);
+  }
+
+  body.fi-chrome-theme-midnight-glass details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item.fi-chrome-nav-active:hover,
+  body[data-fi-chrome-theme='midnight-glass'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item.fi-chrome-nav-active:hover {
+    background: transparent;
+  }
+}
+
+/* Global search — hairline border, modest radius (not Soft Floating pill) */
+body.fi-chrome-theme-midnight-glass .fi-global-search-field .fi-input-wrp,
+body[data-fi-chrome-theme='midnight-glass'] .fi-global-search-field .fi-input-wrp {
+  border-radius: var(--fi-chrome-search-radius);
+  background-color: transparent;
+  border: 1px solid var(--fi-chrome-border-strong);
+  box-shadow: none;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+}
+
+body.fi-chrome-theme-midnight-glass .fi-global-search-field .fi-input-wrp:focus-within,
+body[data-fi-chrome-theme='midnight-glass'] .fi-global-search-field .fi-input-wrp:focus-within {
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  border-color: var(--fi-chrome-nav-active-ring);
+  box-shadow: 0 0 0 1px var(--fi-chrome-nav-active-ring);
+}
+
+body.fi-chrome-theme-midnight-glass .fi-global-search-field input,
+body.fi-chrome-theme-midnight-glass .fi-global-search-field .fi-input,
+body[data-fi-chrome-theme='midnight-glass'] .fi-global-search-field input,
+body[data-fi-chrome-theme='midnight-glass'] .fi-global-search-field .fi-input {
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--fi-chrome-text);
+}
+
+body.fi-chrome-theme-midnight-glass .fi-global-search-field .fi-input-wrp-prefix .fi-icon,
+body[data-fi-chrome-theme='midnight-glass'] .fi-global-search-field .fi-input-wrp-prefix .fi-icon {
+  color: var(--fi-chrome-text-muted);
+}
+
+body.fi-chrome-theme-midnight-glass .fi-global-search-field input::placeholder,
+body[data-fi-chrome-theme='midnight-glass'] .fi-global-search-field input::placeholder {
+  color: var(--fi-chrome-text-muted);
+}
+
+/* Cards / sections — hairline borders, modest radius, no soft float shadow */
+body.fi-chrome-theme-midnight-glass .fi-section,
+body.fi-chrome-theme-midnight-glass .fi-wi-stats-overview-stat,
+body.fi-chrome-theme-midnight-glass .fi-ta-ctn,
+body.fi-chrome-theme-midnight-glass .fi-simple-page,
+body[data-fi-chrome-theme='midnight-glass'] .fi-section,
+body[data-fi-chrome-theme='midnight-glass'] .fi-wi-stats-overview-stat,
+body[data-fi-chrome-theme='midnight-glass'] .fi-ta-ctn,
+body[data-fi-chrome-theme='midnight-glass'] .fi-simple-page {
+  border-radius: var(--fi-chrome-radius);
+  border: 1px solid var(--fi-chrome-border);
+  background-color: var(--fi-chrome-card);
+  box-shadow: none;
+}
+
+html.dark body.fi-chrome-theme-midnight-glass .fi-section,
+html.dark body.fi-chrome-theme-midnight-glass .fi-wi-stats-overview-stat,
+html.dark body.fi-chrome-theme-midnight-glass .fi-ta-ctn,
+html.dark body.fi-chrome-theme-midnight-glass .fi-simple-page,
+html.dark body[data-fi-chrome-theme='midnight-glass'] .fi-section,
+html.dark body[data-fi-chrome-theme='midnight-glass'] .fi-wi-stats-overview-stat,
+html.dark body[data-fi-chrome-theme='midnight-glass'] .fi-ta-ctn,
+html.dark body[data-fi-chrome-theme='midnight-glass'] .fi-simple-page {
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+body.fi-chrome-theme-midnight-glass .fi-wi-stats-overview-stat-label,
+body[data-fi-chrome-theme='midnight-glass'] .fi-wi-stats-overview-stat-label {
+  color: var(--fi-chrome-text-label);
+}
+
+html.dark body.fi-chrome-theme-midnight-glass .fi-wi-stats-overview-stat-value,
+html.dark body[data-fi-chrome-theme='midnight-glass'] .fi-wi-stats-overview-stat-value {
+  color: #ffffff;
+}
