@@ -103,6 +103,7 @@ Ship with six presets; author your own by implementing `ChromeTheme`:
 | `ObsidianTheme` | `dark` | Linear / Obsidian (JSON=dark) + invented light twin |
 | `SoftFloatingTheme` | `light` | Soft Floating / Soft UI (periwinkle light mock + Soft Floating dark panel) |
 | `MidnightGlassTheme` | `both` | Midnight Glass docked shell (violet mock light + dark; hairline / glass) |
+| `NavySidebarTheme` | `both` | Navy sidebar + light workspace (blue mock light + dark twin; continuous navy rail) |
 
 ### Light / dark `base` (JSON → theme)
 
@@ -118,6 +119,7 @@ colors in the other mode.
 
 ```php
 use Coolsam\FilamentChrome\Themes\MidnightGlassTheme;
+use Coolsam\FilamentChrome\Themes\NavySidebarTheme;
 use Coolsam\FilamentChrome\Themes\ObsidianTheme;
 use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
 
@@ -126,6 +128,8 @@ use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
 ->theme(SoftFloatingTheme::make())     // soft floating light mock + Soft Floating dark
 // or
 ->theme(MidnightGlassTheme::make())    // Midnight Glass light + dark (docked hairline skin)
+// or
+->theme(NavySidebarTheme::make())      // Navy sidebar + light workspace (light + dark)
 ```
 
 ```php
@@ -175,6 +179,7 @@ Themes may prefer a navigation type / side-nav mode / treeline. Resolution order
 |-------|---------------------------|------------------------|---------------------|
 | `SoftFloatingTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
 | `MidnightGlassTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
+| `NavySidebarTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
 | `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme` | `null` | `null` | `null` |
 
 ```php

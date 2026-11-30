@@ -7,11 +7,12 @@ use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\Themes\DefaultTheme;
 use Coolsam\FilamentChrome\Themes\HarborTheme;
 use Coolsam\FilamentChrome\Themes\MidnightGlassTheme;
+use Coolsam\FilamentChrome\Themes\NavySidebarTheme;
 use Coolsam\FilamentChrome\Themes\ObsidianTheme;
 use Coolsam\FilamentChrome\Themes\ShamarTheme;
 use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
 
-it('ships default shamar harbor obsidian soft-floating and midnight-glass themes', function () {
+it('ships default shamar harbor obsidian soft-floating midnight-glass and navy-sidebar themes', function () {
     expect(DefaultTheme::make()->id())->toBe('default')
         ->and(DefaultTheme::make()->stylesheet())->toBe('chrome.css')
         ->and(DefaultTheme::make()->base())->toBe('both')
@@ -49,6 +50,15 @@ it('ships default shamar harbor obsidian soft-floating and midnight-glass themes
         ->and(MidnightGlassTheme::make()->defaultNavigationType())->toBe(NavigationType::Side)
         ->and(MidnightGlassTheme::make()->defaultSideNavMode())->toBe(SideNavMode::Accordion)
         ->and(MidnightGlassTheme::make()->defaultTreeline())->toBeNull()
+        ->and(NavySidebarTheme::make()->id())->toBe('navy-sidebar')
+        ->and(NavySidebarTheme::make()->base())->toBe('both')
+        ->and(NavySidebarTheme::make()->stylesheet())->toBe('navy-sidebar.css')
+        ->and(NavySidebarTheme::make()->googleFonts())->toBe(['Inter'])
+        ->and(NavySidebarTheme::make()->fontFamily())->toContain('Inter')
+        ->and(NavySidebarTheme::make()->tokens()['topbarHeight'])->toBe('4rem')
+        ->and(NavySidebarTheme::make()->defaultNavigationType())->toBe(NavigationType::Side)
+        ->and(NavySidebarTheme::make()->defaultSideNavMode())->toBe(SideNavMode::Accordion)
+        ->and(NavySidebarTheme::make()->defaultTreeline())->toBeNull()
         ->and(DefaultTheme::make()->defaultNavigationType())->toBeNull()
         ->and(DefaultTheme::make()->defaultSideNavMode())->toBeNull()
         ->and(DefaultTheme::make()->defaultTreeline())->toBeNull()
@@ -109,4 +119,18 @@ it('exposes midnight-glass brand tokens', function () {
         ->and($tokens['darkPrimary'])->toBe('#8B5CF6')
         ->and($tokens['darkSurface'])->toBe('#0E1019')
         ->and($tokens['darkHeading'])->toBe('#FFFFFF');
+});
+
+it('exposes navy-sidebar brand tokens', function () {
+    $tokens = NavySidebarTheme::make()->tokens();
+
+    expect($tokens['primary'])->toBe('#2563EB')
+        ->and($tokens['accent'])->toBe('#2563EB')
+        ->and($tokens['surface'])->toBe('#FFFFFF')
+        ->and($tokens['bodyBackground'])->toBe('#F4F6FA')
+        ->and($tokens['heading'])->toBe('#0F172A')
+        ->and($tokens['radius'])->toBe('8px')
+        ->and($tokens['darkPrimary'])->toBe('#3B82F6')
+        ->and($tokens['darkSurface'])->toBe('#0F172A')
+        ->and($tokens['darkHeading'])->toBe('#F1F5F9');
 });
