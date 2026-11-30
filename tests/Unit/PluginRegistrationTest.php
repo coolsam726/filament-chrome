@@ -8,6 +8,7 @@ use Coolsam\FilamentChrome\Livewire\ChromeSidebar;
 use Coolsam\FilamentChrome\Livewire\ChromeTopbar;
 use Coolsam\FilamentChrome\Themes\HarborTheme;
 use Coolsam\FilamentChrome\Themes\ShamarTheme;
+use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
 use Filament\Panel;
 
 it('registers chrome livewire components and top navigation for TOP', function () {
@@ -90,6 +91,60 @@ it('falls back to Harbor theme tokens when branding unset', function () {
     $tokens = HarborTheme::make()->tokens();
 
     expect($colors['primary'][500])->toBe('#0f6e6e')
+        ->and($styles)->toContain('--fi-chrome-accent: ' . $tokens['accent']);
+});
+
+it('lets Soft Floating plugin branding win over theme primary and accent tokens', function () {
+    $panel = Panel::make()
+        ->id('soft-floating-branding')
+        ->path('soft-floating-branding');
+
+    $plugin = FilamentChromePlugin::make()
+        ->theme(SoftFloatingTheme::make())
+        ->primary('#F1511B')
+        ->accent('#286291');
+
+    $plugin->register($panel);
+
+    $colors = $panel->getColors();
+    $styles = view('filament-chrome::hooks.styles', [
+        'plugin' => $plugin,
+        'theme' => $plugin->getTheme(),
+        'brandingCss' => $plugin->brandingDarkCss(),
+    ])->render();
+    $themeCss = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-floating.css');
+
+    expect($colors)->toHaveKey('primary')
+        ->and($colors['primary'][500])->toBe('#f1511b')
+        ->and($colors['primary'][500])->not->toBe('#5b5bf0')
+        ->and($styles)->toContain('--fi-chrome-accent: #286291')
+        ->and($styles)->not->toContain('#5b5bf0')
+        ->and($themeCss)->toContain('--fi-chrome-canvas: color-mix(in srgb, var(--primary-500, #5b5bf0) 7%, #f5f5f6)')
+        ->and($themeCss)->toMatch('/color-mix\(\s*in srgb,\s*var\(--primary-500, #5b5bf0\) 12%,/s')
+        ->and($themeCss)->toContain('--fi-chrome-nav-active-text: var(--primary-600, #4545d8)')
+        ->and($themeCss)->not->toContain('var(--fi-chrome-accent, var(--primary-500')
+        ->and($themeCss)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#5b5bf0/is');
+});
+
+it('falls back to Soft Floating theme accent when branding unset', function () {
+    $panel = Panel::make()
+        ->id('soft-floating-defaults')
+        ->path('soft-floating-defaults');
+
+    $plugin = FilamentChromePlugin::make()
+        ->theme(SoftFloatingTheme::make());
+
+    $plugin->register($panel);
+
+    $colors = $panel->getColors();
+    $styles = view('filament-chrome::hooks.styles', [
+        'plugin' => $plugin,
+        'theme' => $plugin->getTheme(),
+        'brandingCss' => $plugin->brandingDarkCss(),
+    ])->render();
+    $tokens = SoftFloatingTheme::make()->tokens();
+
+    expect($colors['primary'][500])->toBe('#5b5bf0')
         ->and($styles)->toContain('--fi-chrome-accent: ' . $tokens['accent']);
 });
 

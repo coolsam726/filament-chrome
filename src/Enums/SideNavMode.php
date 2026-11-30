@@ -38,4 +38,19 @@ enum SideNavMode: string
             default => $fallback,
         };
     }
+
+    /**
+     * Default treeline visibility when neither plugin `->treeline()` nor theme
+     * `defaultTreeline()` is set.
+     *
+     * Accordion (and any future accordion-like nested tree mode) → on;
+     * Static (flat expanded groups) → off.
+     */
+    public function defaultTreeline(): bool
+    {
+        return match ($this) {
+            self::Static => false,
+            self::Accordion => true,
+        };
+    }
 }

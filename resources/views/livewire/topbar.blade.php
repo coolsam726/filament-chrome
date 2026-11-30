@@ -137,9 +137,9 @@
                 <x-filament-panels::tenant-menu teleport />
             @endif
 
-            @if ($hasNavigation && ($chromeShowsTopNav ?? false))
+            @if ($hasNavigation && ($chromeShowsTopNav ?? false) && ($chromeTopItems ?? []) !== [])
                 <x-filament-chrome::top-nav
-                    :items="$chromeTopItems ?? []"
+                    :items="$chromeTopItems"
                     :theme="$chromeTheme"
                     :layout="$chromeLayout"
                     class="fi-topbar-nav-groups"

@@ -6,7 +6,19 @@ All notable changes to `filament-chrome` will be documented in this file.
 
 ### Added
 - Initial Filament v4 / v5 chrome plugin: themes, navigation modes, branding overrides
-- Themes: `DefaultTheme`, `ShamarTheme`, `HarborTheme`
+- Themes: `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme`, `SoftFloatingTheme`
+- `ChromeTheme::base()` (`dark`|`light`|`both`) for JSON→theme light/dark authoring
+- Theme optional `defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()` (null = no preference); plugin explicit config wins, then theme, then App + Accordion (+ Accordion treeline heuristic)
+- Optional treeline: `->treeline(true|false)` / `ChromeTheme::defaultTreeline()`; Accordion → on, Static → off; gated via `data-fi-chrome-treeline` / `.fi-chrome-nav--treeline`
+- Soft Floating: slightly airier nav row gap (sidebar L1/nested + TOP dropdown/More)
+- Obsidian: JSON dark tokens under `html.dark` + invented Linear light twin
+- Soft Floating: light mock (`#EEF0F7` / `#5B5BF0`) under `html:not(.dark)` + Soft Floating dark panel (`#12121E` / `#1C1C2B` / `#888DF2`); defaults Side + Accordion
 - Navigation types: Side, Top, App, AppInverse with `SideNavMode` Accordion|Static
 - `MenuLayout` pure PHP splitter and Blade sidebar-nav component
 - Base `chrome.css` / `chrome-nav.js` (treeline, exclusive accordion, top More overflow)
+
+### Fixed
+- Soft Floating: document and lock Filament `lg` (1024px) breakpoint contract — sticky float only at `min-width: 1024px`, closed-drawer translate overshoot only below; mobile UA at wide viewports still shows desktop (narrow width to collapse)
+- Soft Floating: canvas, active/hover nav, and top chips are **primary-first** (`color-mix` / `--primary-*`); removed fixed indigo `#EEF0F7` canvas and accent-driven active washes so `->primary('#F1511B')` reads warm orange
+- Treeline vertical rail uses one shared `--fi-chrome-nav-tree-rail-x` (no jagged sibling offset)
+- L2 accordion groups get horizontal ticks; last L2 stub caps on summary (no L3 bleed)

@@ -11,6 +11,9 @@ use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
  *
  * Active nav uses `shamar-nav-active rounded-tl-none rounded-br-none`.
  * Primary #F1511B, accent #286291. Fonts: Poppins / Outfit.
+ *
+ * No preferred navigation layout (null defaults) — pair with any
+ * `NavigationType` / `SideNavMode` via the plugin; historically used with App.
  */
 class ShamarTheme implements ChromeTheme
 {

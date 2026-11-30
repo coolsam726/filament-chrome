@@ -33,6 +33,21 @@ it('keeps More flush with L1 chips without a growing items-track gap', function 
         ->and($css)->toMatch('/\.fi-chrome-top-nav\s*\{[^}]*gap:\s*0\.25rem;/s');
 });
 
+it('spaces More menu L1 items so hover pills do not abut', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toMatch(
+            '/\.fi-chrome-top-nav__dropdown-panel,\s*\.fi-chrome-top-nav__more-menu\s*\{[^}]*display:\s*flex;/s'
+        )
+        ->and($css)->toMatch(
+            '/\.fi-chrome-top-nav__dropdown-panel,\s*\.fi-chrome-top-nav__more-menu\s*\{[^}]*flex-direction:\s*column;/s'
+        )
+        ->and($css)->toMatch(
+            '/\.fi-chrome-top-nav__dropdown-panel,\s*\.fi-chrome-top-nav__more-menu\s*\{[^}]*gap:\s*0\.25rem;/s'
+        );
+});
+
 it('packs overflowing L1 into More and hides them in the track', function () {
     $js = file_get_contents(__DIR__ . '/../../resources/dist/js/chrome-nav.js');
 
@@ -144,6 +159,37 @@ it('builds More overflow groups as nested accordion not static subgroup labels',
     expect($css)->toBeString()
         ->and($css)->not->toContain('.fi-chrome-top-nav__more-group-label')
         ->and($css)->toContain('.fi-chrome-top-nav__more-menu .fi-chrome-nav-group-collapsible');
+});
+
+it('scrolls the active sidebar nav item into view on load and Livewire navigate', function () {
+    $js = file_get_contents(__DIR__ . '/../../resources/dist/js/chrome-nav.js');
+
+    expect($js)->toBeString()
+        ->and($js)->toContain('function scrollActiveNavIntoView')
+        ->and($js)->toContain('function requestScrollActiveIntoView')
+        ->and($js)->toContain('function expandAncestorDetails')
+        ->and($js)->toContain('function findActiveSidebarNavItem')
+        ->and($js)->toContain('function ensureActiveScrollClearance')
+        ->and($js)->toContain('ACTIVE_SCROLL_CLEARANCE_PX')
+        ->and($js)->toContain('.fi-sidebar .fi-sidebar-nav, .fi-sidebar .fi-chrome-sidebar-nav-host')
+        ->and($js)->toContain("block: 'nearest'")
+        ->and($js)->toContain("block: 'center'")
+        ->and($js)->toContain('scrollBy')
+        ->and($js)->toContain('userTouchedSidebarScroll')
+        ->and($js)->toContain('livewire:navigated')
+        ->and($js)->toContain('fi-sidebar-open')
+        ->and($js)->toContain('scrollActiveNavIntoView: scrollActiveNavIntoView');
+});
+
+it('leaves scroll-margin clearance below active sidebar nav items', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('scroll-margin-bottom: 2.5rem')
+        ->and($css)->toContain('scroll-margin-top: 0.5rem')
+        ->and($css)->toMatch(
+            '/\.fi-sidebar\s+\.fi-chrome-nav-item:is\(\.fi-chrome-nav-active/s'
+        );
 });
 
 it('keeps source and dist chrome-nav.js in sync', function () {

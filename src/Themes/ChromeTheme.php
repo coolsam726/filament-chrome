@@ -4,12 +4,37 @@ declare(strict_types=1);
 
 namespace Coolsam\FilamentChrome\Themes;
 
+use Coolsam\FilamentChrome\Enums\NavigationType;
+use Coolsam\FilamentChrome\Enums\SideNavMode;
+
 /**
  * Panel chrome theme contract.
  *
  * Themes own nearly all visual chrome; navigation modes own layout.
  * Hooks return extra CSS classes appended onto Filament chrome slots.
  * Empty hooks leave the stock look. Layout is not replaced.
+ *
+ * Themes may optionally prefer a {@see NavigationType} / {@see SideNavMode}
+ * via {@see defaultNavigationType()} / {@see defaultSideNavMode()}. Those
+ * apply only when the plugin does **not** call `->navigationType()` /
+ * `->sideNavMode()` / `->navigationAccordion()`. Null means no preference
+ * (package defaults: App + Accordion).
+ *
+ * ## Light / dark `base` (JSON → theme authoring)
+ *
+ * JSON theme specs should include `"base": "dark" | "light"`. That value is the
+ * mode the provided canvas/surface/border/text tokens describe — **not** a
+ * request to force that appearance in both Filament modes.
+ *
+ * | JSON `base` | Tokens apply under | Opposite mode |
+ * |-------------|--------------------|---------------|
+ * | `"dark"`    | `html.dark`        | Invent a coherent light twin (do not leave unthemed chrome) |
+ * | `"light"`   | `html:not(.dark)`  | Invent a coherent dark twin |
+ * | (dual / flat shells) | both modes as designed | e.g. Shamar/Harbor |
+ *
+ * Map JSON `base` to {@see base()}: `'dark'`, `'light'`, or `'both'`.
+ * Filament mode is the `dark` class on `html` (use `html.dark` / `html:not(.dark)`).
+ * Plugin `->primary()` / `->accent()` still win over theme fallbacks.
  *
  * @phpstan-type ThemeTokens array{
  *     primary?: string,
@@ -30,6 +55,17 @@ interface ChromeTheme
 {
     /** Short name used in theme errors and data attributes. */
     public function id(): string;
+
+    /**
+     * Which Filament mode the theme’s primary JSON/spec colors describe.
+     *
+     * - `'dark'` — canvas/surface/text tokens target `html.dark`; light mode needs a twin
+     * - `'light'` — tokens target `html:not(.dark)`; dark mode needs a twin
+     * - `'both'` — intentionally dual (flat shells that restyle both modes)
+     *
+     * @return 'dark'|'light'|'both'
+     */
+    public function base(): string;
 
     /** CSS font-family stack for the panel body. */
     public function fontFamily(): ?string;
@@ -91,4 +127,29 @@ interface ChromeTheme
      * @return ThemeTokens
      */
     public function tokens(): array;
+
+    /**
+     * Preferred navigation layout when the plugin does not set one explicitly.
+     *
+     * Return `null` to keep the package default ({@see NavigationType::App}).
+     */
+    public function defaultNavigationType(): ?NavigationType;
+
+    /**
+     * Preferred side-nav accordion/static mode when the plugin does not set one.
+     *
+     * Return `null` to keep the package default ({@see SideNavMode::Accordion}).
+     * Only meaningful for navigation types that honor SideNavMode on desktop.
+     */
+    public function defaultSideNavMode(): ?SideNavMode;
+
+    /**
+     * Preferred nested-nav treeline visibility when the plugin does not call
+     * `->treeline()`.
+     *
+     * Return `null` to follow the resolved {@see SideNavMode} heuristic
+     * ({@see SideNavMode::defaultTreeline()} — Accordion on, Static off).
+     * Explicit plugin `->treeline(true|false)` always wins.
+     */
+    public function defaultTreeline(): ?bool;
 }

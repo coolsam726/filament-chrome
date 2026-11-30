@@ -6,6 +6,7 @@ use Coolsam\FilamentChrome\Enums\NavigationType;
 use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\FilamentChromePlugin;
 use Coolsam\FilamentChrome\Themes\ShamarTheme;
+use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
 
 it('configures fluent plugin options', function () {
     $plugin = FilamentChromePlugin::make()
@@ -45,4 +46,102 @@ it('leaves branding css empty without dark overrides', function () {
 
 it('defaults to APP navigation', function () {
     expect(FilamentChromePlugin::make()->getNavigationType())->toBe(NavigationType::App);
+});
+
+it('applies soft-floating theme navigation defaults when plugin does not override', function () {
+    $plugin = FilamentChromePlugin::make()->theme(SoftFloatingTheme::make());
+
+    expect($plugin->getNavigationType())->toBe(NavigationType::Side)
+        ->and($plugin->getSideNavMode())->toBe(SideNavMode::Accordion);
+});
+
+it('lets explicit navigationType win over soft-floating theme default', function () {
+    $plugin = FilamentChromePlugin::make()
+        ->theme(SoftFloatingTheme::make())
+        ->navigationType(NavigationType::Top);
+
+    expect($plugin->getNavigationType())->toBe(NavigationType::Top)
+        ->and($plugin->getSideNavMode())->toBe(SideNavMode::Accordion);
+});
+
+it('lets explicit sideNavMode win over soft-floating theme default', function () {
+    $plugin = FilamentChromePlugin::make()
+        ->theme(SoftFloatingTheme::make())
+        ->sideNavMode(SideNavMode::Static);
+
+    expect($plugin->getNavigationType())->toBe(NavigationType::Side)
+        ->and($plugin->getSideNavMode())->toBe(SideNavMode::Static);
+});
+
+it('lets navigationAccordion win over theme sideNavMode default', function () {
+    $plugin = FilamentChromePlugin::make()
+        ->theme(SoftFloatingTheme::make())
+        ->navigationAccordion(false);
+
+    expect($plugin->getSideNavMode())->toBe(SideNavMode::Static);
+});
+
+it('keeps package defaults when theme has no navigation preference', function () {
+    $plugin = FilamentChromePlugin::make()->theme(ShamarTheme::make());
+
+    expect($plugin->getNavigationType())->toBe(NavigationType::App)
+        ->and($plugin->getSideNavMode())->toBe(SideNavMode::Accordion);
+});
+
+it('enables treeline by default for Accordion side-nav mode', function () {
+    $plugin = FilamentChromePlugin::make()->sideNavMode(SideNavMode::Accordion);
+
+    expect($plugin->hasTreeline())->toBeTrue()
+        ->and(SideNavMode::Accordion->defaultTreeline())->toBeTrue();
+});
+
+it('disables treeline by default for Static side-nav mode', function () {
+    $plugin = FilamentChromePlugin::make()->sideNavMode(SideNavMode::Static);
+
+    expect($plugin->hasTreeline())->toBeFalse()
+        ->and(SideNavMode::Static->defaultTreeline())->toBeFalse();
+});
+
+it('lets explicit treeline override SideNavMode heuristic', function () {
+    $onWithStatic = FilamentChromePlugin::make()
+        ->sideNavMode(SideNavMode::Static)
+        ->treeline(true);
+
+    $offWithAccordion = FilamentChromePlugin::make()
+        ->sideNavMode(SideNavMode::Accordion)
+        ->treeline(false);
+
+    expect($onWithStatic->hasTreeline())->toBeTrue()
+        ->and($offWithAccordion->hasTreeline())->toBeFalse();
+});
+
+it('lets theme defaultTreeline win over SideNavMode heuristic', function () {
+    $theme = new class extends SoftFloatingTheme
+    {
+        public function defaultTreeline(): ?bool
+        {
+            return false;
+        }
+    };
+
+    $plugin = FilamentChromePlugin::make()
+        ->theme($theme)
+        ->sideNavMode(SideNavMode::Accordion);
+
+    expect($plugin->hasTreeline())->toBeFalse();
+
+    $forced = FilamentChromePlugin::make()
+        ->theme($theme)
+        ->sideNavMode(SideNavMode::Accordion)
+        ->treeline(true);
+
+    expect($forced->hasTreeline())->toBeTrue();
+});
+
+it('inherits SoftFloating Accordion treeline default when theme leaves treeline null', function () {
+    $plugin = FilamentChromePlugin::make()->theme(SoftFloatingTheme::make());
+
+    expect($plugin->getSideNavMode())->toBe(SideNavMode::Accordion)
+        ->and($plugin->hasTreeline())->toBeTrue()
+        ->and(SoftFloatingTheme::make()->defaultTreeline())->toBeNull();
 });

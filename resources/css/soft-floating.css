@@ -1,0 +1,536 @@
+/**
+ * SoftFloatingTheme — Soft Floating / Soft UI chrome.
+ * Scoped to body.fi-chrome-theme-soft-floating / data-fi-chrome-theme=soft-floating.
+ *
+ * Soft silhouette (float cards, radii, elevation) from the HTML mock / dark collage.
+ * Color chrome is primary-first: canvas, active/hover washes, and active text derive
+ * from Filament `--primary-*` (plugin `->primary()`). Mock indigo (#5B5BF0 / #9B9FFF)
+ * remains only as var() fallbacks when primary is unset.
+ *
+ * Do NOT hardcode --fi-chrome-accent on the body. Soft Floating does not paint active
+ * chrome from accent — `--fi-chrome-accent` is for themes that intentionally use it
+ * (e.g. Shamar inset / treeline). Soft Floating treeline / parent icons also follow primary.
+ */
+
+/* Shared non-color chrome (both modes) */
+body.fi-chrome-theme-soft-floating,
+body[data-fi-chrome-theme='soft-floating'] {
+  --fi-chrome-radius: 16px;
+  --fi-chrome-nav-radius: 12px;
+  --fi-chrome-sidebar-radius: 20px;
+  --fi-chrome-border-width: 0px;
+  --sidebar-width: 16rem;
+  --sidebar-collapsed-width: 4.5rem;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* —— Light —— */
+html:not(.dark) body.fi-chrome-theme-soft-floating,
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] {
+  /* Canvas follows primary (warm when branded orange; mock indigo when unset). */
+  --fi-chrome-canvas: color-mix(in srgb, var(--primary-500, #5b5bf0) 7%, #f5f5f6);
+  --fi-chrome-surface: #ffffff;
+  --fi-chrome-stroke: transparent;
+  --fi-chrome-border: transparent;
+  --fi-chrome-text: #1e2340;
+  --fi-chrome-text-inverted: #ffffff;
+  --fi-chrome-text-muted: #6b7194;
+  --fi-chrome-text-label: #8a90b0;
+  --fi-chrome-nav-inactive: #6b7194;
+  /* Active wash/text — primary-first (not accent). */
+  --fi-chrome-nav-active-bg: color-mix(
+    in srgb,
+    var(--primary-500, #5b5bf0) 12%,
+    transparent
+  );
+  --fi-chrome-nav-active-text: var(--primary-600, #4545d8);
+  --fi-chrome-soft-shadow: 0 8px 30px rgba(15, 18, 28, 0.1);
+  --fi-chrome-card-shadow: 0 6px 20px rgba(15, 18, 28, 0.07);
+  --fi-chrome-search-shadow: 0 2px 10px rgba(15, 18, 28, 0.06);
+  --fi-chrome-shell-bg: var(--fi-chrome-canvas);
+  color: var(--fi-chrome-text);
+  background-color: var(--fi-chrome-shell-bg);
+}
+
+/*
+ * —— Dark (Soft Floating collage silhouette) ——
+ * Moodboard docs/moodboards/dark/01-soft-floating.png remains the layout reference;
+ * chroma follows primary (periwinkle fallback when unset). Soft elevation, not Midnight Glass.
+ */
+html.dark body.fi-chrome-theme-soft-floating,
+html.dark body[data-fi-chrome-theme='soft-floating'] {
+  --fi-chrome-canvas: color-mix(in srgb, var(--primary-500, #9b9fff) 10%, #0c0c14);
+  --fi-chrome-surface: #24243a;
+  --fi-chrome-stroke: #3a3a58;
+  --fi-chrome-border: #3a3a58;
+  --fi-chrome-text: #f5f5ff;
+  --fi-chrome-text-inverted: #0e0e1a;
+  --fi-chrome-text-muted: #9a9ab8;
+  --fi-chrome-text-label: #8b8ba8;
+  --fi-chrome-nav-inactive: #8e8eaa;
+  /* Active wash/text — primary-first. */
+  --fi-chrome-nav-active-bg: color-mix(
+    in srgb,
+    var(--primary-500, #9b9fff) 18%,
+    transparent
+  );
+  --fi-chrome-nav-active-text: var(--primary-300, #d8daff);
+  --fi-chrome-soft-shadow:
+    0 10px 36px rgba(8, 8, 16, 0.55),
+    0 0 0 1px color-mix(in srgb, var(--primary-500, #9b9fff) 6%, transparent);
+  --fi-chrome-card-shadow:
+    0 8px 24px rgba(8, 8, 16, 0.42),
+    0 0 0 1px color-mix(in srgb, var(--primary-500, #9b9fff) 4%, transparent);
+  --fi-chrome-search-shadow: 0 2px 12px rgba(8, 8, 16, 0.35);
+  --fi-chrome-shell-bg: var(--fi-chrome-canvas);
+  color: var(--fi-chrome-text);
+  background-color: var(--fi-chrome-shell-bg);
+}
+
+/* Shell canvas */
+body.fi-chrome-theme-soft-floating .fi-layout,
+body.fi-chrome-theme-soft-floating .fi-main,
+body.fi-chrome-theme-soft-floating .fi-main-ctn,
+body[data-fi-chrome-theme='soft-floating'] .fi-layout,
+body[data-fi-chrome-theme='soft-floating'] .fi-main,
+body[data-fi-chrome-theme='soft-floating'] .fi-main-ctn {
+  background-color: var(--fi-chrome-canvas);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/*
+ * Floating sidebar card — soft shadow + large radius (both modes).
+ */
+body.fi-chrome-theme-soft-floating .fi-sidebar,
+body.fi-chrome-theme-soft-floating .fi-sidebar-header,
+body.fi-chrome-theme-soft-floating .fi-sidebar-header-ctn,
+body[data-fi-chrome-theme='soft-floating'] .fi-sidebar,
+body[data-fi-chrome-theme='soft-floating'] .fi-sidebar-header,
+body[data-fi-chrome-theme='soft-floating'] .fi-sidebar-header-ctn {
+  background-color: var(--fi-chrome-surface);
+  color: var(--fi-chrome-text);
+  border-inline-end: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/*
+ * Floating card geometry (all viewports) — float inset + viewport-capped height.
+ * Do NOT set `position: sticky` here. Filament keeps the drawer `fixed` below
+ * `lg` (1024px) so `-translate-x-full` / hamburger open can work. Sticky pin is
+ * gated in the `min-width: 1024px` block below — matching Filament’s `lg:` APIs.
+ * Media queries key off viewport WIDTH, not User-Agent: DevTools “mobile agent”
+ * at ≥1024px still shows the desktop sidebar (narrow the width, e.g. 390px).
+ * Never use height:100% of the document-tall flex parent: that oversizes the
+ * sticky box past the remaining viewport. Keep the Livewire wrapper stretched
+ * (tall sticky CB) and pin with an explicit top that matches the float margin.
+ * Nav (`.fi-sidebar-nav`) remains the independent scroll host.
+ */
+body.fi-chrome-theme-soft-floating .fi-sidebar,
+body[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
+  border-radius: var(--fi-chrome-sidebar-radius);
+  /* Logical inset so RTL floats from the inline-start edge too. */
+  margin-block: 0.75rem;
+  margin-inline: 0.75rem 0;
+  box-shadow: var(--fi-chrome-soft-shadow);
+  overflow: hidden;
+  height: calc(100dvh - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+}
+
+/*
+ * Mobile closed drawer (< lg) — Filament uses --tw-translate-x: -100% / 100% (RTL).
+ * Soft float margin-inline-start (0.75rem) + soft-shadow blur otherwise leave a
+ * white card sliver on the viewport edge. Overshoot translate and drop shadow.
+ * Must stay inside max-width so desktop Soft Floating sticky float is untouched.
+ */
+@media (max-width: 1023.98px) {
+  body.fi-chrome-theme-soft-floating .fi-sidebar:not(.fi-sidebar-open),
+  body[data-fi-chrome-theme='soft-floating'] .fi-sidebar:not(.fi-sidebar-open) {
+    --tw-translate-x: calc(-100% - 0.75rem - 2rem);
+    box-shadow: none;
+  }
+
+  body.fi-chrome-theme-soft-floating .fi-sidebar:not(.fi-sidebar-open):where(:dir(rtl), [dir='rtl'], [dir='rtl'] *),
+  body[data-fi-chrome-theme='soft-floating'] .fi-sidebar:not(.fi-sidebar-open):where(:dir(rtl), [dir='rtl'], [dir='rtl'] *) {
+    --tw-translate-x: calc(100% + 0.75rem + 2rem);
+  }
+
+  body.fi-chrome-theme-soft-floating .fi-sidebar.fi-sidebar-open,
+  body[data-fi-chrome-theme='soft-floating'] .fi-sidebar.fi-sidebar-open {
+    box-shadow: var(--fi-chrome-soft-shadow);
+  }
+}
+
+/* Desktop sticky float — Filament lg (1024px+). Never sticky below lg. */
+@media (min-width: 1024px) {
+  body.fi-chrome-theme-soft-floating .fi-sidebar,
+  body[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
+    position: sticky;
+    top: 0.75rem;
+    height: calc(100dvh - 1.5rem);
+    max-height: calc(100dvh - 1.5rem);
+    overflow: hidden;
+  }
+
+  /*
+   * Flat topbar is --topbar-height; sidebar float margin (0.75rem) sits below it.
+   */
+  body.fi-body-has-topbar.fi-chrome-theme-soft-floating .fi-sidebar,
+  body.fi-body-has-topbar[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
+    top: calc(var(--topbar-height, 4rem) + 0.75rem);
+    height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem);
+    max-height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem);
+  }
+
+  body.fi-chrome-theme-soft-floating .fi-sidebar .fi-sidebar-nav,
+  body.fi-chrome-theme-soft-floating .fi-sidebar .fi-chrome-sidebar-nav-host,
+  body[data-fi-chrome-theme='soft-floating'] .fi-sidebar .fi-sidebar-nav,
+  body[data-fi-chrome-theme='soft-floating'] .fi-sidebar .fi-chrome-sidebar-nav-host {
+    overflow-x: hidden;
+    overflow-y: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+}
+
+body.fi-chrome-theme-soft-floating .fi-sidebar.fi-sidebar-open,
+body[data-fi-chrome-theme='soft-floating'] .fi-sidebar.fi-sidebar-open {
+  box-shadow: var(--fi-chrome-soft-shadow);
+}
+
+/*
+ * Flat topbar — brand, global search, and user menu sit on the normal shell.
+ * Do NOT float / inset / round the whole `.fi-topbar` / `.fi-topbar-ctn`.
+ */
+body.fi-chrome-theme-soft-floating .fi-topbar,
+body.fi-chrome-theme-soft-floating .fi-topbar-ctn,
+body[data-fi-chrome-theme='soft-floating'] .fi-topbar,
+body[data-fi-chrome-theme='soft-floating'] .fi-topbar-ctn {
+  min-height: 4rem;
+  height: 4rem;
+  background-color: transparent;
+  color: var(--fi-chrome-text);
+  border-bottom: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/*
+ * Soft Floating float inset (0.75rem) on the flat topbar — keeps the user menu /
+ * avatar off the viewport edge and aligns the brand column with the floated
+ * sidebar card when chrome sets `.fi-topbar-start` to `--sidebar-width`.
+ * Only pad `.fi-topbar` (not `.fi-topbar-ctn`) so the inset is not doubled.
+ */
+body.fi-chrome-theme-soft-floating .fi-topbar,
+body[data-fi-chrome-theme='soft-floating'] .fi-topbar {
+  padding-block: 0;
+  padding-inline: 0.75rem;
+}
+
+/*
+ * Float ONLY the chrome top navigation cluster (track / chips / More) —
+ * surface + soft shadow + soft pill around the menu, not the full topbar,
+ * and never Filament global search (`.fi-global-search` / `.fi-input-wrp`).
+ * Hide empty shells so APP leaf L1 cannot leave a floated blank pill.
+ */
+body.fi-chrome-theme-soft-floating .fi-topbar .fi-chrome-top-nav:not(:has(.fi-chrome-top-nav__item)),
+body[data-fi-chrome-theme='soft-floating'] .fi-topbar .fi-chrome-top-nav:not(:has(.fi-chrome-top-nav__item)) {
+  display: none;
+}
+
+body.fi-chrome-theme-soft-floating .fi-topbar .fi-chrome-top-nav,
+body[data-fi-chrome-theme='soft-floating'] .fi-topbar .fi-chrome-top-nav {
+  align-self: center;
+  background-color: var(--fi-chrome-surface);
+  border-radius: 999px;
+  box-shadow: var(--fi-chrome-soft-shadow);
+  padding: 0.25rem 0.375rem;
+  min-height: 0;
+  height: auto;
+}
+
+body.fi-chrome-theme-soft-floating .fi-logo,
+body[data-fi-chrome-theme='soft-floating'] .fi-logo {
+  color: var(--fi-chrome-text);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+body.fi-chrome-theme-soft-floating .fi-chrome-nav-group-label,
+body.fi-chrome-theme-soft-floating .fi-chrome-nav-subgroup-label,
+body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-group-label,
+body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-subgroup-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fi-chrome-text-label);
+  opacity: 1;
+}
+
+/*
+ * Soft pill spacing — slightly airier than chrome defaults so rounded nav
+ * rows breathe. L1 sidebar ~0.3125rem; nested trees + TOP panels ~0.25–0.375rem.
+ * Prefer flex gap (not margin-top) so sticky / thin scrollbar stay intact.
+ */
+body.fi-chrome-theme-soft-floating .fi-chrome-sidebar-nav,
+body.fi-chrome-theme-soft-floating .fi-chrome-sidebar-nav.fi-sidebar-nav-groups,
+body[data-fi-chrome-theme='soft-floating'] .fi-chrome-sidebar-nav,
+body[data-fi-chrome-theme='soft-floating'] .fi-chrome-sidebar-nav.fi-sidebar-nav-groups {
+  gap: 0.3125rem;
+  row-gap: 0.3125rem;
+}
+
+body.fi-chrome-theme-soft-floating .fi-chrome-sidebar-nav > :not([hidden]) ~ :not([hidden]),
+body[data-fi-chrome-theme='soft-floating'] .fi-chrome-sidebar-nav > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0;
+}
+
+body.fi-chrome-theme-soft-floating .fi-chrome-top-nav__dropdown-panel,
+body.fi-chrome-theme-soft-floating .fi-chrome-top-nav__more-menu,
+body[data-fi-chrome-theme='soft-floating'] .fi-chrome-top-nav__dropdown-panel,
+body[data-fi-chrome-theme='soft-floating'] .fi-chrome-top-nav__more-menu {
+  gap: 0.375rem;
+  row-gap: 0.375rem;
+}
+
+/* Nav items — soft inactive */
+body.fi-chrome-theme-soft-floating .fi-chrome-nav-item,
+body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item {
+  border-radius: var(--fi-chrome-nav-radius);
+  color: var(--fi-chrome-nav-inactive);
+  font-weight: 500;
+  box-shadow: none;
+  border: 0;
+}
+
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-chrome-nav-item:hover,
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item:hover {
+  background: color-mix(in srgb, var(--primary-500, #5b5bf0) 8%, transparent);
+  color: var(--fi-chrome-text);
+}
+
+html.dark body.fi-chrome-theme-soft-floating .fi-chrome-nav-item:hover,
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item:hover {
+  background: color-mix(in srgb, var(--primary-500, #9b9fff) 14%, transparent);
+  color: var(--fi-chrome-text);
+}
+
+/*
+ * Active leaf — primary wash (light/dark). Prefer box-shadow rings over layout
+ * borders so treeline rail X stays stable.
+ */
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-chrome-nav-item.is-active:not(summary),
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-topbar .fi-chrome-nav-item.is-active,
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item.is-active:not(summary),
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-topbar .fi-chrome-nav-item.is-active {
+  background-color: var(--fi-chrome-nav-active-bg);
+  color: var(--fi-chrome-nav-active-text);
+  border-radius: var(--fi-chrome-nav-radius);
+  font-weight: 500;
+  box-shadow: none;
+  border: 0;
+}
+
+html.dark body.fi-chrome-theme-soft-floating .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+html.dark body.fi-chrome-theme-soft-floating .fi-chrome-nav-item.is-active:not(summary),
+html.dark body.fi-chrome-theme-soft-floating .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+html.dark body.fi-chrome-theme-soft-floating .fi-topbar .fi-chrome-nav-item.is-active,
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item.is-active:not(summary),
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-topbar .fi-chrome-nav-item.is-active {
+  background-color: var(--fi-chrome-nav-active-bg);
+  color: var(--fi-chrome-nav-active-text);
+  border-radius: var(--fi-chrome-nav-radius);
+  font-weight: 500;
+  box-shadow: none;
+  border: 0;
+}
+
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-chrome-nav-item.is-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item.is-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+  color: var(--fi-chrome-nav-active-text);
+}
+
+html.dark body.fi-chrome-theme-soft-floating .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html.dark body.fi-chrome-theme-soft-floating .fi-chrome-nav-item.is-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item.is-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+  color: var(--fi-chrome-nav-active-text);
+}
+
+/* Active parent / group header: no pill — primary icon + treeline */
+body.fi-chrome-theme-soft-floating details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item.fi-chrome-nav-active,
+body[data-fi-chrome-theme='soft-floating'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item.fi-chrome-nav-active {
+  background: transparent;
+  color: var(--fi-chrome-text);
+  box-shadow: none;
+  border: 0;
+}
+
+html:not(.dark) body.fi-chrome-theme-soft-floating details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
+  :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
+  :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+  color: var(--primary-500, #5b5bf0);
+}
+
+html.dark body.fi-chrome-theme-soft-floating details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
+  :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html.dark body[data-fi-chrome-theme='soft-floating'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
+  :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+  color: var(--primary-500, #9b9fff);
+}
+
+body.fi-chrome-theme-soft-floating .fi-chrome-nav-tree,
+body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-tree {
+  display: flex;
+  flex-direction: column;
+  /* Keep airy spacing; chrome.css treeline rails bridge via this variable. */
+  --fi-chrome-nav-tree-row-gap: 0.25rem;
+  gap: var(--fi-chrome-nav-tree-row-gap);
+  row-gap: var(--fi-chrome-nav-tree-row-gap);
+  --fi-chrome-nav-tree-line: color-mix(in srgb, var(--fi-chrome-text-muted) 45%, transparent);
+}
+
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-chrome-nav-tree--active,
+html:not(.dark) body.fi-chrome-theme-soft-floating details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree,
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-tree--active,
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree {
+  --fi-chrome-nav-tree-line: var(--primary-500, #5b5bf0);
+}
+
+html.dark body.fi-chrome-theme-soft-floating .fi-chrome-nav-tree--active,
+html.dark body.fi-chrome-theme-soft-floating details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree,
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-tree--active,
+html.dark body[data-fi-chrome-theme='soft-floating'] details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree {
+  --fi-chrome-nav-tree-line: var(--primary-500, #9b9fff);
+}
+
+/*
+ * Soft Floating global search — float Filament's input WRAPPER only
+ * (surface + soft shadow + pill). Never paint canvas / shadow / pill radius on
+ * the <input>: the magnifying-glass prefix lives outside the input inside
+ * `.fi-input-wrp`, so a filled input reads as a misaligned half-overlay.
+ * Top-nav float stays on `.fi-chrome-top-nav` only — never reuse on search.
+ */
+body.fi-chrome-theme-soft-floating .fi-global-search-field .fi-input-wrp,
+body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field .fi-input-wrp {
+  border-radius: 999px;
+  background-color: var(--fi-chrome-surface);
+  border: 0;
+  /* Replace Filament ring + shadow-sm with one soft elevation. */
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  box-shadow: var(--fi-chrome-search-shadow);
+}
+
+body.fi-chrome-theme-soft-floating .fi-global-search-field .fi-input-wrp:focus-within,
+body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field .fi-input-wrp:focus-within {
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  box-shadow:
+    var(--fi-chrome-search-shadow),
+    0 0 0 2px color-mix(in srgb, var(--primary-500, #5b5bf0) 28%, transparent);
+}
+
+html.dark body.fi-chrome-theme-soft-floating .fi-global-search-field .fi-input-wrp:focus-within,
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field .fi-input-wrp:focus-within {
+  box-shadow:
+    var(--fi-chrome-search-shadow),
+    0 0 0 2px color-mix(in srgb, var(--primary-500, #9b9fff) 36%, transparent);
+}
+
+body.fi-chrome-theme-soft-floating .fi-global-search-field input,
+body.fi-chrome-theme-soft-floating .fi-global-search-field .fi-input,
+body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field input,
+body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field .fi-input {
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--fi-chrome-text);
+}
+
+body.fi-chrome-theme-soft-floating .fi-global-search-field .fi-input-wrp-prefix .fi-icon,
+body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field .fi-input-wrp-prefix .fi-icon {
+  color: var(--fi-chrome-text-muted);
+}
+
+body.fi-chrome-theme-soft-floating .fi-global-search-field input::placeholder,
+body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field input::placeholder {
+  color: var(--fi-chrome-text-label);
+}
+
+html.dark body.fi-chrome-theme-soft-floating .fi-global-search-field input::placeholder,
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field input::placeholder {
+  color: var(--fi-chrome-text-muted);
+}
+
+/* Soft buttons */
+body.fi-chrome-theme-soft-floating .fi-btn,
+body.fi-chrome-theme-soft-floating button.fi-btn,
+body[data-fi-chrome-theme='soft-floating'] .fi-btn,
+body[data-fi-chrome-theme='soft-floating'] button.fi-btn {
+  border-radius: 999px;
+  border: 0;
+  font-weight: 600;
+  box-shadow: var(--fi-chrome-search-shadow);
+}
+
+/* Soft floating cards / sections */
+body.fi-chrome-theme-soft-floating .fi-section,
+body.fi-chrome-theme-soft-floating .fi-wi-stats-overview-stat,
+body.fi-chrome-theme-soft-floating .fi-ta-ctn,
+body.fi-chrome-theme-soft-floating .fi-simple-page,
+body[data-fi-chrome-theme='soft-floating'] .fi-section,
+body[data-fi-chrome-theme='soft-floating'] .fi-wi-stats-overview-stat,
+body[data-fi-chrome-theme='soft-floating'] .fi-ta-ctn,
+body[data-fi-chrome-theme='soft-floating'] .fi-simple-page {
+  border-radius: var(--fi-chrome-radius);
+  border: 0;
+  background-color: var(--fi-chrome-surface);
+  box-shadow: var(--fi-chrome-card-shadow);
+}
+
+body.fi-chrome-theme-soft-floating .fi-wi-stats-overview-stat-label,
+body[data-fi-chrome-theme='soft-floating'] .fi-wi-stats-overview-stat-label {
+  color: var(--fi-chrome-text-label);
+}
+
+body.fi-chrome-theme-soft-floating .fi-badge,
+body[data-fi-chrome-theme='soft-floating'] .fi-badge {
+  border-radius: 999px;
+  border: 0;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-badge,
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-badge {
+  background-color: var(--fi-chrome-nav-active-bg);
+  color: var(--fi-chrome-nav-active-text);
+}
+
+html.dark body.fi-chrome-theme-soft-floating .fi-badge,
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-badge {
+  background-color: var(--fi-chrome-nav-active-bg);
+  color: var(--fi-chrome-nav-active-text);
+}

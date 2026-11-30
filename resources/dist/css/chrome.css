@@ -33,6 +33,22 @@
   body[data-fi-chrome-sidebar-offcanvas='true'] .fi-main {
     margin-inline: auto;
   }
+
+  /*
+   * SIDE / APP / APP_INVERSE (desktop): brand column (`.fi-topbar-start`) matches
+   * Filament `--sidebar-width` so the logo column lines up with the sidebar card.
+   * Skip TOP and offcanvas (no sidebar column). Mobile keeps Filament fluid start.
+   * `data-fi-chrome-nav=inverse` is APP_INVERSE.
+   */
+  body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true']) .fi-topbar-start,
+  body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true']) .fi-topbar-start,
+  body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true']) .fi-topbar-start {
+    width: var(--sidebar-width);
+    max-width: var(--sidebar-width);
+    flex: 0 0 var(--sidebar-width);
+    margin-inline-end: 0;
+    box-sizing: border-box;
+  }
 }
 
 /* Nav item base */
@@ -50,6 +66,18 @@
 
 .fi-chrome-nav-item:hover {
   background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+/*
+ * Autoscroll clearance — leave room below the active item so scrollIntoView
+ * (nearest/center) does not pin it flush at the bottom of Soft Floating /
+ * overflow sidebar scrollports.
+ */
+.fi-sidebar .fi-chrome-nav-item:is(.fi-chrome-nav-active, .is-active, .shamar-nav-active, .fi-active),
+.fi-sidebar .fi-chrome-nav-item[aria-current='page'],
+.fi-sidebar .fi-chrome-nav-item[aria-current='true'] {
+  scroll-margin-top: 0.5rem;
+  scroll-margin-bottom: 2.5rem;
 }
 
 /*
@@ -171,111 +199,169 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   transform: rotate(180deg);
 }
 
-/* Treeline */
+/*
+ * Nested tree container — always present for hierarchy indent.
+ * Rail / tick visuals apply only when treeline is enabled
+ * (`data-fi-chrome-treeline="true"` / `.fi-chrome-nav--treeline` on body/html).
+ */
 .fi-chrome-nav-tree {
-  --fi-chrome-nav-tree-line: color-mix(in srgb, var(--primary-500, #6366f1) 22%, transparent);
   position: relative;
-  margin-inline-start: 0.75rem;
-  padding-inline-start: 0.75rem;
+  /*
+   * Themes may set flex/grid gap for breathing room. Treeline ::after rails
+   * extend by this amount so the vertical line stays continuous through gaps.
+   */
+  --fi-chrome-nav-tree-row-gap: 0px;
+  margin-inline-start: 0.5rem;
+  padding-inline-start: 0.25rem;
   padding-bottom: 0.5rem;
   margin-top: 0.375rem;
   padding-top: 0.125rem;
-  border-left: 1px solid transparent;
-}
-
-.fi-chrome-nav-tree--active,
-.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree {
-  --fi-chrome-nav-tree-line: var(--fi-chrome-accent, var(--primary-600, #4f46e5));
 }
 
 .fi-chrome-nav-tree > .fi-chrome-nav-item,
 .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item {
   position: relative;
+  /* Reserve a transparent border so theme active rings (box-shadow) stay layout-neutral. */
+  box-sizing: border-box;
+}
+
+.fi-chrome-nav-tree > * {
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* Treeline — gated by resolved plugin/theme/SideNavMode setting */
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree {
+  --fi-chrome-nav-tree-line: color-mix(in srgb, var(--primary-500, #6366f1) 22%, transparent);
+  /*
+   * One shared X for the vertical rail and horizontal ticks. Do not mix a
+   * transparent border-left with left:-0.75rem / left:calc(-0.75rem - 1px) —
+   * that dual coordinate system caused 1px jagged steps across siblings
+   * (especially when themes add borders that shift the padding edge).
+   */
+  --fi-chrome-nav-tree-gutter: 0.75rem;
+  --fi-chrome-nav-tree-rail-x: calc(-1 * var(--fi-chrome-nav-tree-gutter));
+  --fi-chrome-nav-tree-tick-width: 0.5rem;
+  /* Shared stroke for vertical rail + horizontal tick (keep L-joint math in sync). */
+  --fi-chrome-nav-tree-line-width: 1px;
+  margin-inline-start: var(--fi-chrome-nav-tree-gutter);
+  padding-inline-start: var(--fi-chrome-nav-tree-gutter);
+}
+
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree--active,
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree--active,
+.fi-chrome-nav--treeline .fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree {
+  --fi-chrome-nav-tree-line: var(--fi-chrome-accent, var(--primary-600, #4f46e5));
 }
 
 /*
  * Horizontal tick into each row. Leaf links are direct children; nested
  * accordion groups (L2+) put .fi-chrome-nav-item on summary inside details —
  * both need the branch from the parent vertical rail.
+ * Use a background stroke (not border-top) so ticks share the same paint path as the rail.
+ * Tick is centered on the row midline: top 50% + margin-top of −½ line-width.
  */
-.fi-chrome-nav-tree > .fi-chrome-nav-item::before,
-.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before {
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-item::before,
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > .fi-chrome-nav-item::before,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before {
   content: '';
   position: absolute;
-  left: -0.75rem;
+  inset-inline-start: var(--fi-chrome-nav-tree-rail-x);
   top: 50%;
-  width: 0.5rem;
-  border-top: 1px solid var(--fi-chrome-nav-tree-line);
+  width: var(--fi-chrome-nav-tree-tick-width);
+  height: var(--fi-chrome-nav-tree-line-width);
+  margin-top: calc(var(--fi-chrome-nav-tree-line-width) / -2);
+  background: var(--fi-chrome-nav-tree-line);
   pointer-events: none;
 }
 
-.fi-chrome-nav-tree > * {
-  position: relative;
-}
-
-.fi-chrome-nav-tree > *::after {
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > *::after,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > *::after {
   content: '';
   position: absolute;
-  left: calc(-0.75rem - 1px);
+  inset-inline-start: var(--fi-chrome-nav-tree-rail-x);
   top: 0;
-  bottom: -0.125rem;
-  width: 1px;
+  /*
+   * Bridge flex/grid row-gap between siblings (Soft Floating airy spacing, etc.).
+   * Fall back to a 0.125rem overlap when no gap is set. Last-child rules below
+   * replace bottom with a capped height so the rail stops at the final L-joint.
+   */
+  bottom: calc(-1 * max(0.125rem, var(--fi-chrome-nav-tree-row-gap, 0px)));
+  width: var(--fi-chrome-nav-tree-line-width);
   background: var(--fi-chrome-nav-tree-line);
   pointer-events: none;
 }
 
 /*
- * Last leaf: stop the vertical rail at the row midline (50% of the link).
+ * Last leaf L-joint: cap the vertical rail at the tick’s bottom edge
+ * (midline + ½ line-width). Using + full line-width overshoots below the tick
+ * and reads as a short T / stem tail. Perfect 90° L shares the corner square.
+ *
  * Last accordion group: details::after's 50% includes nested open trees, so the
  * outer rail would bleed through L3. Suppress details::after and paint the stub
  * on the summary row instead — expanding children must not extend the parent rail.
  */
-.fi-chrome-nav-tree > :last-child::after {
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > :last-child::after,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > :last-child::after {
   bottom: auto;
-  height: calc(50% + 1px);
+  height: calc(50% + (var(--fi-chrome-nav-tree-line-width) / 2));
 }
 
-.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child::after {
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child::after,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child::after {
   content: none;
 }
 
-.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::after {
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::after,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::after {
   content: '';
   position: absolute;
-  left: calc(-0.75rem - 1px);
+  inset-inline-start: var(--fi-chrome-nav-tree-rail-x);
   top: 0;
-  height: calc(50% + 1px);
-  width: 1px;
+  height: calc(50% + (var(--fi-chrome-nav-tree-line-width) / 2));
+  width: var(--fi-chrome-nav-tree-line-width);
   background: var(--fi-chrome-nav-tree-line);
   pointer-events: none;
 }
 
-.fi-chrome-nav-tree > .fi-chrome-nav-item:last-child::before,
-.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::before {
-  left: calc(-0.75rem - 1px);
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-item:last-child::before,
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::before,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > .fi-chrome-nav-item:last-child::before,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::before {
+  inset-inline-start: var(--fi-chrome-nav-tree-rail-x);
   top: 50%;
-  width: calc(0.5rem + 1px);
-  height: 1px;
-  border: 0;
+  width: var(--fi-chrome-nav-tree-tick-width);
+  height: var(--fi-chrome-nav-tree-line-width);
+  margin-top: calc(var(--fi-chrome-nav-tree-line-width) / -2);
   background: var(--fi-chrome-nav-tree-line);
 }
 
-.fi-chrome-nav-group-collapsible > .fi-chrome-nav-tree > :first-child::after {
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-group-collapsible > .fi-chrome-nav-tree > :first-child::after,
+.fi-chrome-nav--treeline .fi-chrome-nav-group-collapsible > .fi-chrome-nav-tree > :first-child::after {
   top: -0.125rem;
 }
 
-.fi-chrome-nav-group-collapsible > .fi-chrome-nav-tree > :first-child:last-child::after {
-  height: calc(50% + 0.125rem + 1px);
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-group-collapsible > .fi-chrome-nav-tree > :first-child:last-child::after,
+.fi-chrome-nav--treeline .fi-chrome-nav-group-collapsible > .fi-chrome-nav-tree > :first-child:last-child::after {
+  height: calc(50% + 0.125rem + (var(--fi-chrome-nav-tree-line-width) / 2));
 }
 
 /* Sole nested group: first-child top nudge applies to the summary stub. */
-.fi-chrome-nav-group-collapsible
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-group-collapsible
+  > .fi-chrome-nav-tree
+  > .fi-chrome-nav-group-collapsible:first-child:last-child
+  > summary.fi-chrome-nav-item::after,
+.fi-chrome-nav--treeline .fi-chrome-nav-group-collapsible
   > .fi-chrome-nav-tree
   > .fi-chrome-nav-group-collapsible:first-child:last-child
   > summary.fi-chrome-nav-item::after {
   top: -0.125rem;
-  height: calc(50% + 0.125rem + 1px);
+  height: calc(50% + 0.125rem + (var(--fi-chrome-nav-tree-line-width) / 2));
 }
+
 
 /* Top "More" overflow stubs */
 .fi-chrome-top-nav {
@@ -287,6 +373,11 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   gap: 0.25rem;
   min-width: 0;
   max-width: 100%;
+}
+
+/* Belt-and-suspenders: never reserve topbar space for an empty L2 strip. */
+.fi-chrome-top-nav:not(:has(.fi-chrome-top-nav__item)) {
+  display: none;
 }
 
 /*
@@ -409,6 +500,18 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   padding: 0.35rem;
 }
 
+/*
+ * L1 rows in TOP dropdowns / More: small vertical gap so hover/active pills
+ * don’t abut. Nested .fi-chrome-nav-tree keeps denser treeline spacing.
+ */
+.fi-chrome-top-nav__dropdown-panel,
+.fi-chrome-top-nav__more-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  row-gap: 0.25rem;
+}
+
 .fi-chrome-top-nav__more[hidden] {
   display: none !important;
 }
@@ -461,6 +564,24 @@ body > .fi-chrome-top-nav__more-menu {
 
 .fi-chrome-top-nav__more-menu .fi-chrome-nav-tree {
   margin-inline-start: 0.35rem;
+}
+
+/*
+ * Desktop sidebar stays viewport-pinned; `.fi-sidebar-nav` is the scroll host.
+ *
+ * Do NOT set `align-self: flex-start` on the Livewire sidebar wrapper — that
+ * shrinks the sticky containing block to the sidebar's own height, so the card
+ * scrolls away with the page once you pass it. Keep the wrapper document-tall
+ * (default flex stretch). Themes must viewport-cap `.fi-sidebar` itself
+ * (height/max-height in dvh), never `height: 100%` of the tall parent.
+ */
+@media (min-width: 1024px) {
+  .fi-sidebar .fi-sidebar-nav,
+  .fi-sidebar .fi-chrome-sidebar-nav-host {
+    overflow-x: hidden;
+    overflow-y: auto;
+    min-height: 0;
+  }
 }
 
 /*

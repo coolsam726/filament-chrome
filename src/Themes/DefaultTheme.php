@@ -8,6 +8,8 @@ use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
 
 /**
  * Stock Filament Chrome theme — Filament-like active nav (gray wash + primary).
+ *
+ * No preferred navigation layout (null defaults) — package App + Accordion apply.
  */
 class DefaultTheme implements ChromeTheme
 {

@@ -40,6 +40,21 @@ it('hides offcanvas sidebar without breaking fi-main mx-auto centering', functio
         ->and($css)->toContain('width: 100%');
 });
 
+it('sizes desktop topbar-start to sidebar width for SIDE APP and APP_INVERSE', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain("data-fi-chrome-nav='side'")
+        ->and($css)->toContain("data-fi-chrome-nav='app'")
+        ->and($css)->toContain("data-fi-chrome-nav='inverse'")
+        ->and($css)->toContain('.fi-topbar-start')
+        ->and($css)->toContain('width: var(--sidebar-width)')
+        ->and($css)->toContain('flex: 0 0 var(--sidebar-width)')
+        ->and($css)->toContain("not([data-fi-chrome-sidebar-offcanvas='true']) .fi-topbar-start")
+        // TOP mode must not get a forced brand column width.
+        ->and($css)->not->toContain("data-fi-chrome-nav='top']:not([data-fi-chrome-sidebar-offcanvas='true']) .fi-topbar-start");
+});
+
 it('keeps source and dist chrome.css in sync for icon sizing', function () {
     $source = file_get_contents(__DIR__ . '/../../resources/css/chrome.css');
     $dist = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
@@ -60,14 +75,20 @@ it('styles Default theme active nav like Filament stock (wash + primary)', funct
         ->and($css)->toContain('color: var(--primary-600, #4f46e5)');
 });
 
-it('does not put Default active wash rules into Shamar or Harbor packs', function () {
+it('does not put Default active wash rules into theme packs', function () {
     $shamar = file_get_contents(__DIR__ . '/../../resources/dist/css/shamar.css');
     $harbor = file_get_contents(__DIR__ . '/../../resources/dist/css/harbor.css');
+    $obsidian = file_get_contents(__DIR__ . '/../../resources/dist/css/obsidian.css');
+    $softFloating = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-floating.css');
 
     expect($shamar)->not->toContain("data-fi-chrome-theme='default'")
         ->and($shamar)->toContain('background-color: var(--primary-500, #f1511b)')
         ->and($harbor)->not->toContain("data-fi-chrome-theme='default'")
-        ->and($harbor)->toContain('background-color: var(--primary-500, #0f6e6e)');
+        ->and($harbor)->toContain('background-color: var(--primary-500, #0f6e6e)')
+        ->and($obsidian)->not->toContain("data-fi-chrome-theme='default'")
+        ->and($obsidian)->toContain('background-color: rgba(255, 255, 255, 0.06)')
+        ->and($softFloating)->not->toContain("data-fi-chrome-theme='default'")
+        ->and($softFloating)->toContain('background-color: var(--fi-chrome-nav-active-bg)');
 });
 
 it('keeps source and dist harbor.css in sync', function () {
@@ -168,12 +189,315 @@ it('uses a thin hover/focus sidebar scrollbar', function () {
         ->and($css)->toContain(':focus-within::-webkit-scrollbar-thumb');
 });
 
+it('keeps the desktop sidebar viewport-pinned with an independently scrollable nav', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        // Wrapper must stay document-tall (flex stretch); flex-start on it kills sticky.
+        ->and($css)->not->toContain('div:has(> .fi-sidebar.fi-main-sidebar)')
+        ->and($css)->not->toMatch(
+            '/\.fi-layout\s*>\s*div:has\(>\s*\.fi-sidebar\.fi-main-sidebar\)\s*\{[^}]*align-self:\s*flex-start/'
+        )
+        ->and($css)->toContain('.fi-sidebar .fi-sidebar-nav')
+        ->and($css)->toContain('overflow-y: auto')
+        ->and($css)->toContain('min-height: 0');
+});
+
 it('styles TOP dropdown panels for nested accordion subnav', function () {
     $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
 
     expect($css)->toBeString()
         ->and($css)->toContain('.fi-chrome-top-nav__dropdown-panel')
-        ->and($css)->toContain('max-height: min(24rem, calc(100vh - 5rem))');
+        ->and($css)->toContain('max-height: min(24rem, calc(100vh - 5rem))')
+        // L1 pills in dropdown + More get a small row gap; nested trees stay denser.
+        ->and($css)->toMatch(
+            '/\.fi-chrome-top-nav__dropdown-panel,\s*\.fi-chrome-top-nav__more-menu\s*\{[^}]*row-gap:\s*0\.25rem;/s'
+        );
+});
+
+it('draws horizontal treeline branches for nested accordion group rows', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        // Treeline visuals gated by data attribute / body class.
+        ->and($css)->toContain("[data-fi-chrome-treeline='true']")
+        ->and($css)->toContain('.fi-chrome-nav--treeline')
+        // Leaf ticks remain (scoped).
+        ->and($css)->toContain('.fi-chrome-nav-tree > .fi-chrome-nav-item::before')
+        // L2+ group rows: summary sits inside details, not as a direct tree child.
+        ->and($css)->toContain(
+            '.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before'
+        )
+        ->and($css)->toContain(
+            '.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::before'
+        )
+        // Vertical rail still paints on every direct tree child (details + links).
+        ->and($css)->toContain('.fi-chrome-nav-tree > *::after')
+        // Ticks use a 1px background (same paint path as the rail), not border-top.
+        ->and($css)->toContain('background: var(--fi-chrome-nav-tree-line)');
+});
+
+it('bridges treeline vertical rails through flex row-gap between nav items', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('--fi-chrome-nav-tree-row-gap: 0px')
+        // Soft Floating (and others) set the gap var; rails extend by max(0.125rem, gap).
+        ->and($css)->toContain('bottom: calc(-1 * max(0.125rem, var(--fi-chrome-nav-tree-row-gap, 0px)))')
+        // Must not rely on a fixed -0.125rem alone (breaks when themes add airy gap).
+        ->and($css)->not->toMatch(
+            '/\.fi-chrome-nav-tree > \*::after[^{]*\{[^}]*bottom:\s*-0\.125rem;/s'
+        );
+});
+
+it('caps the outer vertical rail at the last L2 summary when nested L3 is open', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        // Last accordion group must not use details::after (50% of open nested content).
+        ->and($css)->toContain('.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child::after')
+        ->and($css)->toContain('content: none')
+        // Stub is painted on the summary row so height tracks the L2 branch only.
+        ->and($css)->toContain(
+            '.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::after'
+        )
+        // Sole nested group keeps the first-child top nudge on the summary stub.
+        ->and($css)->toContain(
+            '.fi-chrome-nav-group-collapsible:first-child:last-child'
+        )
+        ->and($css)->toContain('height: calc(50% + 0.125rem + (var(--fi-chrome-nav-tree-line-width) / 2))');
+});
+
+it('caps last-child treeline L-joint at tick bottom with no stem overhang', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('--fi-chrome-nav-tree-line-width: 1px')
+        // Vertical rail + horizontal tick share stroke width.
+        ->and($css)->toContain('width: var(--fi-chrome-nav-tree-line-width)')
+        ->and($css)->toContain('height: var(--fi-chrome-nav-tree-line-width)')
+        ->and($css)->toContain('margin-top: calc(var(--fi-chrome-nav-tree-line-width) / -2)')
+        // Last-item stem ends at midline + ½ thickness (tick bottom) — not + full thickness (T-tail).
+        ->and($css)->toContain('height: calc(50% + (var(--fi-chrome-nav-tree-line-width) / 2))')
+        ->and($css)->not->toContain('height: calc(50% + 1px)')
+        ->and($css)->not->toContain('height: calc(50% + 0.125rem + 1px)');
+});
+
+it('keeps treeline rail and ticks on one shared X (no jagged sibling offset)', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('--fi-chrome-nav-tree-rail-x: calc(-1 * var(--fi-chrome-nav-tree-gutter))')
+        ->and($css)->toContain('inset-inline-start: var(--fi-chrome-nav-tree-rail-x)')
+        // Dual-coordinate left/-1px border hack must not return.
+        ->and($css)->not->toContain('border-left: 1px solid transparent')
+        ->and($css)->not->toContain('left: calc(-0.75rem - 1px)')
+        ->and($css)->not->toContain('left: -0.75rem');
+});
+
+it('keeps nested tree indent without rails when treeline is off', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        // Ungated nest container still provides hierarchy indent.
+        ->and($css)->toMatch('/\.fi-chrome-nav-tree\s*\{[^}]*margin-inline-start:\s*0\.5rem/s')
+        // Rail gutters only under the treeline gate.
+        ->and($css)->toMatch(
+            "/\[data-fi-chrome-treeline='true'\][^{]*\.fi-chrome-nav-tree[^{]*\{[^}]*--fi-chrome-nav-tree-gutter:\s*0\.75rem/s"
+        );
+});
+
+it('keeps source and dist obsidian.css in sync', function () {
+    $source = file_get_contents(__DIR__ . '/../../resources/css/obsidian.css');
+    $dist = file_get_contents(__DIR__ . '/../../resources/dist/css/obsidian.css');
+
+    expect($dist)->toBe($source);
+});
+
+it('scopes Obsidian dark JSON tokens under html.dark and ships a light twin', function () {
+    $obsidian = file_get_contents(__DIR__ . '/../../resources/dist/css/obsidian.css');
+
+    expect($obsidian)->toBeString()
+        ->and($obsidian)->toContain('body.fi-chrome-theme-obsidian')
+        ->and($obsidian)->toContain("body[data-fi-chrome-theme='obsidian']")
+        // Dark JSON tokens must be dark-scoped (not bare body-only).
+        ->and($obsidian)->toContain('html.dark body.fi-chrome-theme-obsidian')
+        ->and($obsidian)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-canvas:\s*#0a0a0c/s')
+        ->and($obsidian)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-surface:\s*#111115/s')
+        ->and($obsidian)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-border:\s*#1f1f26/s')
+        ->and($obsidian)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-text:\s*#f4f4f6/s')
+        // Light twin is designed, not bare Filament defaults.
+        ->and($obsidian)->toContain('html:not(.dark) body.fi-chrome-theme-obsidian')
+        ->and($obsidian)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-canvas:\s*#f7f7f8/s')
+        ->and($obsidian)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-surface:\s*#ffffff/s')
+        // Light active wash follows branding (indigo only as var fallback).
+        ->and($obsidian)->toContain(
+            'background-color: color-mix(in srgb, var(--fi-chrome-accent, var(--primary-500, #6366f1)) 8%, transparent)'
+        )
+        ->and($obsidian)->not->toContain('background-color: rgba(99, 102, 241, 0.08)')
+        ->and($obsidian)->toContain('background-color: rgba(255, 255, 255, 0.06)')
+        // Active ring must not use layout border (shifts treeline padding edge).
+        ->and($obsidian)->toContain('box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08)')
+        ->and($obsidian)->not->toContain('border: 1px solid rgba(255, 255, 255, 0.08)')
+        ->and($obsidian)->toContain('--fi-chrome-nav-tree-line: var(--fi-chrome-accent, #6366f1)')
+        ->and($obsidian)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#6366f1/is')
+        ->and($obsidian)->not->toContain('background-color: var(--primary-500');
+});
+
+it('uses primary tokens for Soft Floating canvas and active wash (not accent)', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-floating.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('--fi-chrome-canvas: color-mix(in srgb, var(--primary-500, #5b5bf0) 7%, #f5f5f6)')
+        ->and($css)->toContain('--fi-chrome-canvas: color-mix(in srgb, var(--primary-500, #9b9fff) 10%, #0c0c14)')
+        ->and($css)->toMatch('/color-mix\(\s*in srgb,\s*var\(--primary-500, #5b5bf0\) 12%,/s')
+        ->and($css)->toMatch('/color-mix\(\s*in srgb,\s*var\(--primary-500, #9b9fff\) 18%,/s')
+        ->and($css)->toContain('--fi-chrome-nav-active-text: var(--primary-600, #4545d8)')
+        ->and($css)->toContain('--fi-chrome-nav-active-text: var(--primary-300, #d8daff)')
+        ->and($css)->toContain('color: var(--primary-500, #5b5bf0)')
+        ->and($css)->toContain('--fi-chrome-nav-tree-line: var(--primary-500, #5b5bf0)')
+        ->and($css)->not->toContain('var(--fi-chrome-accent, var(--primary-500')
+        ->and($css)->not->toMatch('/--fi-chrome-nav-tree-line:\s*var\(--fi-chrome-accent/')
+        ->and($css)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#5b5bf0/is')
+        ->and($css)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#9b9fff/is')
+        ->and($css)->not->toMatch('/--fi-chrome-canvas:\s*#eef0f7/i')
+        ->and($css)->not->toMatch('/--fi-chrome-nav-active-bg:\s*#ececfe/i')
+        ->and($css)->not->toMatch('/--fi-chrome-nav-active-bg:\s*#353568/i');
+});
+
+it('keeps source and dist soft-floating.css in sync', function () {
+    $source = file_get_contents(__DIR__ . '/../../resources/css/soft-floating.css');
+    $dist = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-floating.css');
+
+    expect($dist)->toBe($source);
+});
+
+it('gates Soft Floating sticky float at lg and closed-drawer overshoot below lg', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-floating.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('@media (max-width: 1023.98px)')
+        ->and($css)->toContain('@media (min-width: 1024px)')
+        // Sticky desktop float must not leak outside the lg media block.
+        ->and($css)->toMatch(
+            '/@media \(min-width:\s*1024px\)\s*\{[^}]*\.fi-sidebar[^}]*position:\s*sticky/s'
+        )
+        ->and($css)->not->toMatch(
+            '/^[^@]*\.fi-sidebar[^{]*\{[^}]*position:\s*sticky/s'
+        )
+        // Closed-drawer overshoot stays mobile-only so desktop sticky float is untouched.
+        ->and($css)->toMatch(
+            '/@media \(max-width:\s*1023\.98px\)\s*\{[^}]*\.fi-sidebar:not\(\.fi-sidebar-open\)[^}]*--tw-translate-x:\s*calc\(-100% - 0\.75rem - 2rem\)/s'
+        )
+        ->and($css)->toMatch(
+            '/@media \(max-width:\s*1023\.98px\)\s*\{[\s\S]*?--tw-translate-x:\s*calc\(100% \+ 0\.75rem \+ 2rem\)/s'
+        )
+        // Unguarded float geometry must not force sticky (Filament fixed drawer below lg).
+        ->and($css)->toContain('margin-inline: 0.75rem 0')
+        ->and($css)->toContain('height: calc(100dvh - 1.5rem)');
+});
+
+it('scopes Soft Floating light mock under html:not(.dark) and Soft Floating dark panel under html.dark', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-floating.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('body.fi-chrome-theme-soft-floating')
+        ->and($css)->toContain("body[data-fi-chrome-theme='soft-floating']")
+        ->and($css)->toContain('html:not(.dark) body.fi-chrome-theme-soft-floating')
+        ->and($css)->toContain('--fi-chrome-canvas: color-mix(in srgb, var(--primary-500, #5b5bf0) 7%, #f5f5f6)')
+        ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-surface:\s*#ffffff/s')
+        ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-text:\s*#1e2340/s')
+        // Canvas + active wash/text derive from primary (mock hex only as fallbacks).
+        ->and($css)->toContain('var(--primary-500, #5b5bf0)')
+        ->and($css)->toContain('--fi-chrome-nav-active-text: var(--primary-600, #4545d8)')
+        ->and($css)->toContain('--fi-chrome-soft-shadow: 0 8px 30px rgba(15, 18, 28, 0.1)')
+        ->and($css)->toContain('--fi-chrome-card-shadow: 0 6px 20px rgba(15, 18, 28, 0.07)')
+        ->and($css)->toContain('--fi-chrome-radius: 16px')
+        ->and($css)->toContain('--fi-chrome-nav-radius: 12px')
+        ->and($css)->toContain('--fi-chrome-sidebar-radius: 20px')
+        ->and($css)->toContain('html.dark body.fi-chrome-theme-soft-floating')
+        ->and($css)->toContain('--fi-chrome-canvas: color-mix(in srgb, var(--primary-500, #9b9fff) 10%, #0c0c14)')
+        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-surface:\s*#24243a/s')
+        ->and($css)->toContain('var(--primary-500, #9b9fff)')
+        ->and($css)->toContain('--fi-chrome-nav-active-text: var(--primary-300, #d8daff)')
+        ->and($css)->toContain('#9b9fff')
+        ->and($css)->not->toMatch('/--fi-chrome-canvas:\s*#eef0f7/i')
+        ->and($css)->not->toContain('var(--fi-chrome-accent, var(--primary-500')
+        ->and($css)->toContain('background-color: var(--fi-chrome-nav-active-bg)')
+        ->and($css)->toContain('color: var(--fi-chrome-nav-active-text)')
+        ->and($css)->not->toMatch('/--fi-chrome-nav-active-bg:\s*#ececfe/i')
+        ->and($css)->not->toMatch('/--fi-chrome-nav-active-bg:\s*#353568/i')
+        ->and($css)->not->toMatch('/--fi-chrome-nav-active-text:\s*#4545d8/i')
+        ->and($css)->not->toMatch('/--fi-chrome-nav-active-text:\s*#d8daff/i')
+        ->and($css)->toContain('min-height: 4rem')
+        ->and($css)->toContain('font-family: Inter')
+        // Floating sidebar card must be viewport-capped sticky (not height:100% of a tall parent).
+        ->and($css)->toContain('position: sticky')
+        ->and($css)->toContain('top: 0.75rem')
+        // Flat topbar + float margin before sidebar card (not floating-topbar inset).
+        ->and($css)->toContain('top: calc(var(--topbar-height, 4rem) + 0.75rem)')
+        ->and($css)->toContain('height: calc(100dvh - 1.5rem)')
+        ->and($css)->toContain('max-height: calc(100dvh - 1.5rem)')
+        ->and($css)->toContain('height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem)')
+        ->and($css)->toContain('overflow: hidden')
+        ->and($css)->toContain('overflow-y: auto')
+        // Flat topbar; float only the chrome top-nav cluster.
+        ->and($css)->toContain('.fi-topbar-ctn')
+        ->and($css)->not->toContain('padding: 0.75rem 0.75rem 0')
+        // Soft Floating topbar inline inset (avatar / brand breathing room).
+        ->and($css)->toMatch(
+            '/\.fi-topbar,\s*body[^{]*\.fi-topbar\s*\{[^}]*padding-inline:\s*0\.75rem/s'
+        )
+        ->and($css)->toMatch(
+            '/\.fi-topbar,\s*body[^{]*\.fi-topbar-ctn,\s*body[^{]*\.fi-topbar,\s*body[^{]*\.fi-topbar-ctn\s*\{[^}]*background-color:\s*transparent/s'
+        )
+        ->and($css)->toContain('.fi-topbar .fi-chrome-top-nav:not(:has(.fi-chrome-top-nav__item))')
+        ->and($css)->toMatch(
+            '/\.fi-topbar\s+\.fi-chrome-top-nav,\s*body[^{]*\.fi-topbar\s+\.fi-chrome-top-nav\s*\{[^}]*background-color:\s*var\(--fi-chrome-surface\)/s'
+        )
+        ->and($css)->toMatch(
+            '/\.fi-topbar\s+\.fi-chrome-top-nav,\s*body[^{]*\.fi-topbar\s+\.fi-chrome-top-nav\s*\{[^}]*border-radius:\s*999px/s'
+        )
+        // Global search: float the input WRAPPER (surface), keep <input> transparent.
+        ->and($css)->toMatch(
+            '/\.fi-global-search-field\s+\.fi-input-wrp,\s*body[^{]*\.fi-global-search-field\s+\.fi-input-wrp\s*\{[^}]*background-color:\s*var\(--fi-chrome-surface\)/s'
+        )
+        ->and($css)->toMatch(
+            '/\.fi-global-search-field\s+\.fi-input-wrp,\s*body[^{]*\.fi-global-search-field\s+\.fi-input-wrp\s*\{[^}]*border-radius:\s*999px/s'
+        )
+        ->and($css)->toMatch(
+            '/\.fi-global-search-field\s+input,\s*body[^{]*\.fi-global-search-field\s+\.fi-input,\s*body[^{]*\.fi-global-search-field\s+input,\s*body[^{]*\.fi-global-search-field\s+\.fi-input\s*\{[^}]*background-color:\s*transparent/s'
+        )
+        ->and($css)->not->toMatch(
+            '/\.fi-global-search-field\s+input[^{]*\{[^}]*background-color:\s*var\(--fi-chrome-canvas\)/s'
+        )
+        ->and($css)->not->toMatch(
+            '/\.fi-topbar\s+input[^{]*\{[^}]*background-color:\s*var\(--fi-chrome-canvas\)/s'
+        )
+        // Mobile closed sidebar: overshoot Filament -100% by float inset + shadow blur.
+        ->and($css)->toContain('--tw-translate-x: calc(-100% - 0.75rem - 2rem)')
+        ->and($css)->toContain('--tw-translate-x: calc(100% + 0.75rem + 2rem)')
+        ->and($css)->toMatch(
+            '/\.fi-sidebar:not\(\.fi-sidebar-open\)[^{]*\{[^}]*box-shadow:\s*none/s'
+        )
+        ->and($css)->toContain('margin-inline: 0.75rem 0')
+        ->and($css)->not->toContain('height: calc(100% - 1.5rem)')
+        ->and($css)->not->toContain('#ff4d00')
+        ->and($css)->not->toContain('#FF4D00')
+        ->and($css)->not->toContain('JetBrains Mono')
+        ->and($css)->not->toContain('--fi-chrome-hard-shadow')
+        ->and($css)->not->toContain('neo-brutalist')
+        ->and($css)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#5b5bf0/is')
+        // Soft Floating nav item spacing (L1 + nested + TOP panels).
+        ->and($css)->toContain('gap: 0.3125rem')
+        ->and($css)->toContain('row-gap: 0.3125rem')
+        ->and($css)->toMatch(
+            '/\.fi-chrome-top-nav__dropdown-panel,[^{]*\.fi-chrome-top-nav__more-menu[^{]*\{[^}]*gap:\s*0\.375rem/s'
+        )
+        ->and($css)->toContain('--fi-chrome-nav-tree-row-gap: 0.25rem')
+        ->and($css)->toMatch(
+            '/\.fi-chrome-nav-tree\s*\{[^}]*gap:\s*var\(--fi-chrome-nav-tree-row-gap\)/s'
+        );
 });
 
 it('draws horizontal treeline branches for nested accordion group rows', function () {
