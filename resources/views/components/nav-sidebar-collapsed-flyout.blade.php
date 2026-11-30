@@ -64,14 +64,16 @@
             {{ $item->displayLabel() }}
         </div>
 
-        <x-filament-chrome::nav-tree-items
-            :items="$item->children"
-            :item-class="$itemClass"
-            :item-active-class="$itemActiveClass"
-            :group-active-class="$groupActiveClass"
-            :use-accordion="true"
-            :show-icons="true"
-            :collapsed-rail="false"
-        />
+        <ul class="fi-chrome-nav-list">
+            <x-filament-chrome::nav-tree-items
+                :items="$item->children"
+                :item-class="$itemClass"
+                :item-active-class="$itemActiveClass"
+                :group-active-class="$groupActiveClass"
+                :use-accordion="true"
+                :show-icons="true"
+                :collapsed-rail="false"
+            />
+        </ul>
     </div>
 </x-filament::dropdown>

@@ -220,14 +220,14 @@
 }
 
 /*
- * Stock Filament class parity. Chrome nav markup also carries Filament's own
- * hooks (fi-sidebar-item, fi-sidebar-item-btn, fi-sidebar-group, fi-active,
- * fi-topbar-item, …) so third-party plugin selectors keep matching. Filament
- * paints those classes inside `@layer components`; these unlayered `:where()`
- * resets beat any layered rule yet add zero specificity, so every chrome and
- * theme-pack rule below still wins.
+ * Stock Filament class parity. Chrome nav markup carries Filament's own hooks
+ * in stock nesting (`li.fi-sidebar-item > a.fi-sidebar-item-btn`, group wrappers,
+ * topbar items) so third-party plugin selectors — including child combinators —
+ * keep matching. Filament paints those classes inside `@layer components`; these
+ * unlayered `:where()` resets beat any layered rule yet add zero specificity,
+ * so every chrome and theme-pack rule below still wins.
  */
-:where(.fi-chrome-nav-item):where(.fi-sidebar-item, .fi-sidebar-item-btn, .fi-sidebar-group-btn, .fi-topbar-item, .fi-topbar-item-btn) {
+:where(.fi-chrome-nav-item):where(.fi-sidebar-item-btn, .fi-sidebar-group-btn, .fi-topbar-item-btn) {
   flex-direction: row;
   justify-content: flex-start;
   background-color: transparent;
@@ -235,7 +235,14 @@
   outline-offset: revert;
 }
 
-:where(.fi-chrome-nav-group-collapsible, .fi-chrome-nav-group, .fi-chrome-nav-tree):where(.fi-sidebar-group, .fi-sidebar-item, .fi-sidebar-group-items, .fi-sidebar-sub-group-items) {
+:where(
+  .fi-chrome-nav-group-collapsible,
+  .fi-chrome-nav-group,
+  .fi-chrome-nav-tree,
+  li.fi-sidebar-item,
+  li.fi-sidebar-group,
+  li.fi-topbar-item
+):where(.fi-sidebar-group, .fi-sidebar-item, .fi-sidebar-group-items, .fi-sidebar-sub-group-items, .fi-topbar-item) {
   display: block;
 }
 
@@ -373,6 +380,27 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
 }
 
 /*
+ * Stock-like list shells. `display: contents` lets L1 <li> rows participate in
+ * the parent nav / panel flex gap without an extra wrapper box.
+ */
+.fi-chrome-nav-list,
+.fi-chrome-nav-tree,
+.fi-chrome-top-nav__items {
+  list-style: none;
+}
+
+.fi-chrome-nav-list {
+  margin: 0;
+  padding: 0;
+}
+
+.fi-chrome-sidebar-nav > .fi-chrome-nav-list,
+.fi-chrome-top-nav__dropdown-panel > .fi-chrome-nav-list,
+.fi-chrome-sidebar-collapsed-panel > .fi-chrome-nav-list {
+  display: contents;
+}
+
+/*
  * Filament's `.fi-sidebar-nav-groups` applies gap-y-7 (~1.75rem) between stock
  * groups. Chrome reuses that class on the nav root, so override to compact L1
  * density (Shamar/Savannabits). Prefer flex gap over sibling margins so theme
@@ -440,8 +468,8 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   padding-top: 0.125rem;
 }
 
-.fi-chrome-nav-tree > .fi-chrome-nav-item,
-.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item {
+.fi-chrome-nav-tree > li > .fi-chrome-nav-item,
+.fi-chrome-nav-tree > li > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item {
   position: relative;
   /* Reserve a transparent border so theme active rings (box-shadow) stay layout-neutral. */
   box-sizing: border-box;
@@ -479,16 +507,16 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
 }
 
 /*
- * Horizontal tick into each row. Leaf links are direct children; nested
+ * Horizontal tick into each row. Leaves are `li > a.fi-chrome-nav-item`; nested
  * accordion groups (L2+) put .fi-chrome-nav-item on summary inside details —
  * both need the branch from the parent vertical rail.
  * Use a background stroke (not border-top) so ticks share the same paint path as the rail.
  * Tick is centered on the row midline: top 50% + margin-top of −½ line-width.
  */
-[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-item::before,
-[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before,
-.fi-chrome-nav--treeline .fi-chrome-nav-tree > .fi-chrome-nav-item::before,
-.fi-chrome-nav--treeline .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before {
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > li > .fi-chrome-nav-item::before,
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > li > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > li > .fi-chrome-nav-item::before,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > li > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before {
   content: '';
   position: absolute;
   inset-inline-start: var(--fi-chrome-nav-tree-rail-x);
@@ -522,9 +550,10 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
  * (midline + ½ line-width). Using + full line-width overshoots below the tick
  * and reads as a short T / stem tail. Perfect 90° L shares the corner square.
  *
- * Last accordion group: details::after's 50% includes nested open trees, so the
- * outer rail would bleed through L3. Suppress details::after and paint the stub
- * on the summary row instead — expanding children must not extend the parent rail.
+ * Last accordion group: the list-item ::after's 50% includes nested open trees,
+ * so the outer rail would bleed through L3. Suppress the li rail and paint the
+ * stub on the summary row instead — expanding children must not extend the
+ * parent rail.
  */
 [data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > :last-child::after,
 .fi-chrome-nav--treeline .fi-chrome-nav-tree > :last-child::after {
@@ -532,13 +561,13 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   height: calc(50% + (var(--fi-chrome-nav-tree-line-width) / 2));
 }
 
-[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child::after,
-.fi-chrome-nav--treeline .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child::after {
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > li:last-child:has(> .fi-chrome-nav-group-collapsible)::after,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > li:last-child:has(> .fi-chrome-nav-group-collapsible)::after {
   content: none;
 }
 
-[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::after,
-.fi-chrome-nav--treeline .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::after {
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > li:last-child > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::after,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > li:last-child > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::after {
   content: '';
   position: absolute;
   inset-inline-start: var(--fi-chrome-nav-tree-rail-x);
@@ -549,10 +578,10 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   pointer-events: none;
 }
 
-[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-item:last-child::before,
-[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::before,
-.fi-chrome-nav--treeline .fi-chrome-nav-tree > .fi-chrome-nav-item:last-child::before,
-.fi-chrome-nav--treeline .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::before {
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > li:last-child > .fi-chrome-nav-item::before,
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > li:last-child > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > li:last-child > .fi-chrome-nav-item::before,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > li:last-child > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before {
   inset-inline-start: var(--fi-chrome-nav-tree-rail-x);
   top: 50%;
   width: var(--fi-chrome-nav-tree-tick-width);
@@ -574,11 +603,13 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
 /* Sole nested group: first-child top nudge applies to the summary stub. */
 [data-fi-chrome-treeline='true'] .fi-chrome-nav-group-collapsible
   > .fi-chrome-nav-tree
-  > .fi-chrome-nav-group-collapsible:first-child:last-child
+  > li:first-child:last-child
+  > .fi-chrome-nav-group-collapsible
   > summary.fi-chrome-nav-item::after,
 .fi-chrome-nav--treeline .fi-chrome-nav-group-collapsible
   > .fi-chrome-nav-tree
-  > .fi-chrome-nav-group-collapsible:first-child:last-child
+  > li:first-child:last-child
+  > .fi-chrome-nav-group-collapsible
   > summary.fi-chrome-nav-item::after {
   top: -0.125rem;
   height: calc(50% + 0.125rem + (var(--fi-chrome-nav-tree-line-width) / 2));

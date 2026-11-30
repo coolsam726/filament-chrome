@@ -19,7 +19,7 @@ use Illuminate\Support\HtmlString;
 function renderTreeItems(array $items, array $props = []): string
 {
     return Blade::render(
-        '<x-filament-chrome::nav-tree-items :items="$items" :use-accordion="$useAccordion" />',
+        '<ul class="fi-chrome-nav-list"><x-filament-chrome::nav-tree-items :items="$items" :use-accordion="$useAccordion" /></ul>',
         ['items' => $items, 'useAccordion' => $props['useAccordion'] ?? false],
     );
 }
@@ -180,13 +180,13 @@ it('falls back to href="#" for URL-less leaves', function () {
     expect(renderTreeItems([new MenuItem('Placeholder')]))->toContain('href="#"');
 });
 
-it('merges item extraAttributes onto chrome links', function () {
+it('merges item extraAttributes onto chrome list items', function () {
     $html = renderTreeItems([
         new MenuItem('Orders', '/admin/orders', extraAttributes: ['data-plugin' => 'orders', 'class' => 'plugin-orders']),
     ]);
 
     expect($html)->toContain('data-plugin="orders"')
-        ->and($html)->toMatch('/class="[^"]*fi-chrome-nav-item[^"]*plugin-orders[^"]*"/');
+        ->and($html)->toMatch('/<li[^>]*class="[^"]*fi-sidebar-item[^"]*plugin-orders[^"]*"/');
 });
 
 it('applies group sidebar and topbar extra attributes to their own wrappers', function () {
@@ -213,7 +213,30 @@ it('emits stock Filament sidebar classes and aria-current on active leaves', fun
         ->and($html)->toContain('fi-sidebar-item-label')
         ->and($html)->toContain('aria-current="page"')
         ->and(substr_count($html, 'aria-current="page"'))->toBe(1)
-        ->and($html)->toMatch('/<a[^>]*aria-current="page"[^>]*class="[^"]*\bfi-active\b/s');
+        ->and($html)->toMatch('/<li[^>]*class="[^"]*\bfi-sidebar-item\b[^"]*\bfi-active\b/s')
+        ->and($html)->toMatch('/<a[^>]*aria-current="page"[^>]*class="[^"]*\bfi-sidebar-item-btn\b/s');
+});
+
+it('wraps sidebar leaves so .fi-sidebar-item > .fi-sidebar-item-btn matches', function () {
+    $html = renderTreeItems([
+        new MenuItem('Orders', '/admin/orders', isActive: true),
+    ]);
+
+    expect($html)->toMatch(
+        '/<li[^>]*class="[^"]*\bfi-sidebar-item\b[^"]*"[^>]*>\s*<a[^>]*class="[^"]*\bfi-sidebar-item-btn\b/s'
+    )
+        ->and($html)->not->toMatch('/class="[^"]*\bfi-sidebar-item\b[^"]*\bfi-sidebar-item-btn\b/');
+});
+
+it('wraps topbar leaves so .fi-topbar-item > .fi-topbar-item-btn matches', function () {
+    $html = Blade::render('<x-filament-chrome::top-nav :items="$items" />', [
+        'items' => [new MenuItem('Orders', '/admin/orders', isActive: true)],
+    ]);
+
+    expect($html)->toMatch(
+        '/<li[^>]*class="[^"]*\bfi-topbar-item\b[^"]*"[^>]*>\s*<a[^>]*class="[^"]*\bfi-topbar-item-btn\b/s'
+    )
+        ->and($html)->not->toMatch('/class="[^"]*\bfi-topbar-item\b[^"]*\bfi-topbar-item-btn\b/');
 });
 
 it('emits stock Filament group classes and data-group-label in accordion and static trees', function (bool $useAccordion) {

@@ -5,6 +5,7 @@ All notable changes to `filament-chrome` will be documented in this file.
 ## Unreleased
 
 ### Changed
+- Chrome nav uses stock-like `<ul>` / `<li>` nesting (`li.fi-sidebar-item > a.fi-sidebar-item-btn`, topbar equivalents) so plugin child-combinator selectors match
 - CI test matrix covers Laravel 11–13 and Filament ^4 / ^5 (Laravel 13 on PHP 8.3–8.5)
 
 ### Fixed

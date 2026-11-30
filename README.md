@@ -251,10 +251,10 @@ Chrome markup also carries Filament’s stock class names alongside chrome class
 `fi-sidebar-item`, `fi-sidebar-item-btn`, `fi-sidebar-item-label`, `fi-sidebar-item-badge-ctn`,
 `fi-active`, `fi-sidebar-group`, `fi-sidebar-group-btn`, `fi-sidebar-group-label`,
 `fi-sidebar-group-items`, `data-group-label`, `fi-topbar-item`, `fi-topbar-item-btn`,
-`fi-topbar-item-label` — so plugin selectors keep matching. The DOM nesting differs from stock
-(chrome links are not wrapped in `<li>`), so child-combinator selectors such as
-`.fi-sidebar-item > .fi-sidebar-item-btn` will not match. Stock paint for those classes is
-neutralized in `chrome.css` with zero-specificity resets so themes keep control.
+`fi-topbar-item-label` — in stock-like `<ul>` / `<li>` nesting so plugin selectors keep
+matching, including child combinators such as `.fi-sidebar-item > .fi-sidebar-item-btn`.
+Stock paint for those classes is neutralized in `chrome.css` with zero-specificity resets
+so themes keep control.
 
 ### Assets and scope
 

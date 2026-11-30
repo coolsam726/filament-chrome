@@ -37,8 +37,9 @@ it('restores Filament collapsed-groups seeding for chrome static groups', functi
 it('neutralizes stock Filament paint on parity classes with zero-specificity resets', function () {
     $css = file_get_contents(__DIR__ . '/../../resources/css/chrome.css');
 
-    expect($css)->toContain(':where(.fi-chrome-nav-item):where(.fi-sidebar-item, .fi-sidebar-item-btn, .fi-sidebar-group-btn, .fi-topbar-item, .fi-topbar-item-btn)')
-        ->and($css)->toContain(':where(.fi-chrome-nav-group-collapsible, .fi-chrome-nav-group, .fi-chrome-nav-tree):where(.fi-sidebar-group, .fi-sidebar-item, .fi-sidebar-group-items, .fi-sidebar-sub-group-items)')
+    expect($css)->toContain(':where(.fi-chrome-nav-item):where(.fi-sidebar-item-btn, .fi-sidebar-group-btn, .fi-topbar-item-btn)')
+        ->and($css)->toContain('li.fi-sidebar-item')
+        ->and($css)->toContain('li.fi-topbar-item')
         ->and($css)->toContain(':where(.fi-sidebar-item-label, .fi-sidebar-group-label, .fi-topbar-item-label)');
 });
 

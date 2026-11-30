@@ -289,16 +289,16 @@ it('draws horizontal treeline branches for nested accordion group rows', functio
         // Treeline visuals gated by data attribute / body class.
         ->and($css)->toContain("[data-fi-chrome-treeline='true']")
         ->and($css)->toContain('.fi-chrome-nav--treeline')
-        // Leaf ticks remain (scoped).
-        ->and($css)->toContain('.fi-chrome-nav-tree > .fi-chrome-nav-item::before')
-        // L2+ group rows: summary sits inside details, not as a direct tree child.
+        // Leaf ticks: list-item wraps the link (stock <li> nesting).
+        ->and($css)->toContain('.fi-chrome-nav-tree > li > .fi-chrome-nav-item::before')
+        // L2+ group rows: summary sits inside details under the list item.
         ->and($css)->toContain(
-            '.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before'
+            '.fi-chrome-nav-tree > li > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before'
         )
         ->and($css)->toContain(
-            '.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::before'
+            '.fi-chrome-nav-tree > li:last-child > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before'
         )
-        // Vertical rail still paints on every direct tree child (details + links).
+        // Vertical rail still paints on every direct tree child (list items).
         ->and($css)->toContain('.fi-chrome-nav-tree > *::after')
         // Ticks use a 1px background (same paint path as the rail), not border-top.
         ->and($css)->toContain('background: var(--fi-chrome-nav-tree-line)');
@@ -321,16 +321,16 @@ it('caps the outer vertical rail at the last L2 summary when nested L3 is open',
     $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
 
     expect($css)->toBeString()
-        // Last accordion group must not use details::after (50% of open nested content).
-        ->and($css)->toContain('.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child::after')
+        // Last accordion group must not use the list-item ::after (50% of open nested content).
+        ->and($css)->toContain('.fi-chrome-nav-tree > li:last-child:has(> .fi-chrome-nav-group-collapsible)::after')
         ->and($css)->toContain('content: none')
         // Stub is painted on the summary row so height tracks the L2 branch only.
         ->and($css)->toContain(
-            '.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::after'
+            '.fi-chrome-nav-tree > li:last-child > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::after'
         )
         // Sole nested group keeps the first-child top nudge on the summary stub.
         ->and($css)->toContain(
-            '.fi-chrome-nav-group-collapsible:first-child:last-child'
+            'li:first-child:last-child'
         )
         ->and($css)->toContain('height: calc(50% + 0.125rem + (var(--fi-chrome-nav-tree-line-width) / 2))');
 });

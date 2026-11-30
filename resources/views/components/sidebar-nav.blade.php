@@ -44,40 +44,49 @@
         aria-label="{{ __('Applications') }}"
         data-fi-chrome-nav-slot="sidebar-roots"
     >
-        @foreach ($roots as $root)
-            <a
-                {{ $root->hrefHtml() }}
-                @if ($root->isActive) aria-current="page" @endif
-                x-on:click="$store.sidebar.isMobile && $store.sidebar.close()"
-                @if ($sidebarCollapsible)
-                    x-bind:aria-label="$store.sidebar.isOpen ? null : @js($root->label)"
-                    x-data="filamentSidebarTooltip"
-                    x-tooltip="getTooltip({ content: @js($root->label), allowHTML: false })"
-                @endif
-                @if ($root->isGroup()) data-group-label="{{ $root->groupKey }}" @endif
-                {{ $root->extraAttributeBag()->class([
-                    'fi-chrome-nav-item',
-                    'fi-sidebar-item fi-sidebar-item-btn',
-                    'fi-sidebar-item-has-url' => filled($root->url),
-                    $itemClass,
-                    'fi-chrome-nav-active' => $root->isActive,
-                    'fi-active' => $root->isActive,
-                    $itemActiveClass => $root->isActive,
-                ]) }}
-            >
-                <x-filament-chrome::nav-icon :icon="$root->icon" />
-                <span
-                    @if ($sidebarCollapsible)
-                        x-show="$store.sidebar.isOpen"
-                        x-transition:enter="fi-transition-enter"
-                        x-transition:enter-start="fi-transition-enter-start"
-                        x-transition:enter-end="fi-transition-enter-end"
-                    @endif
-                    class="fi-chrome-nav-label fi-sidebar-item-label truncate"
-                >{{ $root->displayLabel() }}</span>
-                <x-filament-chrome::nav-badge :item="$root" :collapsed-rail="$sidebarCollapsible" />
-            </a>
-        @endforeach
+        <ul class="fi-chrome-nav-list">
+            @foreach ($roots as $root)
+                <li
+                    {{ $root->extraAttributeBag()->class([
+                        'fi-sidebar-item',
+                        'fi-sidebar-item-has-url' => filled($root->url),
+                        'fi-active' => $root->isActive,
+                    ]) }}
+                    @if ($root->isGroup()) data-group-label="{{ $root->groupKey }}" @endif
+                >
+                    <a
+                        {{ $root->hrefHtml() }}
+                        @if ($root->isActive) aria-current="page" @endif
+                        x-on:click="$store.sidebar.isMobile && $store.sidebar.close()"
+                        @if ($sidebarCollapsible)
+                            x-bind:aria-label="$store.sidebar.isOpen ? null : @js($root->label)"
+                            x-data="filamentSidebarTooltip"
+                            x-tooltip="getTooltip({ content: @js($root->label), allowHTML: false })"
+                        @endif
+                        @class([
+                            'fi-chrome-nav-item',
+                            'fi-sidebar-item-btn',
+                            $itemClass,
+                            'fi-chrome-nav-active' => $root->isActive,
+                            'fi-active' => $root->isActive,
+                            $itemActiveClass => $root->isActive,
+                        ])
+                    >
+                        <x-filament-chrome::nav-icon :icon="$root->icon" />
+                        <span
+                            @if ($sidebarCollapsible)
+                                x-show="$store.sidebar.isOpen"
+                                x-transition:enter="fi-transition-enter"
+                                x-transition:enter-start="fi-transition-enter-start"
+                                x-transition:enter-end="fi-transition-enter-end"
+                            @endif
+                            class="fi-chrome-nav-label fi-sidebar-item-label truncate"
+                        >{{ $root->displayLabel() }}</span>
+                        <x-filament-chrome::nav-badge :item="$root" :collapsed-rail="$sidebarCollapsible" />
+                    </a>
+                </li>
+            @endforeach
+        </ul>
     </nav>
 @elseif ($type === NavigationType::AppInverse)
     {{-- APP_INVERSE desktop: secondary L2/L3 — accordion when SideNavMode::Accordion. --}}
@@ -90,15 +99,17 @@
         data-fi-chrome-nav-slot="sidebar-secondary"
         @if ($useInverseAccordion) data-fi-chrome-nav-accordion @endif
     >
-        <x-filament-chrome::nav-tree-items
-            :items="$secondary"
-            :item-class="$itemClass"
-            :item-active-class="$itemActiveClass"
-            :group-active-class="$groupActiveClass"
-            :use-accordion="$useInverseAccordion"
-            :show-icons="true"
-            :collapsed-rail="$sidebarCollapsible"
-        />
+        <ul class="fi-chrome-nav-list">
+            <x-filament-chrome::nav-tree-items
+                :items="$secondary"
+                :item-class="$itemClass"
+                :item-active-class="$itemActiveClass"
+                :group-active-class="$groupActiveClass"
+                :use-accordion="$useInverseAccordion"
+                :show-icons="true"
+                :collapsed-rail="$sidebarCollapsible"
+            />
+        </ul>
     </nav>
 @elseif ($type === NavigationType::Side || $type === NavigationType::Top)
     {{-- SIDE / TOP: full tree (TOP desktop column is offcanvas-hidden; mobile drawer still uses this). --}}
