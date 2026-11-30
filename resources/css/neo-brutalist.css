@@ -52,6 +52,8 @@ html:not(.dark) body[data-fi-chrome-theme='neo-brutalist'] {
   --fi-chrome-card: #ffffff;
   --fi-chrome-hard-shadow: 4px 4px 0 #111111;
   --fi-chrome-search-shadow: 3px 3px 0 #111111;
+  --fi-chrome-control-shadow: 3px 3px 0 #111111;
+  --fi-chrome-control-shadow-pressed: 1px 1px 0 #111111;
   --fi-chrome-rail-shadow: 5px 5px 0 #111111;
   --fi-chrome-chart-soft: #ffe14d;
   --fi-chrome-search-bg: #ffffff;
@@ -82,6 +84,8 @@ html.dark body[data-fi-chrome-theme='neo-brutalist'] {
   --fi-chrome-card: #23211a;
   --fi-chrome-hard-shadow: 4px 4px 0 #ff6b9d;
   --fi-chrome-search-shadow: 3px 3px 0 #ff6b9d;
+  --fi-chrome-control-shadow: 3px 3px 0 #ff6b9d;
+  --fi-chrome-control-shadow-pressed: 1px 1px 0 #ff6b9d;
   --fi-chrome-rail-shadow: 5px 5px 0 #ffe14d;
   --fi-chrome-chart-soft: #6b5e1e;
   --fi-chrome-search-bg: #23211a;
@@ -494,4 +498,285 @@ body[data-fi-chrome-theme='neo-brutalist'] .fi-wi-stats-overview-stat-value {
 html.dark body.fi-chrome-theme-neo-brutalist .fi-wi-stats-overview-stat-value,
 html.dark body[data-fi-chrome-theme='neo-brutalist'] .fi-wi-stats-overview-stat-value {
   color: #f4efe0;
+}
+
+/*
+ * Buttons — hard ink border + offset shadow; hover/active shift the shadow
+ * (no soft Filament glow rings). Primary fill stays primary-first via
+ * `.fi-color-primary` / Filament color tokens.
+ */
+body.fi-chrome-theme-neo-brutalist .fi-btn,
+body.fi-chrome-theme-neo-brutalist button.fi-btn,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-btn,
+body[data-fi-chrome-theme='neo-brutalist'] button.fi-btn {
+  border-radius: var(--fi-chrome-radius);
+  border: var(--fi-chrome-border-width) solid var(--fi-chrome-stroke);
+  box-shadow: var(--fi-chrome-control-shadow);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  transition: box-shadow 75ms ease, transform 75ms ease, background-color 75ms ease, color 75ms ease;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-btn:not(.fi-color):not(.fi-outlined),
+body.fi-chrome-theme-neo-brutalist button.fi-btn:not(.fi-color):not(.fi-outlined),
+body[data-fi-chrome-theme='neo-brutalist'] .fi-btn:not(.fi-color):not(.fi-outlined),
+body[data-fi-chrome-theme='neo-brutalist'] button.fi-btn:not(.fi-color):not(.fi-outlined) {
+  background-color: var(--fi-chrome-surface);
+  color: var(--fi-chrome-text);
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-btn.fi-outlined,
+body.fi-chrome-theme-neo-brutalist button.fi-btn.fi-outlined,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-btn.fi-outlined,
+body[data-fi-chrome-theme='neo-brutalist'] button.fi-btn.fi-outlined {
+  background-color: transparent;
+  box-shadow: var(--fi-chrome-control-shadow);
+}
+
+/* Primary / colored solid — keep Filament fill; hard stroke + offset */
+body.fi-chrome-theme-neo-brutalist .fi-btn.fi-color:not(.fi-outlined):not(label):not([aria-pressed]),
+body.fi-chrome-theme-neo-brutalist button.fi-btn.fi-color:not(.fi-outlined),
+body[data-fi-chrome-theme='neo-brutalist'] .fi-btn.fi-color:not(.fi-outlined):not(label):not([aria-pressed]),
+body[data-fi-chrome-theme='neo-brutalist'] button.fi-btn.fi-color:not(.fi-outlined) {
+  border-color: var(--fi-chrome-stroke);
+  box-shadow: var(--fi-chrome-control-shadow);
+}
+
+html:not(.dark) body.fi-chrome-theme-neo-brutalist .fi-btn.fi-color-primary:not(.fi-outlined):not(label):not([aria-pressed]),
+html:not(.dark) body.fi-chrome-theme-neo-brutalist button.fi-btn.fi-color-primary:not(.fi-outlined),
+html:not(.dark) body[data-fi-chrome-theme='neo-brutalist'] .fi-btn.fi-color-primary:not(.fi-outlined):not(label):not([aria-pressed]),
+html:not(.dark) body[data-fi-chrome-theme='neo-brutalist'] button.fi-btn.fi-color-primary:not(.fi-outlined) {
+  background-color: var(--primary-500, #ff6b9d);
+  color: #ffffff;
+}
+
+html.dark body.fi-chrome-theme-neo-brutalist .fi-btn.fi-color-primary:not(.fi-outlined):not(label):not([aria-pressed]),
+html.dark body.fi-chrome-theme-neo-brutalist button.fi-btn.fi-color-primary:not(.fi-outlined),
+html.dark body[data-fi-chrome-theme='neo-brutalist'] .fi-btn.fi-color-primary:not(.fi-outlined):not(label):not([aria-pressed]),
+html.dark body[data-fi-chrome-theme='neo-brutalist'] button.fi-btn.fi-color-primary:not(.fi-outlined) {
+  background-color: var(--primary-500, #ff6b9d);
+  color: #111111;
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-btn:focus-visible:not(:disabled):not(.fi-disabled),
+body.fi-chrome-theme-neo-brutalist button.fi-btn:focus-visible:not(:disabled):not(.fi-disabled),
+body[data-fi-chrome-theme='neo-brutalist'] .fi-btn:focus-visible:not(:disabled):not(.fi-disabled),
+body[data-fi-chrome-theme='neo-brutalist'] button.fi-btn:focus-visible:not(:disabled):not(.fi-disabled) {
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  outline: none;
+  border-color: var(--primary-500, #ff6b9d);
+  box-shadow: var(--fi-chrome-control-shadow), 0 0 0 1px var(--primary-500, #ff6b9d);
+}
+
+@media (hover: hover) {
+  body.fi-chrome-theme-neo-brutalist .fi-btn:hover:not(:disabled):not(.fi-disabled):not(.fi-processing),
+  body.fi-chrome-theme-neo-brutalist button.fi-btn:hover:not(:disabled):not(.fi-disabled):not(.fi-processing),
+  body[data-fi-chrome-theme='neo-brutalist'] .fi-btn:hover:not(:disabled):not(.fi-disabled):not(.fi-processing),
+  body[data-fi-chrome-theme='neo-brutalist'] button.fi-btn:hover:not(:disabled):not(.fi-disabled):not(.fi-processing) {
+    box-shadow: var(--fi-chrome-control-shadow-pressed);
+    transform: translate(2px, 2px);
+  }
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-btn:active:not(:disabled):not(.fi-disabled),
+body.fi-chrome-theme-neo-brutalist button.fi-btn:active:not(:disabled):not(.fi-disabled),
+body[data-fi-chrome-theme='neo-brutalist'] .fi-btn:active:not(:disabled):not(.fi-disabled),
+body[data-fi-chrome-theme='neo-brutalist'] button.fi-btn:active:not(:disabled):not(.fi-disabled) {
+  box-shadow: 0 0 0 var(--fi-chrome-stroke);
+  transform: translate(3px, 3px);
+}
+
+/* Button groups — one hard frame; flatten child radii/shadows */
+body.fi-chrome-theme-neo-brutalist .fi-btn-group,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-btn-group {
+  border-radius: var(--fi-chrome-radius);
+  border: var(--fi-chrome-border-width) solid var(--fi-chrome-stroke);
+  box-shadow: var(--fi-chrome-control-shadow);
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-btn-group > .fi-btn,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-btn-group > .fi-btn {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-btn-group > .fi-btn:not(:last-child),
+body[data-fi-chrome-theme='neo-brutalist'] .fi-btn-group > .fi-btn:not(:last-child) {
+  border-inline-end: var(--fi-chrome-border-width) solid var(--fi-chrome-stroke);
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-btn-group > .fi-btn:first-child,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-btn-group > .fi-btn:first-child {
+  border-start-start-radius: calc(var(--fi-chrome-radius) - 2px);
+  border-end-start-radius: calc(var(--fi-chrome-radius) - 2px);
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-btn-group > .fi-btn:last-child,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-btn-group > .fi-btn:last-child {
+  border-start-end-radius: calc(var(--fi-chrome-radius) - 2px);
+  border-end-end-radius: calc(var(--fi-chrome-radius) - 2px);
+}
+
+/* Icon buttons — compact hard tile */
+body.fi-chrome-theme-neo-brutalist .fi-icon-btn,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-icon-btn {
+  border-radius: var(--fi-chrome-radius);
+  border: var(--fi-chrome-border-width) solid var(--fi-chrome-stroke);
+  box-shadow: var(--fi-chrome-control-shadow-pressed);
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  transition: box-shadow 75ms ease, transform 75ms ease;
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-icon-btn:focus-visible:not(:disabled):not(.fi-disabled),
+body[data-fi-chrome-theme='neo-brutalist'] .fi-icon-btn:focus-visible:not(:disabled):not(.fi-disabled) {
+  --tw-ring-shadow: 0 0 #0000;
+  outline: none;
+  border-color: var(--primary-500, #ff6b9d);
+  box-shadow: var(--fi-chrome-control-shadow-pressed), 0 0 0 1px var(--primary-500, #ff6b9d);
+}
+
+@media (hover: hover) {
+  body.fi-chrome-theme-neo-brutalist .fi-icon-btn:hover:not(:disabled):not(.fi-disabled),
+  body[data-fi-chrome-theme='neo-brutalist'] .fi-icon-btn:hover:not(:disabled):not(.fi-disabled) {
+    box-shadow: 0 0 0 var(--fi-chrome-stroke);
+    transform: translate(1px, 1px);
+  }
+}
+
+/*
+ * Form inputs — same hard wrapper as global search (stroke + offset shadow).
+ * Inner `.fi-input` / textarea stay transparent; focus shifts to primary edge
+ * without soft glow.
+ */
+body.fi-chrome-theme-neo-brutalist .fi-input-wrp,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-input-wrp {
+  border-radius: var(--fi-chrome-search-radius);
+  background-color: var(--fi-chrome-surface);
+  border: var(--fi-chrome-border-width) solid var(--fi-chrome-stroke);
+  box-shadow: var(--fi-chrome-control-shadow);
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-input-wrp:focus-within,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-input-wrp:focus-within {
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  border-color: var(--primary-500, #ff6b9d);
+  box-shadow: var(--fi-chrome-control-shadow), 0 0 0 1px var(--primary-500, #ff6b9d);
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-input-wrp.fi-invalid,
+body.fi-chrome-theme-neo-brutalist .fi-input-wrp.fi-invalid:focus-within,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-input-wrp.fi-invalid,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-input-wrp.fi-invalid:focus-within {
+  border-color: var(--danger-600, #dc2626);
+  box-shadow: var(--fi-chrome-control-shadow), 0 0 0 1px var(--danger-600, #dc2626);
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-input-wrp .fi-input,
+body.fi-chrome-theme-neo-brutalist .fi-input-wrp input.fi-input,
+body.fi-chrome-theme-neo-brutalist .fi-input-wrp select.fi-select-input,
+body.fi-chrome-theme-neo-brutalist .fi-input-wrp .fi-select-input-btn,
+body.fi-chrome-theme-neo-brutalist .fi-fo-textarea textarea,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-input-wrp .fi-input,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-input-wrp input.fi-input,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-input-wrp select.fi-select-input,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-input-wrp .fi-select-input-btn,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-fo-textarea textarea {
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--fi-chrome-text);
+  font-weight: 500;
+  --tw-ring-shadow: 0 0 #0000;
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-input-wrp input::placeholder,
+body.fi-chrome-theme-neo-brutalist .fi-fo-textarea textarea::placeholder,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-input-wrp input::placeholder,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-fo-textarea textarea::placeholder {
+  color: var(--fi-chrome-text-muted);
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-fo-field-label,
+body.fi-chrome-theme-neo-brutalist .fi-fo-field-label-content,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-fo-field-label,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-fo-field-label-content {
+  font-weight: 600;
+  color: var(--fi-chrome-text);
+}
+
+/* Checkbox — sharp tile; hard focus outline (no soft ring) */
+body.fi-chrome-theme-neo-brutalist input[type='checkbox'].fi-checkbox-input,
+body[data-fi-chrome-theme='neo-brutalist'] input[type='checkbox'].fi-checkbox-input {
+  border-radius: 2px;
+  border: var(--fi-chrome-border-width) solid var(--fi-chrome-stroke);
+  background-color: var(--fi-chrome-surface);
+  box-shadow: var(--fi-chrome-control-shadow-pressed);
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+}
+
+body.fi-chrome-theme-neo-brutalist input[type='checkbox'].fi-checkbox-input:checked,
+body[data-fi-chrome-theme='neo-brutalist'] input[type='checkbox'].fi-checkbox-input:checked {
+  background-color: var(--primary-500, #ff6b9d);
+  border-color: var(--fi-chrome-stroke);
+}
+
+body.fi-chrome-theme-neo-brutalist input[type='checkbox'].fi-checkbox-input:focus,
+body.fi-chrome-theme-neo-brutalist input[type='checkbox'].fi-checkbox-input:focus-visible,
+body[data-fi-chrome-theme='neo-brutalist'] input[type='checkbox'].fi-checkbox-input:focus,
+body[data-fi-chrome-theme='neo-brutalist'] input[type='checkbox'].fi-checkbox-input:focus-visible {
+  --tw-ring-shadow: 0 0 #0000;
+  outline: 2px solid var(--primary-500, #ff6b9d);
+  outline-offset: 2px;
+}
+
+/* Toggle — slightly squared track + hard stroke; keep thumb motion */
+body.fi-chrome-theme-neo-brutalist .fi-toggle,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-toggle {
+  border-radius: var(--fi-chrome-radius);
+  border: var(--fi-chrome-border-width) solid var(--fi-chrome-stroke);
+  box-shadow: var(--fi-chrome-control-shadow-pressed);
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-toggle > :first-child,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-toggle > :first-child {
+  border-radius: 2px;
+  border: 1px solid var(--fi-chrome-stroke);
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-toggle:focus-visible,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-toggle:focus-visible {
+  --tw-ring-shadow: 0 0 #0000;
+  outline: 2px solid var(--primary-500, #ff6b9d);
+  outline-offset: 2px;
+}
+
+html:not(.dark) body.fi-chrome-theme-neo-brutalist .fi-toggle.fi-toggle-on:not(.fi-color),
+html:not(.dark) body[data-fi-chrome-theme='neo-brutalist'] .fi-toggle.fi-toggle-on:not(.fi-color) {
+  background-color: var(--primary-500, #ff6b9d);
+}
+
+html.dark body.fi-chrome-theme-neo-brutalist .fi-toggle.fi-toggle-on:not(.fi-color),
+html.dark body[data-fi-chrome-theme='neo-brutalist'] .fi-toggle.fi-toggle-on:not(.fi-color) {
+  background-color: var(--primary-500, #ff6b9d);
 }
