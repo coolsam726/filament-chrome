@@ -62,6 +62,8 @@ Each case has a fluent shorthand that sets the same state as passing the enum:
 | `->navigationTypeApp()` | `->navigationType(NavigationType::App)` |
 | `->navigationTypeAppInverse()` | `->navigationType(NavigationType::AppInverse)` |
 
+Resolution order: theme switcher override (when enabled) → explicit `->navigationType()` → theme `defaultNavigationType()` → App.
+
 ### `SideNavMode`
 
 Applies to **SIDE** desktop sidebars (multi-level trees). APP / APP_INVERSE ignore this on desktop — inverse secondary is always a flat list:
@@ -199,9 +201,10 @@ Theme hooks cover sidebar, topbar, brand, navigation (item/group + active), cont
 
 Themes may prefer a navigation type / side-nav mode / treeline. Resolution order:
 
-1. Explicit `->navigationType()` / `->sideNavMode()` / `->navigationAccordion()` / `->treeline()` on the plugin
-2. Theme `defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()` when non-null
-3. Package defaults: `NavigationType::App` + `SideNavMode::Accordion` (+ Accordion treeline heuristic)
+1. Theme switcher override (when enabled)
+2. Explicit `->navigationType()` / `->sideNavMode()` / `->navigationAccordion()` / `->treeline()` on the plugin
+3. Theme `defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()` when non-null
+4. Package defaults: `NavigationType::App` + `SideNavMode::Accordion` (+ Accordion treeline heuristic)
 
 | Theme | `defaultNavigationType()` | `defaultSideNavMode()` | `defaultTreeline()` |
 |-------|---------------------------|------------------------|---------------------|
@@ -269,17 +272,18 @@ The aside itself (a Livewire component with a Filament slide-over action) mounts
 
 **Aside:** a radio list of the offered themes (with palette swatches), four optional color
 pickers (light primary + accent and dark primary + accent), plus optional navigation
-overrides for `SideNavMode` (Accordion / Static) and treeline (show / hide). Empty colors
-and “Theme default” navigation options fall back to the plugin
-`->primary()` / `->accent()` / `->darkPrimary()` / `->darkAccent()` / `->sideNavMode()` /
-`->treeline()`, then the active theme’s tokens / `defaultSideNavMode()` /
-`defaultTreeline()`.
+overrides for `NavigationType` (Side / Top / App / App Inverse), `SideNavMode`
+(Accordion / Static), and treeline (show / hide). Empty colors and “Theme default”
+navigation options fall back to the plugin
+`->primary()` / `->accent()` / `->darkPrimary()` / `->darkAccent()` /
+`->navigationType()` / `->sideNavMode()` / `->treeline()`, then the active theme’s
+tokens / `defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()`.
 
 **Apply on close:** dismissing the aside (X, backdrop click, Escape) persists the current
 form the same way **Apply** does, then reloads the page so the theme stylesheet, body
 attributes, and navigation layout re-render. **Apply** remains as an explicit apply+close.
-**Reset to defaults** clears the stored session + cookie overrides (theme, colors, side-nav
-mode, treeline) so theme / panel defaults apply again.
+**Reset to defaults** clears the stored session + cookie overrides (theme, colors,
+navigation type, side-nav mode, treeline) so theme / panel defaults apply again.
 
 **Default theme:** the panel’s `->theme()` when the switcher offers it, otherwise the first
 theme in the array.
@@ -292,8 +296,9 @@ malformed colors are ignored.
 **What switches:** the active theme drives the body `data-fi-chrome-theme` / class, the
 theme stylesheet (every offered theme’s pack is registered, only the active one is linked),
 Google fonts / font family, theme classes, and the theme’s layout defaults
-(`defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()`). Explicit plugin
-navigation config still wins. Colors are applied as `--primary-*` (`:root`) and `.dark`
+(`defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()`). Theme switcher
+navigation overrides win over explicit plugin config. Colors are applied as `--primary-*`
+(`:root`) and `.dark`
 `--primary-*` / `--accent-*` overrides after Filament’s own color variables, the same path
 `->darkPrimary()` / `->darkAccent()` already use.
 

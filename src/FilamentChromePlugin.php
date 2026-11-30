@@ -116,11 +116,13 @@ class FilamentChromePlugin implements Plugin
     }
 
     /**
-     * Resolved navigation type: explicit plugin config → active theme default → App.
+     * Resolved navigation type: theme switcher override → explicit plugin config →
+     * active theme default → App.
      */
     public function getNavigationType(): NavigationType
     {
-        return $this->navigationType
+        return $this->getThemePreferences()->navigationType
+            ?? $this->navigationType
             ?? $this->getTheme()->defaultNavigationType()
             ?? NavigationType::App;
     }

@@ -6,7 +6,7 @@ All notable changes to `filament-chrome` will be documented in this file.
 
 ### Added
 - Navigation shorthands: `navigationTypeSide()`, `navigationTypeTop()`, `navigationTypeApp()`, `navigationTypeAppInverse()`, `sideNavModeAccordion()`, `sideNavModeStatic()`
-- Theme switcher: `->themeSwitcher(false|array $themes = ThemeSwitcher::BUNDLED_THEMES)` — slide-over aside to pick a theme, light / dark primary and accent, plus optional `SideNavMode` / treeline overrides; trigger at `PanelsRenderHook::GLOBAL_SEARCH_AFTER` (override with `->themeSwitcherRenderHook()`), aside mounted at `BODY_END`; themes as class list (label from `id()`), class-keyed label map, or instances; default = configured `->theme()` when offered, else first; choice persisted per panel in the session + a one-year encrypted cookie; closing the aside (X / backdrop / Escape) auto-applies like **Apply**
+- Theme switcher: `->themeSwitcher(false|array $themes = ThemeSwitcher::BUNDLED_THEMES)` — slide-over aside to pick a theme, light / dark primary and accent, plus optional `NavigationType` / `SideNavMode` / treeline overrides; trigger at `PanelsRenderHook::GLOBAL_SEARCH_AFTER` (override with `->themeSwitcherRenderHook()`), aside mounted at `BODY_END`; themes as class list (label from `id()`), class-keyed label map, or instances; default = configured `->theme()` when offered, else first; choice persisted per panel in the session + a one-year encrypted cookie; closing the aside (X / backdrop / Escape) auto-applies like **Apply**
 - `getConfiguredTheme()` / `getDefaultTheme()` / `getResolvedPrimary()` / `getResolvedAccent()` / `brandingCss()` on the plugin; package translations (`filament-chrome::theme-switcher.*`)
 
 ### Changed

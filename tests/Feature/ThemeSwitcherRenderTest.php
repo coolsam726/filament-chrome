@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Coolsam\FilamentChrome\Enums\NavigationType;
 use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\FilamentChromePlugin;
 use Coolsam\FilamentChrome\Livewire\ChromeThemeSwitcher;
@@ -111,6 +112,7 @@ it('saves the chosen theme, colors and navigation overrides to the session and a
             'accent' => null,
             'darkPrimary' => '#C9A57B',
             'darkAccent' => null,
+            'navigationType' => NavigationType::Top->value,
             'sideNavMode' => SideNavMode::Static->value,
             'treeline' => '1',
         ])
@@ -122,11 +124,13 @@ it('saves the chosen theme, colors and navigation overrides to the session and a
         'darkPrimary' => '#c9a57b',
         'accent' => null,
         'darkAccent' => null,
+        'navigationType' => 'top',
         'sideNavMode' => 'static',
         'treeline' => true,
     ])
         ->and(Cookie::hasQueued(ThemePreferenceStore::cookieName('switcher')))->toBeTrue()
         ->and(Filament::getCurrentPanel()->getPlugin(FilamentChromePlugin::ID)->getTheme()->id())->toBe('midnight-glass')
+        ->and(Filament::getCurrentPanel()->getPlugin(FilamentChromePlugin::ID)->getNavigationType())->toBe(NavigationType::Top)
         ->and(Filament::getCurrentPanel()->getPlugin(FilamentChromePlugin::ID)->getSideNavMode())->toBe(SideNavMode::Static)
         ->and(Filament::getCurrentPanel()->getPlugin(FilamentChromePlugin::ID)->hasTreeline())->toBeTrue();
 });
@@ -142,6 +146,7 @@ it('applies the mounted form when the aside is closed without Apply', function (
             'accent' => null,
             'darkPrimary' => null,
             'darkAccent' => null,
+            'navigationType' => NavigationType::AppInverse->value,
             'sideNavMode' => SideNavMode::Accordion->value,
             'treeline' => '0',
         ])
@@ -151,11 +156,13 @@ it('applies the mounted form when the aside is closed without Apply', function (
     expect(session(ThemePreferenceStore::sessionKey('switcher')))->toMatchArray([
         'theme' => 'midnight-glass',
         'primary' => '#112233',
+        'navigationType' => 'inverse',
         'sideNavMode' => 'accordion',
         'treeline' => false,
     ])
         ->and(Cookie::hasQueued(ThemePreferenceStore::cookieName('switcher')))->toBeTrue()
         ->and(Filament::getCurrentPanel()->getPlugin(FilamentChromePlugin::ID)->getTheme()->id())->toBe('midnight-glass')
+        ->and(Filament::getCurrentPanel()->getPlugin(FilamentChromePlugin::ID)->getNavigationType())->toBe(NavigationType::AppInverse)
         ->and(Filament::getCurrentPanel()->getPlugin(FilamentChromePlugin::ID)->hasTreeline())->toBeFalse();
 });
 

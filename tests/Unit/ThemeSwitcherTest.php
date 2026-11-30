@@ -166,30 +166,39 @@ it('drops malformed stored colors', function () {
         ->and(ThemePreferences::fromArray('nope')->isEmpty())->toBeTrue();
 });
 
-it('parses side nav mode and treeline overrides from stored preferences', function () {
+it('parses navigation type, side nav mode and treeline overrides from stored preferences', function () {
     $preferences = ThemePreferences::fromArray([
+        'navigationType' => 'inverse',
         'sideNavMode' => 'static',
         'treeline' => '0',
     ]);
 
-    expect($preferences->sideNavMode)->toBe(SideNavMode::Static)
+    expect($preferences->navigationType)->toBe(NavigationType::AppInverse)
+        ->and($preferences->sideNavMode)->toBe(SideNavMode::Static)
         ->and($preferences->treeline)->toBeFalse()
         ->and($preferences->toArray())->toMatchArray([
+            'navigationType' => 'inverse',
             'sideNavMode' => 'static',
             'treeline' => false,
         ])
-        ->and(ThemePreferences::fromArray(['sideNavMode' => '', 'treeline' => ''])->sideNavMode)->toBeNull()
+        ->and(ThemePreferences::fromArray(['navigationType' => 'app_inverse'])->navigationType)->toBe(NavigationType::AppInverse)
+        ->and(ThemePreferences::fromArray(['navigationType' => '', 'sideNavMode' => '', 'treeline' => ''])->navigationType)->toBeNull()
+        ->and(ThemePreferences::fromArray(['navigationType' => 'nope', 'sideNavMode' => 'nope', 'treeline' => 'maybe'])->navigationType)->toBeNull()
         ->and(ThemePreferences::fromArray(['sideNavMode' => 'nope', 'treeline' => 'maybe'])->treeline)->toBeNull();
 });
 
-it('lets stored side nav mode and treeline win over plugin and theme defaults', function () {
+it('lets stored navigation type, side nav mode and treeline win over plugin and theme defaults', function () {
     $session = startThemeSwitcherSession();
     $plugin = registeredSwitcherPlugin(
         [DefaultTheme::class, SoftFloatingTheme::class],
-        FilamentChromePlugin::make()->sideNavMode(SideNavMode::Accordion)->treeline(true),
+        FilamentChromePlugin::make()
+            ->navigationType(NavigationType::Top)
+            ->sideNavMode(SideNavMode::Accordion)
+            ->treeline(true),
     );
 
-    expect($plugin->getSideNavMode())->toBe(SideNavMode::Accordion)
+    expect($plugin->getNavigationType())->toBe(NavigationType::Top)
+        ->and($plugin->getSideNavMode())->toBe(SideNavMode::Accordion)
         ->and($plugin->hasTreeline())->toBeTrue();
 
     $themeDefaultsOnly = registeredSwitcherPlugin(
@@ -198,24 +207,29 @@ it('lets stored side nav mode and treeline win over plugin and theme defaults', 
         'theme-defaults',
     );
 
-    expect($themeDefaultsOnly->getSideNavMode())->toBe(SideNavMode::Static)
+    expect($themeDefaultsOnly->getNavigationType())->toBe(NavigationType::Side)
+        ->and($themeDefaultsOnly->getSideNavMode())->toBe(SideNavMode::Static)
         ->and($themeDefaultsOnly->hasTreeline())->toBeFalse();
 
     $session->put(ThemePreferenceStore::sessionKey('switcher'), [
+        'navigationType' => 'app',
         'sideNavMode' => 'static',
         'treeline' => false,
     ]);
 
-    expect($plugin->getSideNavMode())->toBe(SideNavMode::Static)
+    expect($plugin->getNavigationType())->toBe(NavigationType::App)
+        ->and($plugin->getSideNavMode())->toBe(SideNavMode::Static)
         ->and($plugin->hasTreeline())->toBeFalse();
 
     $session->put(ThemePreferenceStore::sessionKey('switcher'), [
         'theme' => 'soft-floating',
+        'navigationType' => 'top',
         'sideNavMode' => 'static',
         'treeline' => true,
     ]);
 
     expect($plugin->getTheme()->id())->toBe('soft-floating')
+        ->and($plugin->getNavigationType())->toBe(NavigationType::Top)
         ->and($plugin->getSideNavMode())->toBe(SideNavMode::Static)
         ->and($plugin->hasTreeline())->toBeTrue();
 });

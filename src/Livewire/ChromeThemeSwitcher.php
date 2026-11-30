@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Coolsam\FilamentChrome\Livewire;
 
+use Coolsam\FilamentChrome\Enums\NavigationType;
 use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\FilamentChrome;
 use Coolsam\FilamentChrome\FilamentChromePlugin;
@@ -115,6 +116,7 @@ class ChromeThemeSwitcher extends Component implements HasActions, HasSchemas
                 darkPrimary: $preferences->darkPrimary,
                 accent: $preferences->accent,
                 darkAccent: $preferences->darkAccent,
+                navigationType: $preferences->navigationType,
                 sideNavMode: $preferences->sideNavMode,
                 treeline: $preferences->treeline,
             );
@@ -152,6 +154,7 @@ class ChromeThemeSwitcher extends Component implements HasActions, HasSchemas
         return [
             ...$preferences->toArray(),
             'theme' => $this->plugin()->getTheme()->id(),
+            'navigationType' => $preferences->navigationType?->value ?? '',
             'sideNavMode' => $preferences->sideNavMode?->value ?? '',
             'treeline' => match ($preferences->treeline) {
                 true => '1',
@@ -203,6 +206,23 @@ class ChromeThemeSwitcher extends Component implements HasActions, HasSchemas
                 ->icon(Heroicon::OutlinedBars3BottomLeft)
                 ->compact()
                 ->schema([
+                    Radio::make('navigationType')
+                        ->label(__('filament-chrome::theme-switcher.navigation_type'))
+                        ->options([
+                            '' => __('filament-chrome::theme-switcher.follow_theme'),
+                            NavigationType::Side->value => __('filament-chrome::theme-switcher.side'),
+                            NavigationType::Top->value => __('filament-chrome::theme-switcher.top'),
+                            NavigationType::App->value => __('filament-chrome::theme-switcher.app'),
+                            NavigationType::AppInverse->value => __('filament-chrome::theme-switcher.app_inverse'),
+                        ])
+                        ->in([
+                            '',
+                            NavigationType::Side->value,
+                            NavigationType::Top->value,
+                            NavigationType::App->value,
+                            NavigationType::AppInverse->value,
+                        ])
+                        ->nullable(),
                     Radio::make('sideNavMode')
                         ->label(__('filament-chrome::theme-switcher.side_nav_mode'))
                         ->options([

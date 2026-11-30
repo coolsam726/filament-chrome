@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Coolsam\FilamentChrome\Support;
 
+use Coolsam\FilamentChrome\Enums\NavigationType;
 use Coolsam\FilamentChrome\Enums\SideNavMode;
 
 /**
  * A user's theme switcher choice: theme id, optional brand colors, and optional
- * navigation overrides (side-nav mode + treeline).
+ * navigation overrides (navigation type, side-nav mode, treeline).
  *
  * Colors are normalized to `#rrggbb` (anything else is dropped), so values are
  * safe to emit straight into CSS. Null means "use the plugin / theme default".
@@ -21,6 +22,7 @@ final readonly class ThemePreferences
         public ?string $darkPrimary = null,
         public ?string $accent = null,
         public ?string $darkAccent = null,
+        public ?NavigationType $navigationType = null,
         public ?SideNavMode $sideNavMode = null,
         public ?bool $treeline = null,
     ) {}
@@ -39,13 +41,14 @@ final readonly class ThemePreferences
             darkPrimary: self::color($data['darkPrimary'] ?? null),
             accent: self::color($data['accent'] ?? null),
             darkAccent: self::color($data['darkAccent'] ?? null),
+            navigationType: self::navigationType($data['navigationType'] ?? null),
             sideNavMode: self::sideNavMode($data['sideNavMode'] ?? null),
             treeline: self::treeline($data['treeline'] ?? null),
         );
     }
 
     /**
-     * @return array{theme: ?string, primary: ?string, darkPrimary: ?string, accent: ?string, darkAccent: ?string, sideNavMode: ?string, treeline: ?bool}
+     * @return array{theme: ?string, primary: ?string, darkPrimary: ?string, accent: ?string, darkAccent: ?string, navigationType: ?string, sideNavMode: ?string, treeline: ?bool}
      */
     public function toArray(): array
     {
@@ -55,6 +58,7 @@ final readonly class ThemePreferences
             'darkPrimary' => $this->darkPrimary,
             'accent' => $this->accent,
             'darkAccent' => $this->darkAccent,
+            'navigationType' => $this->navigationType?->value,
             'sideNavMode' => $this->sideNavMode?->value,
             'treeline' => $this->treeline,
         ];
@@ -68,6 +72,27 @@ final readonly class ThemePreferences
     private static function color(mixed $value): ?string
     {
         return is_string($value) ? ColorFactory::normalizeHex($value) : null;
+    }
+
+    private static function navigationType(mixed $value): ?NavigationType
+    {
+        if ($value instanceof NavigationType) {
+            return $value;
+        }
+
+        if (! is_string($value) || trim($value) === '') {
+            return null;
+        }
+
+        $key = strtolower(trim($value));
+
+        return match ($key) {
+            'side', 'sidebar' => NavigationType::Side,
+            'top' => NavigationType::Top,
+            'app' => NavigationType::App,
+            'inverse', 'app_inverse', 'appinverse' => NavigationType::AppInverse,
+            default => null,
+        };
     }
 
     private static function sideNavMode(mixed $value): ?SideNavMode
