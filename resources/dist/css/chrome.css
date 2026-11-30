@@ -423,6 +423,18 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   padding: 0.35rem;
 }
 
+/*
+ * L1 rows in TOP dropdowns / More: small vertical gap so hover/active pills
+ * don’t abut. Nested .fi-chrome-nav-tree keeps denser treeline spacing.
+ */
+.fi-chrome-top-nav__dropdown-panel,
+.fi-chrome-top-nav__more-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  row-gap: 0.25rem;
+}
+
 .fi-chrome-top-nav__more[hidden] {
   display: none !important;
 }

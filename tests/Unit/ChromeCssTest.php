@@ -157,7 +157,11 @@ it('styles TOP dropdown panels for nested accordion subnav', function () {
 
     expect($css)->toBeString()
         ->and($css)->toContain('.fi-chrome-top-nav__dropdown-panel')
-        ->and($css)->toContain('max-height: min(24rem, calc(100vh - 5rem))');
+        ->and($css)->toContain('max-height: min(24rem, calc(100vh - 5rem))')
+        // L1 pills in dropdown + More get a small row gap; nested trees stay denser.
+        ->and($css)->toMatch(
+            '/\.fi-chrome-top-nav__dropdown-panel,\s*\.fi-chrome-top-nav__more-menu\s*\{[^}]*row-gap:\s*0\.25rem;/s'
+        );
 });
 
 it('draws horizontal treeline branches for nested accordion group rows', function () {

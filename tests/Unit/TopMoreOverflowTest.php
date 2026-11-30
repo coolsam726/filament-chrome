@@ -33,6 +33,21 @@ it('keeps More flush with L1 chips without a growing items-track gap', function 
         ->and($css)->toMatch('/\.fi-chrome-top-nav\s*\{[^}]*gap:\s*0\.25rem;/s');
 });
 
+it('spaces More menu L1 items so hover pills do not abut', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toMatch(
+            '/\.fi-chrome-top-nav__dropdown-panel,\s*\.fi-chrome-top-nav__more-menu\s*\{[^}]*display:\s*flex;/s'
+        )
+        ->and($css)->toMatch(
+            '/\.fi-chrome-top-nav__dropdown-panel,\s*\.fi-chrome-top-nav__more-menu\s*\{[^}]*flex-direction:\s*column;/s'
+        )
+        ->and($css)->toMatch(
+            '/\.fi-chrome-top-nav__dropdown-panel,\s*\.fi-chrome-top-nav__more-menu\s*\{[^}]*gap:\s*0\.25rem;/s'
+        );
+});
+
 it('packs overflowing L1 into More and hides them in the track', function () {
     $js = file_get_contents(__DIR__ . '/../../resources/dist/js/chrome-nav.js');
 
