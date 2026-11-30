@@ -36,6 +36,56 @@
   }
 
   /*
+   * No docked sidebar (TOP / APP_INVERSE empty secondary): hide Filament's
+   * desktop collapse/expand chevrons in `.fi-topbar-start`. The control still
+   * lives in the markup (Alpine + Livewire), but there is nothing to collapse.
+   * Mobile hamburger (`.fi-topbar-open-sidebar-btn`) stays for the drawer.
+   */
+  :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true']
+    .fi-topbar-collapse-sidebar-btn-ctn {
+    display: none !important;
+  }
+
+  /*
+   * Offcanvas brand sits on the light topbar/canvas, not a dark rail.
+   * Themes paint `.fi-topbar-start .fi-logo` with sidebar-heading (cream/white
+   * for Warm Forest / Navy) even when the continuous rail is absent — force
+   * workspace/topbar ink (same idea as collapsed parked-brand contrast below).
+   */
+  :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true']
+    .fi-topbar-start
+    > a:has(.fi-logo),
+  :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true']
+    .fi-topbar-start
+    > a:has(.fi-logo)
+    .fi-logo,
+  :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true']
+    .fi-topbar-start
+    > .fi-logo {
+    color: var(--fi-chrome-text, var(--gray-950, #030712)) !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  html.dark
+    :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true']
+    .fi-topbar-start
+    > a:has(.fi-logo),
+  html.dark
+    :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true']
+    .fi-topbar-start
+    > a:has(.fi-logo)
+    .fi-logo,
+  html.dark
+    :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true']
+    .fi-topbar-start
+    > .fi-logo {
+    color: var(--fi-chrome-text, var(--gray-100, #f3f4f6)) !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+
+  /*
    * SIDE / APP / APP_INVERSE (desktop): brand column (`.fi-topbar-start`) matches
    * the docked sidebar rail. Filament collapses `.fi-sidebar` to
    * `--sidebar-collapsed-width` when `fi-body-has-sidebar-collapsible-on-desktop`

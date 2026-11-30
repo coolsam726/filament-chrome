@@ -62,7 +62,8 @@
         @endif
 
         <div class="fi-topbar-start">
-            @if ($isSidebarCollapsibleOnDesktop || $isSidebarFullyCollapsibleOnDesktop)
+            {{-- Offcanvas (TOP / APP_INVERSE empty secondary): no docked sidebar — skip collapse chevrons. CSS also hides when the body data attr flips mid-SPA. --}}
+            @if ((! ($chromeSidebarOffcanvas ?? false)) && ($isSidebarCollapsibleOnDesktop || $isSidebarFullyCollapsibleOnDesktop))
                 <div
                     x-show="$store.sidebar.isOpen || @js($isSidebarCollapsibleOnDesktop)"
                     class="fi-topbar-collapse-sidebar-btn-ctn"

@@ -41,6 +41,8 @@ class ChromeTopbar extends FilamentTopbar
             'chromeTheme' => $plugin?->getTheme(),
             'chromeShowsTopNav' => $chromeShowsTopNav,
             'chromeTopItems' => $chromeTopItems,
+            // TOP / APP_INVERSE empty secondary: no docked sidebar to collapse.
+            'chromeSidebarOffcanvas' => $plugin?->resolveSidebarOffcanvas($layout) ?? $layout->sidebarOffcanvas,
         ]);
     }
 }

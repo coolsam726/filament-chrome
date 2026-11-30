@@ -37,7 +37,13 @@ it('hides offcanvas sidebar without breaking fi-main mx-auto centering', functio
         // Zeroing only the start margin left-aligns Filament max-width content.
         ->and($css)->not->toContain('margin-inline-start: 0 !important')
         ->and($css)->toContain('.fi-main-ctn')
-        ->and($css)->toContain('width: 100%');
+        ->and($css)->toContain('width: 100%')
+        // No docked sidebar → hide desktop collapse chevrons (keep mobile hamburger).
+        ->and($css)->toContain('.fi-topbar-collapse-sidebar-btn-ctn')
+        // Offcanvas brand uses workspace ink (themes still paint sidebar-heading).
+        ->and($css)->toContain("data-fi-chrome-sidebar-offcanvas='true']")
+        ->and($css)->toContain('> a:has(.fi-logo)')
+        ->and($css)->toContain('color: var(--fi-chrome-text, var(--gray-950, #030712)) !important');
 });
 
 it('sizes desktop topbar-start to sidebar width for SIDE APP and APP_INVERSE', function () {
