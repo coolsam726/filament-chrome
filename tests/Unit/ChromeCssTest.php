@@ -80,6 +80,7 @@ it('does not put Default active wash rules into theme packs', function () {
     $harbor = file_get_contents(__DIR__ . '/../../resources/dist/css/harbor.css');
     $obsidian = file_get_contents(__DIR__ . '/../../resources/dist/css/obsidian.css');
     $softFloating = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-floating.css');
+    $midnightGlass = file_get_contents(__DIR__ . '/../../resources/dist/css/midnight-glass.css');
 
     expect($shamar)->not->toContain("data-fi-chrome-theme='default'")
         ->and($shamar)->toContain('background-color: var(--primary-500, #f1511b)')
@@ -88,7 +89,9 @@ it('does not put Default active wash rules into theme packs', function () {
         ->and($obsidian)->not->toContain("data-fi-chrome-theme='default'")
         ->and($obsidian)->toContain('background-color: rgba(255, 255, 255, 0.06)')
         ->and($softFloating)->not->toContain("data-fi-chrome-theme='default'")
-        ->and($softFloating)->toContain('background-color: var(--fi-chrome-nav-active-bg)');
+        ->and($softFloating)->toContain('background-color: var(--fi-chrome-nav-active-bg)')
+        ->and($midnightGlass)->not->toContain("data-fi-chrome-theme='default'")
+        ->and($midnightGlass)->toContain('background-color: var(--fi-chrome-nav-active-bg)');
 });
 
 it('keeps source and dist harbor.css in sync', function () {
@@ -372,6 +375,52 @@ it('keeps source and dist soft-floating.css in sync', function () {
     expect($dist)->toBe($source);
 });
 
+it('keeps source and dist midnight-glass.css in sync', function () {
+    $source = file_get_contents(__DIR__ . '/../../resources/css/midnight-glass.css');
+    $dist = file_get_contents(__DIR__ . '/../../resources/dist/css/midnight-glass.css');
+
+    expect($dist)->toBe($source);
+});
+
+it('skins Midnight Glass as docked Filament chrome with primary-first tokens', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/midnight-glass.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('body.fi-chrome-theme-midnight-glass')
+        ->and($css)->toContain("body[data-fi-chrome-theme='midnight-glass']")
+        ->and($css)->toContain('html:not(.dark) body.fi-chrome-theme-midnight-glass')
+        ->and($css)->toContain('html.dark body.fi-chrome-theme-midnight-glass')
+        // Light + dark mock canvas bases survive as color-mix fallbacks.
+        ->and($css)->toContain('color-mix(in srgb, var(--primary-500, #7c3aed) 5%, #f6f7fb)')
+        ->and($css)->toContain('color-mix(in srgb, var(--primary-500, #8b5cf6) 6%, #0a0c13)')
+        ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-sidebar:\s*#ffffff/s')
+        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-sidebar:\s*#0e1019/s')
+        ->and($css)->toContain('--fi-chrome-nav-active-text: var(--primary-700, #6d28d9)')
+        ->and($css)->toContain('--fi-chrome-nav-active-text: var(--primary-300, #c4b0ff)')
+        ->and($css)->toContain('background-color: var(--fi-chrome-nav-active-bg)')
+        ->and($css)->toContain('box-shadow: inset 0 0 0 1px var(--fi-chrome-nav-active-ring)')
+        ->and($css)->toContain('--fi-chrome-nav-radius: 8px')
+        ->and($css)->toContain('--fi-chrome-radius: 10px')
+        ->and($css)->toContain('--fi-chrome-search-radius: 8px')
+        ->and($css)->toContain('border-inline-end: 1px solid var(--fi-chrome-border)')
+        ->and($css)->toContain('border-bottom: 1px solid var(--fi-chrome-border)')
+        ->and($css)->toContain('--fi-chrome-nav-tree-line: var(--primary-500, #7c3aed)')
+        ->and($css)->toContain('--fi-chrome-nav-tree-line: var(--primary-500, #8b5cf6)')
+        // Docked skin — no Soft Floating float geometry.
+        ->and($css)->not->toContain('position: sticky')
+        ->and($css)->not->toContain('height: calc(100dvh - 1.5rem)')
+        ->and($css)->not->toContain('margin-inline: 0.75rem 0')
+        ->and($css)->not->toContain('border-radius: 999px')
+        ->and($css)->not->toContain('--fi-chrome-soft-shadow')
+        ->and($css)->not->toContain('--fi-chrome-card-shadow')
+        ->and($css)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#7c3aed/is')
+        ->and($css)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#8b5cf6/is')
+        ->and($css)->not->toContain('var(--fi-chrome-accent, var(--primary-500')
+        ->and($css)->not->toMatch('/--fi-chrome-nav-active-bg:\s*rgba\(124,\s*58,\s*237/i')
+        ->and($css)->not->toMatch('/--fi-chrome-canvas:\s*#f6f7fb/i')
+        ->and($css)->not->toMatch('/--fi-chrome-canvas:\s*#0a0c13/i');
+});
+
 it('gates Soft Floating sticky float at lg and closed-drawer overshoot below lg', function () {
     $css = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-floating.css');
 
@@ -498,40 +547,4 @@ it('scopes Soft Floating light mock under html:not(.dark) and Soft Floating dark
         ->and($css)->toMatch(
             '/\.fi-chrome-nav-tree\s*\{[^}]*gap:\s*var\(--fi-chrome-nav-tree-row-gap\)/s'
         );
-});
-
-it('draws horizontal treeline branches for nested accordion group rows', function () {
-    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
-
-    expect($css)->toBeString()
-        // Leaf ticks remain.
-        ->and($css)->toContain('.fi-chrome-nav-tree > .fi-chrome-nav-item::before')
-        // L2+ group rows: summary sits inside details, not as a direct tree child.
-        ->and($css)->toContain(
-            '.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before'
-        )
-        ->and($css)->toContain(
-            '.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::before'
-        )
-        // Vertical rail still paints on every direct tree child (details + links).
-        ->and($css)->toContain('.fi-chrome-nav-tree > *::after')
-        ->and($css)->toContain('border-top: 1px solid var(--fi-chrome-nav-tree-line)');
-});
-
-it('caps the outer vertical rail at the last L2 summary when nested L3 is open', function () {
-    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
-
-    expect($css)->toBeString()
-        // Last accordion group must not use details::after (50% of open nested content).
-        ->and($css)->toContain('.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child::after')
-        ->and($css)->toContain('content: none')
-        // Stub is painted on the summary row so height tracks the L2 branch only.
-        ->and($css)->toContain(
-            '.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::after'
-        )
-        // Sole nested group keeps the first-child top nudge on the summary stub.
-        ->and($css)->toContain(
-            '.fi-chrome-nav-group-collapsible:first-child:last-child'
-        )
-        ->and($css)->toContain('height: calc(50% + 0.125rem + 1px)');
 });

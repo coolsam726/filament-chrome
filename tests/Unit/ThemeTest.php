@@ -6,11 +6,12 @@ use Coolsam\FilamentChrome\Enums\NavigationType;
 use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\Themes\DefaultTheme;
 use Coolsam\FilamentChrome\Themes\HarborTheme;
+use Coolsam\FilamentChrome\Themes\MidnightGlassTheme;
 use Coolsam\FilamentChrome\Themes\ObsidianTheme;
 use Coolsam\FilamentChrome\Themes\ShamarTheme;
 use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
 
-it('ships default shamar harbor obsidian and soft-floating themes', function () {
+it('ships default shamar harbor obsidian soft-floating and midnight-glass themes', function () {
     expect(DefaultTheme::make()->id())->toBe('default')
         ->and(DefaultTheme::make()->stylesheet())->toBe('chrome.css')
         ->and(DefaultTheme::make()->base())->toBe('both')
@@ -39,6 +40,15 @@ it('ships default shamar harbor obsidian and soft-floating themes', function () 
         ->and(SoftFloatingTheme::make()->defaultNavigationType())->toBe(NavigationType::Side)
         ->and(SoftFloatingTheme::make()->defaultSideNavMode())->toBe(SideNavMode::Accordion)
         ->and(SoftFloatingTheme::make()->defaultTreeline())->toBeNull()
+        ->and(MidnightGlassTheme::make()->id())->toBe('midnight-glass')
+        ->and(MidnightGlassTheme::make()->base())->toBe('both')
+        ->and(MidnightGlassTheme::make()->stylesheet())->toBe('midnight-glass.css')
+        ->and(MidnightGlassTheme::make()->googleFonts())->toBe(['Inter'])
+        ->and(MidnightGlassTheme::make()->fontFamily())->toContain('Inter')
+        ->and(MidnightGlassTheme::make()->tokens()['topbarHeight'])->toBe('4rem')
+        ->and(MidnightGlassTheme::make()->defaultNavigationType())->toBe(NavigationType::Side)
+        ->and(MidnightGlassTheme::make()->defaultSideNavMode())->toBe(SideNavMode::Accordion)
+        ->and(MidnightGlassTheme::make()->defaultTreeline())->toBeNull()
         ->and(DefaultTheme::make()->defaultNavigationType())->toBeNull()
         ->and(DefaultTheme::make()->defaultSideNavMode())->toBeNull()
         ->and(DefaultTheme::make()->defaultTreeline())->toBeNull()
@@ -85,4 +95,18 @@ it('exposes soft-floating brand tokens', function () {
         ->and($tokens['darkPrimary'])->toBe('#9B9FFF')
         ->and($tokens['darkSurface'])->toBe('#24243A')
         ->and($tokens['darkHeading'])->toBe('#F5F5FF');
+});
+
+it('exposes midnight-glass brand tokens', function () {
+    $tokens = MidnightGlassTheme::make()->tokens();
+
+    expect($tokens['primary'])->toBe('#7C3AED')
+        ->and($tokens['accent'])->toBe('#7C3AED')
+        ->and($tokens['surface'])->toBe('#FFFFFF')
+        ->and($tokens['bodyBackground'])->toBe('#F6F7FB')
+        ->and($tokens['heading'])->toBe('#14161F')
+        ->and($tokens['radius'])->toBe('10px')
+        ->and($tokens['darkPrimary'])->toBe('#8B5CF6')
+        ->and($tokens['darkSurface'])->toBe('#0E1019')
+        ->and($tokens['darkHeading'])->toBe('#FFFFFF');
 });

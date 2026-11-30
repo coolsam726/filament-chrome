@@ -61,6 +61,7 @@ class FilamentChromeServiceProvider extends PackageServiceProvider
             Css::make('filament-chrome-harbor', __DIR__ . '/../resources/dist/css/harbor.css'),
             Css::make('filament-chrome-obsidian', __DIR__ . '/../resources/dist/css/obsidian.css'),
             Css::make('filament-chrome-soft-floating', __DIR__ . '/../resources/dist/css/soft-floating.css'),
+            Css::make('filament-chrome-midnight-glass', __DIR__ . '/../resources/dist/css/midnight-glass.css'),
             Js::make('filament-chrome-nav', __DIR__ . '/../resources/dist/js/chrome-nav.js'),
         ];
     }

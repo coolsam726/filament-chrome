@@ -93,7 +93,7 @@ TOP dropdown / More nested trees follow the same resolved flag (gated via `data-
 
 ## Themes
 
-Ship with five presets; author your own by implementing `ChromeTheme`:
+Ship with six presets; author your own by implementing `ChromeTheme`:
 
 | Theme | `base()` | Role |
 |-------|----------|------|
@@ -102,6 +102,7 @@ Ship with five presets; author your own by implementing `ChromeTheme`:
 | `HarborTheme` | `both` | Sample alternate full chrome |
 | `ObsidianTheme` | `dark` | Linear / Obsidian (JSON=dark) + invented light twin |
 | `SoftFloatingTheme` | `light` | Soft Floating / Soft UI (periwinkle light mock + Soft Floating dark panel) |
+| `MidnightGlassTheme` | `both` | Midnight Glass docked shell (violet mock light + dark; hairline / glass) |
 
 ### Light / dark `base` (JSON → theme)
 
@@ -116,12 +117,15 @@ colors in the other mode.
 5. Plugin `->primary()` / `->accent()` still win over theme fallbacks.
 
 ```php
+use Coolsam\FilamentChrome\Themes\MidnightGlassTheme;
 use Coolsam\FilamentChrome\Themes\ObsidianTheme;
 use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
 
-->theme(ObsidianTheme::make())       // dark JSON + light twin
+->theme(ObsidianTheme::make())         // dark JSON + light twin
 // or
-->theme(SoftFloatingTheme::make())   // soft floating light mock + Soft Floating dark
+->theme(SoftFloatingTheme::make())     // soft floating light mock + Soft Floating dark
+// or
+->theme(MidnightGlassTheme::make())    // Midnight Glass light + dark (docked hairline skin)
 ```
 
 ```php
@@ -170,6 +174,7 @@ Themes may prefer a navigation type / side-nav mode / treeline. Resolution order
 | Theme | `defaultNavigationType()` | `defaultSideNavMode()` | `defaultTreeline()` |
 |-------|---------------------------|------------------------|---------------------|
 | `SoftFloatingTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
+| `MidnightGlassTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
 | `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme` | `null` | `null` | `null` |
 
 ```php

@@ -6,7 +6,8 @@ All notable changes to `filament-chrome` will be documented in this file.
 
 ### Added
 - Initial Filament v4 / v5 chrome plugin: themes, navigation modes, branding overrides
-- Themes: `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme`, `SoftFloatingTheme`
+- Themes: `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme`, `SoftFloatingTheme`, `MidnightGlassTheme`
+- Midnight Glass: docked Filament CSS skin (`html:not(.dark)` / `html.dark`) with primary-first violet mock tokens; hairline borders / glass panels (not Soft Floating float cards); defaults Side + Accordion
 - `ChromeTheme::base()` (`dark`|`light`|`both`) for JSON→theme light/dark authoring
 - Theme optional `defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()` (null = no preference); plugin explicit config wins, then theme, then App + Accordion (+ Accordion treeline heuristic)
 - Optional treeline: `->treeline(true|false)` / `ChromeTheme::defaultTreeline()`; Accordion → on, Static → off; gated via `data-fi-chrome-treeline` / `.fi-chrome-nav--treeline`
