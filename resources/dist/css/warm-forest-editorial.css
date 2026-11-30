@@ -21,6 +21,7 @@ body[data-fi-chrome-theme='warm-forest-editorial'] {
   --fi-chrome-radius: 14px;
   --fi-chrome-nav-radius: 12px;
   --fi-chrome-search-radius: 999px;
+  --fi-chrome-rail-radius: 24px;
   --sidebar-width: 16rem;
   --sidebar-collapsed-width: 4.5rem;
   font-family: Georgia, ui-serif, 'Times New Roman', Times, serif;
@@ -47,6 +48,7 @@ html:not(.dark) body[data-fi-chrome-theme='warm-forest-editorial'] {
   --fi-chrome-card: #fffcf5;
   --fi-chrome-chart-soft: color-mix(in srgb, var(--primary-500, #2f7d5b) 22%, #cfe0d3);
   --fi-chrome-search-bg: #fffcf5;
+  --fi-chrome-rail-shadow: 4px 0 20px rgba(30, 59, 44, 0.18);
   --fi-chrome-shell-bg: var(--fi-chrome-canvas);
   color: var(--fi-chrome-text);
   background-color: var(--fi-chrome-shell-bg);
@@ -73,6 +75,7 @@ html.dark body[data-fi-chrome-theme='warm-forest-editorial'] {
   --fi-chrome-card: #18231c;
   --fi-chrome-chart-soft: #25402f;
   --fi-chrome-search-bg: #18231c;
+  --fi-chrome-rail-shadow: 4px 0 20px rgba(0, 0, 0, 0.4);
   --fi-chrome-shell-bg: var(--fi-chrome-canvas);
   color: var(--fi-chrome-text);
   background-color: var(--fi-chrome-shell-bg);
@@ -196,12 +199,75 @@ body[data-fi-chrome-theme='warm-forest-editorial'] .fi-topbar {
   body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='warm-forest-editorial'] .fi-topbar-start,
   body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='warm-forest-editorial'] .fi-topbar-start,
   body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='warm-forest-editorial'] .fi-topbar-start {
+    position: relative;
     align-self: stretch;
     background-color: var(--fi-chrome-sidebar);
     border-inline-end: 1px solid var(--fi-chrome-border);
     border-bottom: none;
+    border-start-end-radius: var(--fi-chrome-rail-radius);
     box-sizing: border-box;
     color: var(--fi-chrome-sidebar-heading);
+  }
+
+  /*
+   * Rail = `.fi-topbar-start` (top) + `.fi-sidebar` (below `--topbar-height`), one forest
+   * slab with mock sbR `0 24px 24px 0`: top-end radius on the brand column, bottom-end
+   * on the sidebar, square at the seam. Shadow lives on pseudos clipped at the seam so
+   * the two halves don't double up; pseudos (not the sidebar) are clipped so dropdowns
+   * and tooltips inside the sidebar are never cut.
+   */
+  body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-warm-forest-editorial .fi-sidebar,
+  body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-warm-forest-editorial .fi-sidebar,
+  body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-warm-forest-editorial .fi-sidebar,
+  body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='warm-forest-editorial'] .fi-sidebar,
+  body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='warm-forest-editorial'] .fi-sidebar,
+  body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='warm-forest-editorial'] .fi-sidebar {
+    border-start-end-radius: 0;
+    border-end-end-radius: var(--fi-chrome-rail-radius);
+  }
+
+  body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-warm-forest-editorial .fi-sidebar > .fi-sidebar-nav:last-child,
+  body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-warm-forest-editorial .fi-sidebar > .fi-sidebar-nav:last-child,
+  body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-warm-forest-editorial .fi-sidebar > .fi-sidebar-nav:last-child,
+  body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='warm-forest-editorial'] .fi-sidebar > .fi-sidebar-nav:last-child,
+  body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='warm-forest-editorial'] .fi-sidebar > .fi-sidebar-nav:last-child,
+  body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='warm-forest-editorial'] .fi-sidebar > .fi-sidebar-nav:last-child {
+    border-end-end-radius: var(--fi-chrome-rail-radius);
+  }
+
+  body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-warm-forest-editorial :is(.fi-topbar-start, .fi-sidebar)::before,
+  body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-warm-forest-editorial :is(.fi-topbar-start, .fi-sidebar)::before,
+  body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-warm-forest-editorial :is(.fi-topbar-start, .fi-sidebar)::before,
+  body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='warm-forest-editorial'] :is(.fi-topbar-start, .fi-sidebar)::before,
+  body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='warm-forest-editorial'] :is(.fi-topbar-start, .fi-sidebar)::before,
+  body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='warm-forest-editorial'] :is(.fi-topbar-start, .fi-sidebar)::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inset-inline-end: -1px;
+    border-radius: inherit;
+    box-shadow: var(--fi-chrome-rail-shadow);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-warm-forest-editorial .fi-topbar-start::before,
+  body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-warm-forest-editorial .fi-topbar-start::before,
+  body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-warm-forest-editorial .fi-topbar-start::before,
+  body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='warm-forest-editorial'] .fi-topbar-start::before,
+  body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='warm-forest-editorial'] .fi-topbar-start::before,
+  body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='warm-forest-editorial'] .fi-topbar-start::before {
+    clip-path: inset(-2rem -2rem 0 -2rem);
+  }
+
+  body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-warm-forest-editorial .fi-sidebar::before,
+  body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-warm-forest-editorial .fi-sidebar::before,
+  body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true']).fi-chrome-theme-warm-forest-editorial .fi-sidebar::before,
+  body.fi-chrome[data-fi-chrome-nav='side']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='warm-forest-editorial'] .fi-sidebar::before,
+  body.fi-chrome[data-fi-chrome-nav='app']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='warm-forest-editorial'] .fi-sidebar::before,
+  body.fi-chrome[data-fi-chrome-nav='inverse']:not([data-fi-chrome-sidebar-offcanvas='true'])[data-fi-chrome-theme='warm-forest-editorial'] .fi-sidebar::before {
+    clip-path: inset(0 -2rem -2rem -2rem);
   }
 }
 

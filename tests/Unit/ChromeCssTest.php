@@ -500,6 +500,14 @@ it('skins Warm Forest Editorial as docked Filament chrome with primary-first tok
         ->and($css)->toContain('inset-inline-start: var(--sidebar-width)')
         ->and($css)->toContain('background-color: var(--fi-chrome-sidebar)')
         ->and($css)->toContain('padding-inline-start: 0')
+        // Rail (topbar-start + sidebar) rounds as one slab: mock sbR `0 24px 24px 0`.
+        ->and($css)->toContain('--fi-chrome-rail-radius: 24px')
+        ->and($css)->toMatch('/\.fi-topbar-start \{[^}]*border-start-end-radius:\s*var\(--fi-chrome-rail-radius\)/s')
+        ->and($css)->toMatch('/\.fi-sidebar \{[^}]*border-start-end-radius:\s*0;[^}]*border-end-end-radius:\s*var\(--fi-chrome-rail-radius\)/s')
+        ->and($css)->toContain('--fi-chrome-rail-shadow: 4px 0 20px rgba(30, 59, 44, 0.18)')
+        ->and($css)->toContain('--fi-chrome-rail-shadow: 4px 0 20px rgba(0, 0, 0, 0.4)')
+        ->and($css)->toContain('clip-path: inset(-2rem -2rem 0 -2rem)')
+        ->and($css)->toContain('clip-path: inset(0 -2rem -2rem -2rem)')
         ->and($css)->toContain('--fi-chrome-nav-tree-line: var(--primary-500, #2f7d5b)')
         ->and($css)->toContain('--fi-chrome-nav-tree-line: var(--primary-500, #4fb287)')
         // Docked skin — no Soft Floating float geometry.

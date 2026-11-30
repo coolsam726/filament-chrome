@@ -26,8 +26,9 @@
      *   tx:'#ECE6D6', mu:'#8FA89A', ac:'#4FB287', so:'#25402F',
      *   sr:'#18231C', srB:'border:1px solid #24342B' }
      *
-     * Docked CSS skin keeps square sidebar (no Soft Floating float); collage sbR/sbS
-     * are decorative references only. Theme chrome is primary-first via --primary-*.
+     * Docked CSS skin (no Soft Floating float) applies sbR/sbS to the virtual rail:
+     * .fi-topbar-start carries the top-end radius, .fi-sidebar the bottom-end radius.
+     * Theme chrome is primary-first via --primary-*.
      */
     :root {
       --font: Georgia, ui-serif, 'Times New Roman', Times, serif;
