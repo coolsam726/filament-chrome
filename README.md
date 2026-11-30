@@ -8,9 +8,9 @@ Filament Chrome lets you customize Filament’s panel chrome — themes control 
 
 ## Requirements
 
-- PHP 8.2+
+- PHP 8.2+ (Laravel 13 needs PHP 8.3+)
 - Filament **v4** or **v5**
-- Laravel (via Filament)
+- Laravel **11** / **12** / **13** (via Filament)
 
 ## Installation
 
