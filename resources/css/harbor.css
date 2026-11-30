@@ -1,33 +1,43 @@
 /**
  * Harbor sample theme for Filament Chrome.
+ * Layout/chrome may keep Harbor surfaces; primary / accent must use branding tokens
+ * (plugin ->primary() / ->accent() via Filament --primary-* and :root --fi-chrome-accent).
+ * Do NOT hardcode --fi-chrome-accent or absolute primary hex on painted chrome —
+ * that shadows BrandingCss the same way Shamar's old body accent did.
  */
 
 .fi-sidebar.harbor-sidebar,
 .harbor-sidebar.fi-sidebar,
+body.fi-chrome-theme-harbor .fi-sidebar,
 body[data-fi-chrome-theme='harbor'] .fi-sidebar {
-  border-inline-end-color: color-mix(in srgb, #0f6e6e 18%, transparent);
+  border-inline-end-color: color-mix(in srgb, var(--primary-500, #0f6e6e) 18%, transparent);
 }
 
 .harbor-brand .fi-logo,
+body.fi-chrome-theme-harbor .fi-logo,
 body[data-fi-chrome-theme='harbor'] .fi-logo {
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
 .harbor-mark {
-  color: #0f6e6e;
+  color: var(--primary-500, #0f6e6e);
 }
 
+body.fi-chrome-theme-harbor .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
 body[data-fi-chrome-theme='harbor'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary) {
-  background-color: #0f6e6e;
-  color: #f3f7f7;
-  box-shadow: inset 4px 0 0 0 #74453f;
+  background-color: var(--primary-500, #0f6e6e);
+  color: var(--primary-50, #f3f7f7);
+  box-shadow: inset 4px 0 0 0 var(--fi-chrome-accent, #74453f);
 }
 
+body.fi-chrome-theme-harbor .fi-chrome-nav-tree--active,
 body[data-fi-chrome-theme='harbor'] .fi-chrome-nav-tree--active {
-  --fi-chrome-nav-tree-line: #74453f;
+  --fi-chrome-nav-tree-line: var(--fi-chrome-accent, #74453f);
 }
 
+html:not(.dark) body.fi-chrome-theme-harbor .fi-topbar,
+html:not(.dark) body.fi-chrome-theme-harbor .fi-main,
 html:not(.dark) body[data-fi-chrome-theme='harbor'] .fi-topbar,
 html:not(.dark) body[data-fi-chrome-theme='harbor'] .fi-main {
   background-color: #f3f7f7;

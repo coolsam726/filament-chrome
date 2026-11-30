@@ -40,7 +40,8 @@ class HarborTheme implements ChromeTheme
 
     public function extraCss(): string
     {
-        return '.harbor-mark{color:#0F6E6E}';
+        // Prefer Filament --primary-500 (plugin branding / theme token) over a baked hex.
+        return '.harbor-mark{color:var(--primary-500,#0F6E6E)}';
     }
 
     /**
