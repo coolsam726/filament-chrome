@@ -54,6 +54,26 @@ final class BrandingCss
         return ".dark {\n" . implode("\n", $rules) . "\n}\n";
     }
 
+    /**
+     * `:root` primary scale for runtime (theme switcher) primaries.
+     *
+     * Emitted after Filament's own color variables, so it wins over register-time
+     * `$panel->colors()`; a later `.dark` block from {@see darkOverrides()} still wins in dark mode.
+     */
+    public static function lightOverrides(?string $primary = null): string
+    {
+        $primaryHex = ColorFactory::normalizeHex($primary);
+
+        if ($primaryHex === null) {
+            return '';
+        }
+
+        return ":root {\n"
+            . self::colorVarBlock('--primary', $primaryHex) . "\n"
+            . self::colorVarBlock('--color-primary', $primaryHex)
+            . "\n}\n";
+    }
+
     public static function normalizeHex(?string $value): ?string
     {
         return ColorFactory::normalizeHex($value);

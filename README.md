@@ -53,6 +53,15 @@ public function panel(Panel $panel): Panel
 | `NavigationType::App` | Sidebar | Top bar (active L1 children) |
 | `NavigationType::AppInverse` | Top bar | Sidebar (active L1 children; offcanvas when none) |
 
+Each case has a fluent shorthand that sets the same state as passing the enum:
+
+| Helper | Equivalent |
+|--------|------------|
+| `->navigationTypeSide()` | `->navigationType(NavigationType::Side)` |
+| `->navigationTypeTop()` | `->navigationType(NavigationType::Top)` |
+| `->navigationTypeApp()` | `->navigationType(NavigationType::App)` |
+| `->navigationTypeAppInverse()` | `->navigationType(NavigationType::AppInverse)` |
+
 ### `SideNavMode`
 
 Applies to **SIDE** desktop sidebars (multi-level trees). APP / APP_INVERSE ignore this on desktop — inverse secondary is always a flat list:
@@ -63,7 +72,11 @@ Applies to **SIDE** desktop sidebars (multi-level trees). APP / APP_INVERSE igno
 ```php
 ->sideNavMode(SideNavMode::Static)
 // or
+->sideNavModeStatic()
+// or
 ->navigationAccordion(false)
+
+->sideNavModeAccordion() // same as ->sideNavMode(SideNavMode::Accordion)
 ```
 
 Mobile always uses an accordion drawer regardless.
@@ -214,6 +227,63 @@ FilamentChromePlugin::make()
 - `primary()` / `accent()` — brand colors (wired through Filament’s color path where applicable)
 - `darkPrimary()` / `darkAccent()` / `darkGray()` — **only if set**, inject `.dark` CSS overrides
 - If dark colors are omitted, **Filament’s default dark logic** applies (no shade derivation)
+
+## Theme switcher
+
+Let signed-in users pick a theme and brand colors from a slide-over aside. Off by default.
+
+```php
+use Coolsam\FilamentChrome\Themes\MidnightGlassTheme;
+use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
+use Coolsam\FilamentChrome\Themes\SoftNeumorphicTheme;
+
+FilamentChromePlugin::make()
+    ->theme(SoftFloatingTheme::make())
+    ->themeSwitcher([
+        SoftFloatingTheme::class,                          // label: "Soft Floating"
+        MidnightGlassTheme::class => 'Midnight Glass',     // custom label (string or Htmlable)
+        SoftNeumorphicTheme::make(),                       // instance (customised themes)
+    ]);
+
+->themeSwitcher()      // every bundled theme (ThemeSwitcher::BUNDLED_THEMES)
+->themeSwitcher(false) // disable (default)
+```
+
+The array may mix three shapes: a class string (the label is the title-cased theme
+`id()`, so `soft-floating` becomes `Soft Floating`), a class-keyed map of labels, or a
+theme instance. An `Htmlable` label is shown as its text content.
+
+**Trigger:** a swatch icon button rendered at `PanelsRenderHook::GLOBAL_SEARCH_AFTER`
+(inside the topbar end cluster, before notifications / the user menu). To move it, pass
+another hook:
+
+```php
+->themeSwitcherRenderHook(PanelsRenderHook::USER_MENU_BEFORE)
+```
+
+The aside itself (a Livewire component with a Filament slide-over action) mounts at
+`BODY_END`, so themed topbars with transforms / backdrop filters cannot trap the modal.
+
+**Aside:** a radio list of the offered themes (with palette swatches) plus four optional
+color pickers: light primary + accent and dark primary + accent. Empty colors fall back to
+the plugin `->primary()` / `->accent()` / `->darkPrimary()` / `->darkAccent()`, then the theme
+tokens. **Apply** stores the choice and reloads the page; **Reset to defaults** clears it.
+
+**Default theme:** the panel’s `->theme()` when the switcher offers it, otherwise the first
+theme in the array.
+
+**Persistence:** per panel, in the session (`filament-chrome.theme-switcher.{panel}`) and a
+one-year cookie (`filament_chrome_theme_{panel}`, encrypted by the panel’s `EncryptCookies`
+middleware) that restores the choice after the session expires. Unknown theme ids and
+malformed colors are ignored.
+
+**What switches:** the active theme drives the body `data-fi-chrome-theme` / class, the
+theme stylesheet (every offered theme’s pack is registered, only the active one is linked),
+Google fonts / font family, theme classes, and the theme’s layout defaults
+(`defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()`). Explicit plugin
+navigation config still wins. Colors are applied as `--primary-*` (`:root`) and `.dark`
+`--primary-*` / `--accent-*` overrides after Filament’s own color variables, the same path
+`->darkPrimary()` / `->darkAccent()` already use.
 
 ## How chrome replaces Filament’s shell
 

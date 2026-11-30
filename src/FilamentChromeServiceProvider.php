@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Coolsam\FilamentChrome;
 
 use Coolsam\FilamentChrome\Livewire\ChromeSidebar;
+use Coolsam\FilamentChrome\Livewire\ChromeThemeSwitcher;
 use Coolsam\FilamentChrome\Livewire\ChromeTopbar;
 use Filament\Support\Assets\Asset;
 use Filament\Support\Assets\Css;
@@ -24,7 +25,8 @@ class FilamentChromeServiceProvider extends PackageServiceProvider
     {
         $package
             ->name(static::$name)
-            ->hasViews(static::$viewNamespace);
+            ->hasViews(static::$viewNamespace)
+            ->hasTranslations();
     }
 
     public function packageBooted(): void
@@ -37,6 +39,7 @@ class FilamentChromeServiceProvider extends PackageServiceProvider
         if (class_exists(Livewire::class) && $this->app->bound('livewire')) {
             Livewire::component('coolsam.filament-chrome.sidebar', ChromeSidebar::class);
             Livewire::component('coolsam.filament-chrome.topbar', ChromeTopbar::class);
+            Livewire::component(ChromeThemeSwitcher::NAME, ChromeThemeSwitcher::class);
         }
 
         $this->publishes([

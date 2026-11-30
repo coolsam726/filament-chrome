@@ -35,6 +35,30 @@ it('configures fluent plugin options', function () {
         ->and($plugin->brandingDarkCss())->toContain('#c9a57b');
 });
 
+it('sets the navigation type through per-case helpers', function (string $helper, NavigationType $expected) {
+    $plugin = FilamentChromePlugin::make()->theme(SoftFloatingTheme::make());
+
+    expect($plugin->{$helper}())->toBe($plugin)
+        ->and($plugin->getNavigationType())->toBe($expected);
+})->with([
+    'side' => ['navigationTypeSide', NavigationType::Side],
+    'top' => ['navigationTypeTop', NavigationType::Top],
+    'app' => ['navigationTypeApp', NavigationType::App],
+    'app inverse' => ['navigationTypeAppInverse', NavigationType::AppInverse],
+]);
+
+it('sets the side-nav mode through per-case helpers', function (string $helper, SideNavMode $expected, SideNavMode $themeDefault) {
+    $theme = $themeDefault === SideNavMode::Static ? DefaultTheme::make() : SoftFloatingTheme::make();
+    $plugin = FilamentChromePlugin::make()->theme($theme);
+
+    expect($plugin->getSideNavMode())->toBe($themeDefault)
+        ->and($plugin->{$helper}())->toBe($plugin)
+        ->and($plugin->getSideNavMode())->toBe($expected);
+})->with([
+    'accordion over a static theme default' => ['sideNavModeAccordion', SideNavMode::Accordion, SideNavMode::Static],
+    'static over an accordion theme default' => ['sideNavModeStatic', SideNavMode::Static, SideNavMode::Accordion],
+]);
+
 it('toggles accordion via navigationAccordion helper', function () {
     $plugin = FilamentChromePlugin::make()->navigationAccordion(false);
 

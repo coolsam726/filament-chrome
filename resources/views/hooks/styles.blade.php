@@ -15,8 +15,8 @@
 
     $stylesheet = $theme->stylesheet();
     $extraCss = $theme->extraCss();
-    // Plugin accent wins; otherwise theme token (Shamar default #286291).
-    $accent = $plugin->getAccent() ?? ($theme->tokens()['accent'] ?? null);
+    // Theme switcher choice → plugin accent → theme token (Shamar default #286291).
+    $accent = $plugin->getResolvedAccent($theme);
 @endphp
 
 @if ($googleFontsHref)
