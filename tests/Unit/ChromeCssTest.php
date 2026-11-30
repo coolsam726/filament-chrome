@@ -106,6 +106,7 @@ it('does not put Default active wash rules into theme packs', function () {
     $softFloating = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-floating.css');
     $midnightGlass = file_get_contents(__DIR__ . '/../../resources/dist/css/midnight-glass.css');
     $navySidebar = file_get_contents(__DIR__ . '/../../resources/dist/css/navy-sidebar.css');
+    $warmForest = file_get_contents(__DIR__ . '/../../resources/dist/css/warm-forest-editorial.css');
 
     expect($shamar)->not->toContain("data-fi-chrome-theme='default'")
         ->and($shamar)->toContain('background-color: var(--primary-500, #f1511b)')
@@ -118,7 +119,9 @@ it('does not put Default active wash rules into theme packs', function () {
         ->and($midnightGlass)->not->toContain("data-fi-chrome-theme='default'")
         ->and($midnightGlass)->toContain('background-color: var(--fi-chrome-nav-active-bg)')
         ->and($navySidebar)->not->toContain("data-fi-chrome-theme='default'")
-        ->and($navySidebar)->toContain('background-color: var(--fi-chrome-nav-active-bg)');
+        ->and($navySidebar)->toContain('background-color: var(--fi-chrome-nav-active-bg)')
+        ->and($warmForest)->not->toContain("data-fi-chrome-theme='default'")
+        ->and($warmForest)->toContain('background-color: var(--fi-chrome-nav-active-bg)');
 });
 
 it('keeps source and dist harbor.css in sync', function () {
@@ -416,6 +419,13 @@ it('keeps source and dist navy-sidebar.css in sync', function () {
     expect($dist)->toBe($source);
 });
 
+it('keeps source and dist warm-forest-editorial.css in sync', function () {
+    $source = file_get_contents(__DIR__ . '/../../resources/css/warm-forest-editorial.css');
+    $dist = file_get_contents(__DIR__ . '/../../resources/dist/css/warm-forest-editorial.css');
+
+    expect($dist)->toBe($source);
+});
+
 it('skins Navy Sidebar as docked Filament chrome with primary-first tokens', function () {
     $css = file_get_contents(__DIR__ . '/../../resources/dist/css/navy-sidebar.css');
 
@@ -460,6 +470,60 @@ it('skins Navy Sidebar as docked Filament chrome with primary-first tokens', fun
         ->and($css)->not->toMatch('/--fi-chrome-canvas:\s*#f4f6fa/i')
         ->and($css)->not->toMatch('/--fi-chrome-canvas:\s*#0b1120/i');
 });
+
+it('skins Warm Forest Editorial as docked Filament chrome with primary-first tokens', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/warm-forest-editorial.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('body.fi-chrome-theme-warm-forest-editorial')
+        ->and($css)->toContain("body[data-fi-chrome-theme='warm-forest-editorial']")
+        ->and($css)->toContain('html:not(.dark) body.fi-chrome-theme-warm-forest-editorial')
+        ->and($css)->toContain('html.dark body.fi-chrome-theme-warm-forest-editorial')
+        // Light + dark mock canvas bases survive as color-mix fallbacks.
+        ->and($css)->toContain('color-mix(in srgb, var(--primary-500, #2f7d5b) 4%, #f5efe2)')
+        ->and($css)->toContain('color-mix(in srgb, var(--primary-500, #4fb287) 5%, #121a15)')
+        ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-sidebar:\s*#1e3b2c/s')
+        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-sidebar:\s*#0c1410/s')
+        ->and($css)->toContain('--fi-chrome-nav-active-bg: color-mix(in srgb, var(--primary-500, #2f7d5b) 28%, #2f5a43)')
+        ->and($css)->toContain('--fi-chrome-nav-active-bg: color-mix(in srgb, var(--primary-500, #4fb287) 22%, #1f3a2c)')
+        ->and($css)->toContain('background-color: var(--fi-chrome-nav-active-bg)')
+        ->and($css)->toContain('box-shadow: inset 0 0 0 1px var(--fi-chrome-nav-active-ring)')
+        ->and($css)->toContain('--fi-chrome-nav-radius: 12px')
+        ->and($css)->toContain('--fi-chrome-radius: 14px')
+        ->and($css)->toContain('--fi-chrome-search-radius: 999px')
+        ->and($css)->toContain('font-family: Georgia')
+        ->and($css)->toContain('border-inline-end: 1px solid var(--fi-chrome-border)')
+        ->and($css)->toContain('border-bottom: 1px solid var(--fi-chrome-border)')
+        // Brand column continues the sidebar hairline; bottom hairline only past start.
+        ->and($css)->toContain('.fi-topbar-start')
+        ->and($css)->toContain('.fi-topbar::after')
+        ->and($css)->toContain('inset-inline-start: var(--sidebar-width)')
+        ->and($css)->toContain('background-color: var(--fi-chrome-sidebar)')
+        ->and($css)->toContain('padding-inline-start: 0')
+        // Rail (topbar-start + sidebar) rounds as one slab: mock sbR `0 24px 24px 0`.
+        ->and($css)->toContain('--fi-chrome-rail-radius: 24px')
+        ->and($css)->toMatch('/\.fi-topbar-start \{[^}]*border-start-end-radius:\s*var\(--fi-chrome-rail-radius\)/s')
+        ->and($css)->toMatch('/\.fi-sidebar \{[^}]*border-start-end-radius:\s*0;[^}]*border-end-end-radius:\s*var\(--fi-chrome-rail-radius\)/s')
+        ->and($css)->toContain('--fi-chrome-rail-shadow: 4px 0 20px rgba(30, 59, 44, 0.18)')
+        ->and($css)->toContain('--fi-chrome-rail-shadow: 4px 0 20px rgba(0, 0, 0, 0.4)')
+        ->and($css)->toContain('clip-path: inset(-2rem -2rem 0 -2rem)')
+        ->and($css)->toContain('clip-path: inset(0 -2rem -2rem -2rem)')
+        ->and($css)->toContain('--fi-chrome-nav-tree-line: var(--primary-500, #2f7d5b)')
+        ->and($css)->toContain('--fi-chrome-nav-tree-line: var(--primary-500, #4fb287)')
+        // Docked skin — no Soft Floating float geometry.
+        ->and($css)->not->toContain('position: sticky')
+        ->and($css)->not->toContain('height: calc(100dvh - 1.5rem)')
+        ->and($css)->not->toContain('margin-inline: 0.75rem 0')
+        ->and($css)->not->toContain('--fi-chrome-soft-shadow')
+        ->and($css)->not->toContain('--fi-chrome-card-shadow')
+        ->and($css)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#2f7d5b/is')
+        ->and($css)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#4fb287/is')
+        ->and($css)->not->toContain('var(--fi-chrome-accent, var(--primary-500')
+        ->and($css)->not->toMatch('/--fi-chrome-nav-active-bg:\s*#2f5a43/i')
+        ->and($css)->not->toMatch('/--fi-chrome-canvas:\s*#f5efe2/i')
+        ->and($css)->not->toMatch('/--fi-chrome-canvas:\s*#121a15/i');
+});
+
 
 it('skins Midnight Glass as docked Filament chrome with primary-first tokens', function () {
     $css = file_get_contents(__DIR__ . '/../../resources/dist/css/midnight-glass.css');

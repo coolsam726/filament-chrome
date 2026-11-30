@@ -6,8 +6,9 @@ All notable changes to `filament-chrome` will be documented in this file.
 
 ### Added
 - Initial Filament v4 / v5 chrome plugin: themes, navigation modes, branding overrides
-- Themes: `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme`, `SoftFloatingTheme`, `MidnightGlassTheme`, `NavySidebarTheme`
+- Themes: `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme`, `SoftFloatingTheme`, `MidnightGlassTheme`, `NavySidebarTheme`, `WarmForestEditorialTheme`
 - Navy Sidebar: docked Filament CSS skin (`html:not(.dark)` / `html.dark`) with navy rail + light workspace (and dark twin); primary-first blue mock tokens; continuous sidebar-through-topbar seam; defaults Side + Accordion
+- Warm Forest Editorial: docked Filament CSS skin (`html:not(.dark)` / `html.dark`) with primary-first forest/cream mock tokens; continuous forest rail through topbar-start; Georgia serif; pill search; defaults Side + Accordion
 - Midnight Glass: docked Filament CSS skin (`html:not(.dark)` / `html.dark`) with primary-first violet mock tokens; hairline borders / glass panels (not Soft Floating float cards); defaults Side + Accordion
 - `ChromeTheme::base()` (`dark`|`light`|`both`) for JSON→theme light/dark authoring
 - Theme optional `defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()` (null = no preference); plugin explicit config wins, then theme, then App + Accordion (+ Accordion treeline heuristic)
