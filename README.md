@@ -7,13 +7,13 @@ Themes own the look; navigation modes own the layout.
 Filament Chrome lets you customize Filament’s panel chrome — themes control nearly every visual detail of the shell (sidebar, topbar, brand, content, auth, fonts, surfaces, and more), while navigation modes add **APP** and **APP_INVERSE** alongside Filament’s side and top layouts.
 
 > **Filament Chrome is a paid, premium Filament plugin.** A license is required to install
-> and use it in production — [buy it on Privato](https://savannabits.privato.pub/portal/filament-chrome/checkout).
+> and use it in production — [buy it on Privato](https://coolsam.privato.pub/portal/filament-chrome/checkout).
 > See [Purchase](#purchase) and [License](#license).
 
 ## Purchase
 
 Filament Chrome is sold through [Privato](https://privato.pub):
-**[Buy Filament Chrome →](https://savannabits.privato.pub/portal/filament-chrome/checkout)**
+**[Buy Filament Chrome →](https://coolsam.privato.pub/portal/filament-chrome/checkout)**
 
 | License | Production Projects | Updates |
 |---------|---------------------|---------|
@@ -21,7 +21,7 @@ Filament Chrome is sold through [Privato](https://privato.pub):
 | **Unlimited Projects** | Unlimited (yours or your clients’) | 1 year, keep every version released in that year forever |
 
 Payment is handled by Stripe. After checkout Privato emails you a **license key**. Sign in to
-the [customer portal](https://savannabits.privato.pub/portal) with your purchase email (Privato
+the [customer portal](https://coolsam.privato.pub/portal) with your purchase email (Privato
 sends a magic link, no password) to see your licenses, receipts and releases, copy the exact
 install commands, or roll a new key if one leaks.
 
@@ -36,13 +36,13 @@ Licensing questions: [maosa.sam@gmail.com](mailto:maosa.sam@gmail.com).
 ## Installation
 
 Filament Chrome is installed with Composer from the private Savannabits registry on Privato,
-`https://savannabits.privato.pub/composer`. It is **not** published on public Packagist, and
+`https://coolsam.privato.pub/composer`. It is **not** published on public Packagist, and
 the GitHub source is not an install source.
 
 ### 1. Add the private repository
 
 ```bash
-composer config repositories.savannabits composer https://savannabits.privato.pub/composer
+composer config repositories.coolsam composer https://coolsam.privato.pub/composer
 ```
 
 This adds the following to your app’s `composer.json`:
@@ -50,9 +50,9 @@ This adds the following to your app’s `composer.json`:
 ```json
 {
     "repositories": {
-        "savannabits": {
+        "coolsam": {
             "type": "composer",
-            "url": "https://savannabits.privato.pub/composer"
+            "url": "https://coolsam.privato.pub/composer"
         }
     }
 }
@@ -64,7 +64,7 @@ Privato uses HTTP basic auth on the registry host: the **username** is the email
 purchased with and the **password** is your **license key**.
 
 ```bash
-composer config --auth http-basic.savannabits.privato.pub "you@example.com" "YOUR-LICENSE-KEY"
+composer config --auth http-basic.coolsam.privato.pub "you@example.com" "YOUR-LICENSE-KEY"
 ```
 
 This writes an `auth.json` next to your `composer.json`. **Never commit `auth.json`** — add
@@ -83,12 +83,12 @@ Provide the same credentials without committing them, using the `COMPOSER_AUTH`
 environment variable (GitHub Actions secret, Laravel Cloud / Forge environment, etc.):
 
 ```bash
-export COMPOSER_AUTH='{"http-basic":{"savannabits.privato.pub":{"username":"you@example.com","password":"YOUR-LICENSE-KEY"}}}'
+export COMPOSER_AUTH='{"http-basic":{"coolsam.privato.pub":{"username":"you@example.com","password":"YOUR-LICENSE-KEY"}}}'
 composer install --no-dev --prefer-dist
 ```
 
 On Laravel Forge you can instead add the credentials under the server’s **Composer Package
-Authentication** settings (repository URL `savannabits.privato.pub`).
+Authentication** settings (repository URL `coolsam.privato.pub`).
 
 ### Register the plugin
 
@@ -456,7 +456,7 @@ customers receive releases through Privato, never public Packagist.
    runs the full test matrix, then publishes the GitHub release with that version's
    `CHANGELOG.md` section (`-beta.1` style versions become pre-releases).
 4. Privato's GitHub webhook syncs the published release into
-   `https://savannabits.privato.pub/composer` within 1–2 minutes. If it does not appear, open the
+   `https://coolsam.privato.pub/composer` within 1–2 minutes. If it does not appear, open the
    package in Privato → **Releases** → **Sync releases**. With the `PRIVATO_USERNAME` /
    `PRIVATO_LICENSE_KEY` repository secrets set (the perpetual license from the package's
    Privato **Overview** tab), the workflow waits until the version is installable.

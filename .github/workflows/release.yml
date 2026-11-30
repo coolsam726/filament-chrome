@@ -1,6 +1,6 @@
 name: Release
 
-# Privato syncs published GitHub releases into the savannabits.privato.pub Composer registry
+# Privato syncs published GitHub releases into the coolsam.privato.pub Composer registry
 # through the webhook it installs on this repository, and it cannot yank a release once
 # synced. The GitHub release is therefore only published after the full test matrix passes.
 
@@ -38,7 +38,7 @@ permissions:
 
 env:
   PACKAGE: coolsam/filament-chrome
-  PRIVATO_REGISTRY: https://savannabits.privato.pub/composer
+  PRIVATO_REGISTRY: https://coolsam.privato.pub/composer
 
 jobs:
   prepare:
