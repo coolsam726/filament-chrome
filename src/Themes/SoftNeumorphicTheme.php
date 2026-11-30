@@ -12,10 +12,10 @@ use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
  * Soft Neumorphic chrome — Soft Floating float geometry + dual/inset shadows.
  *
  * Spec `"base": "both"` — mock HTML / collage item 10 ship authoritative light + dark:
- * - light: page/surface `#E6EAF2`, dual elevate `8px 8px 16px #C5CAD6, -8px -8px 16px #FFFFFF`,
- *   inset active `inset 3px 3px 6px #C5CAD6, inset -3px -3px 6px #FFFFFF`, text `#3A4256`,
+ * - light: page/surface `#E6EAF2`, dual elevate `10px 10px 20px #C5CAD6, -10px -10px 20px #FFFFFF`,
+ *   inset active `inset 5px 5px 10px #C5CAD6, inset -5px -5px 10px #FFFFFF`, text `#3A4256`,
  *   muted `#8A93A8`, accent `#4A6CF7`, sidebar radius 22, cards ~18, search pill inset
- * - dark: page `#1E2230`, dual `8px 8px 16px #151822, -8px -8px 16px #272D3E`,
+ * - dark: page `#1E2230`, dual `10px 10px 20px #151822, -10px -10px 20px #272D3E`,
  *   inset with those shadow colors, text `#D8DEEF`, muted `#7E87A0`, accent `#7C9BFF`
  *
  * Layout reuses Soft Floating float/sticky sidebar hooks (`float:1` in the mock). Color

@@ -8,6 +8,7 @@ All notable changes to `filament-chrome` will be documented in this file.
 - CI test matrix covers Laravel 11–13 and Filament ^4 / ^5 (Laravel 13 on PHP 8.3–8.5)
 
 ### Fixed
+- Soft Neumorphic: stronger dual elevate / inset press, raised topbar bar + top-nav pill (same soft-shadow as sidebar), Filament section specificity beat, late theme-pack `<link>` after `app.css`, and ensure Soft Neumorphic CSS is published via `filament:assets` (plain UI was missing paint / active highlight)
 - Collapsed-rail flyout regression guards: Pest asserts Filament `<x-filament::dropdown teleport>` (forbids Alpine `x-teleport="body"`), L1 group+leaf exposure, floating-ui dropdown contract, and Soft Floating overflow:visible
 
 ### Added

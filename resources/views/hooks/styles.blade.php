@@ -29,6 +29,39 @@
     <link rel="stylesheet" href="{{ $stylesheet }}" />
 @endif
 
+{{--
+  Re-link the theme pack after Filament app.css (STYLES_AFTER). FilamentAsset also
+  registers the pack early; this late link guarantees dual/inset paint wins when
+  stock components set composite --tw-shadow rings after the first theme <link>.
+--}}
+@php
+    $themePackHref = null;
+
+    if (
+        filled($stylesheet)
+        && ! str_starts_with((string) $stylesheet, 'http')
+        && ! str_starts_with((string) $stylesheet, '/')
+        && ! str_contains((string) $stylesheet, '/')
+    ) {
+        try {
+            $themePackHref = \Filament\Support\Facades\FilamentAsset::getStyleHref(
+                'filament-chrome-' . $theme->id(),
+                'coolsam/filament-chrome',
+            );
+        } catch (\Throwable) {
+            $themePackHref = null;
+        }
+    }
+@endphp
+@if (filled($themePackHref))
+    <link
+        rel="stylesheet"
+        href="{{ $themePackHref }}"
+        data-navigate-track
+        data-fi-chrome-theme-override
+    />
+@endif
+
 @if (filled($accent) || filled($extraCss) || filled($brandingCss))
     <style data-fi-chrome-branding>
         @if (filled($accent))

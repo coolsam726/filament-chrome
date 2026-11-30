@@ -14,18 +14,18 @@
      * Drives resources/css/soft-neumorphic.css under html:not(.dark) / html.dark.
      *
      * light: { pg:'#E6EAF2', sb:'#E6EAF2',
-     *   sbS:'8px 8px 16px #C5CAD6, -8px -8px 16px #FFFFFF',
+     *   sbS:'10px 10px 20px #C5CAD6, -10px -10px 20px #FFFFFF',
      *   aB:'#E6EAF2', aT:'#4A6CF7',
-     *   aS:'inset 3px 3px 6px #C5CAD6, inset -3px -3px 6px #FFFFFF',
+     *   aS:'inset 5px 5px 10px #C5CAD6, inset -5px -5px 10px #FFFFFF',
      *   tp:'transparent', ir:14,
-     *   cd:'#E6EAF2', cdS:'6px 6px 12px #C5CAD6, -6px -6px 12px #FFFFFF',
+     *   cd:'#E6EAF2', cdS:'8px 8px 16px #C5CAD6, -8px -8px 16px #FFFFFF',
      *   tx:'#3A4256', mu:'#8A93A8', ac:'#4A6CF7',
      *   sr:'#E6EAF2', srS: inset dual, srR:999 }
      *
      * dark: { pg:'#1E2230', sb:'#1E2230',
-     *   sbS:'8px 8px 16px #151822, -8px -8px 16px #272D3E',
+     *   sbS:'10px 10px 20px #151822, -10px -10px 20px #272D3E',
      *   aB:'#1E2230', aT:'#7C9BFF',
-     *   aS:'inset 3px 3px 6px #151822, inset -3px -3px 6px #272D3E',
+     *   aS:'inset 5px 5px 10px #151822, inset -5px -5px 10px #272D3E',
      *   tx:'#D8DEEF', mu:'#7E87A0', ac:'#7C9BFF' }
      *
      * Soft Floating float geometry; neumorphic dual/inset paint (canvas === surface).
@@ -42,10 +42,10 @@
     .theme-light {
       --pg: #e6eaf2;
       --sb: #e6eaf2;
-      --elevate: 8px 8px 16px #c5cad6, -8px -8px 16px #ffffff;
-      --card-elevate: 6px 6px 12px #c5cad6, -6px -6px 12px #ffffff;
-      --control-elevate: 4px 4px 8px #c5cad6, -4px -4px 8px #ffffff;
-      --inset: inset 3px 3px 6px #c5cad6, inset -3px -3px 6px #ffffff;
+      --elevate: 10px 10px 20px #c5cad6, -10px -10px 20px #ffffff;
+      --card-elevate: 8px 8px 16px #c5cad6, -8px -8px 16px #ffffff;
+      --control-elevate: 5px 5px 10px #c5cad6, -5px -5px 10px #ffffff;
+      --inset: inset 5px 5px 10px #c5cad6, inset -5px -5px 10px #ffffff;
       --tx: #3a4256;
       --mu: #8a93a8;
       --ac: #4a6cf7;
@@ -54,10 +54,10 @@
     .theme-dark {
       --pg: #1e2230;
       --sb: #1e2230;
-      --elevate: 8px 8px 16px #151822, -8px -8px 16px #272d3e;
-      --card-elevate: 6px 6px 12px #151822, -6px -6px 12px #272d3e;
-      --control-elevate: 4px 4px 8px #151822, -4px -4px 8px #272d3e;
-      --inset: inset 3px 3px 6px #151822, inset -3px -3px 6px #272d3e;
+      --elevate: 10px 10px 20px #151822, -10px -10px 20px #272d3e;
+      --card-elevate: 8px 8px 16px #151822, -8px -8px 16px #272d3e;
+      --control-elevate: 5px 5px 10px #151822, -5px -5px 10px #272d3e;
+      --inset: inset 5px 5px 10px #151822, inset -5px -5px 10px #272d3e;
       --tx: #d8deef;
       --mu: #7e87a0;
       --ac: #7c9bff;
@@ -161,7 +161,10 @@
       align-items: center;
       gap: 10px;
       min-height: 36px;
-      background: transparent;
+      padding: 6px 10px;
+      border-radius: var(--sb-r);
+      background: var(--sb);
+      box-shadow: var(--elevate);
     }
 
     .search {

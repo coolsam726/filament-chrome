@@ -41,10 +41,14 @@ html:not(.dark) body[data-fi-chrome-theme='soft-neumorphic'] {
   --fi-chrome-nav-inactive: #8a93a8;
   --fi-chrome-nav-active-bg: var(--fi-chrome-surface);
   --fi-chrome-nav-active-text: var(--primary-500, #4a6cf7);
-  --fi-chrome-soft-shadow: 8px 8px 16px #c5cad6, -8px -8px 16px #ffffff;
-  --fi-chrome-card-shadow: 6px 6px 12px #c5cad6, -6px -6px 12px #ffffff;
-  --fi-chrome-control-shadow: 4px 4px 8px #c5cad6, -4px -4px 8px #ffffff;
-  --fi-chrome-inset-shadow: inset 3px 3px 6px #c5cad6, inset -3px -3px 6px #ffffff;
+  /*
+   * Dual elevate / inset — collage item 10 dual colors, screen-tuned offsets/blur
+   * so float + pressed active stay readable on same-surface canvas.
+   */
+  --fi-chrome-soft-shadow: 10px 10px 20px #c5cad6, -10px -10px 20px #ffffff;
+  --fi-chrome-card-shadow: 8px 8px 16px #c5cad6, -8px -8px 16px #ffffff;
+  --fi-chrome-control-shadow: 5px 5px 10px #c5cad6, -5px -5px 10px #ffffff;
+  --fi-chrome-inset-shadow: inset 5px 5px 10px #c5cad6, inset -5px -5px 10px #ffffff;
   --fi-chrome-search-shadow: var(--fi-chrome-inset-shadow);
   --fi-chrome-shell-bg: var(--fi-chrome-canvas);
   color: var(--fi-chrome-text);
@@ -65,10 +69,10 @@ html.dark body[data-fi-chrome-theme='soft-neumorphic'] {
   --fi-chrome-nav-inactive: #7e87a0;
   --fi-chrome-nav-active-bg: var(--fi-chrome-surface);
   --fi-chrome-nav-active-text: var(--primary-400, #7c9bff);
-  --fi-chrome-soft-shadow: 8px 8px 16px #151822, -8px -8px 16px #272d3e;
-  --fi-chrome-card-shadow: 6px 6px 12px #151822, -6px -6px 12px #272d3e;
-  --fi-chrome-control-shadow: 4px 4px 8px #151822, -4px -4px 8px #272d3e;
-  --fi-chrome-inset-shadow: inset 3px 3px 6px #151822, inset -3px -3px 6px #272d3e;
+  --fi-chrome-soft-shadow: 10px 10px 20px #151822, -10px -10px 20px #272d3e;
+  --fi-chrome-card-shadow: 8px 8px 16px #151822, -8px -8px 16px #272d3e;
+  --fi-chrome-control-shadow: 5px 5px 10px #151822, -5px -5px 10px #272d3e;
+  --fi-chrome-inset-shadow: inset 5px 5px 10px #151822, inset -5px -5px 10px #272d3e;
   --fi-chrome-search-shadow: var(--fi-chrome-inset-shadow);
   --fi-chrome-shell-bg: var(--fi-chrome-canvas);
   color: var(--fi-chrome-text);
@@ -89,6 +93,7 @@ body[data-fi-chrome-theme='soft-neumorphic'] .fi-main-ctn {
 
 /*
  * Floating sidebar card — same surface as canvas + dual elevate (both modes).
+ * Neutralize Filament/Tailwind composite shadow vars so dual elevate wins.
  */
 body.fi-chrome-theme-soft-neumorphic .fi-sidebar,
 body.fi-chrome-theme-soft-neumorphic .fi-sidebar-header,
@@ -101,6 +106,12 @@ body[data-fi-chrome-theme='soft-neumorphic'] .fi-sidebar-header-ctn {
   border-inline-end: none;
   box-shadow: none;
   backdrop-filter: none;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-inset-shadow: 0 0 #0000;
+  --tw-inset-ring-shadow: 0 0 #0000;
 }
 
 /*
@@ -157,11 +168,15 @@ body[data-fi-chrome-theme='soft-neumorphic'] .fi-sidebar {
     overflow: visible;
   }
 
+  /*
+   * Raised topbar adds 0.75rem block margin above + below the 4rem bar —
+   * keep the sticky sidebar clear of that float card.
+   */
   body.fi-body-has-topbar.fi-chrome-theme-soft-neumorphic .fi-sidebar,
   body.fi-body-has-topbar[data-fi-chrome-theme='soft-neumorphic'] .fi-sidebar {
-    top: calc(var(--topbar-height, 4rem) + 0.75rem);
-    height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem);
-    max-height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem);
+    top: calc(var(--topbar-height, 4rem) + 1.5rem);
+    height: calc(100dvh - var(--topbar-height, 4rem) - 2.25rem);
+    max-height: calc(100dvh - var(--topbar-height, 4rem) - 2.25rem);
   }
 
   body.fi-chrome-theme-soft-neumorphic .fi-sidebar .fi-sidebar-nav,
@@ -181,14 +196,14 @@ body[data-fi-chrome-theme='soft-neumorphic'] .fi-sidebar.fi-sidebar-open {
 }
 
 /*
- * Flat topbar — transparent over canvas. Do NOT float the whole `.fi-topbar`.
+ * Raised topbar bar — same dual elevate + surface language as the floating
+ * sidebar (canvas === surface). Outer `.fi-topbar-ctn` stays transparent so the
+ * inset float margin reads cleanly; paint lives on `.fi-topbar`.
  */
-body.fi-chrome-theme-soft-neumorphic .fi-topbar,
 body.fi-chrome-theme-soft-neumorphic .fi-topbar-ctn,
-body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar,
 body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar-ctn {
-  min-height: 4rem;
-  height: 4rem;
+  min-height: 0;
+  height: auto;
   background-color: transparent;
   color: var(--fi-chrome-text);
   border-bottom: none;
@@ -198,8 +213,23 @@ body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar-ctn {
 
 body.fi-chrome-theme-soft-neumorphic .fi-topbar,
 body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar {
+  min-height: 4rem;
+  height: 4rem;
+  margin-block: 0.75rem;
+  margin-inline: 0.75rem;
   padding-block: 0;
   padding-inline: 0.75rem;
+  border-radius: var(--fi-chrome-sidebar-radius);
+  background-color: var(--fi-chrome-surface);
+  color: var(--fi-chrome-text);
+  border-bottom: none;
+  box-shadow: var(--fi-chrome-soft-shadow);
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-inset-shadow: 0 0 #0000;
+  --tw-inset-ring-shadow: 0 0 #0000;
 }
 
 /* Hide empty top-nav shells (APP leaf L1). */
@@ -208,17 +238,24 @@ body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar .fi-chrome-top-nav:not(:
   display: none;
 }
 
-/* Top-nav cluster — no Soft Floating white pill; items carry neumorphic chrome. */
+/*
+ * Top-nav cluster (TOP / APP / APP_INVERSE) — raised neumorphic pill on the
+ * topbar bar (dual elevate). Soft Floating uses a white pill; Soft Neumorphic
+ * keeps canvas===surface + soft-shadow so the menu reads like the sidebar.
+ */
 body.fi-chrome-theme-soft-neumorphic .fi-topbar .fi-chrome-top-nav,
 body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar .fi-chrome-top-nav {
   align-self: center;
-  background-color: transparent;
-  border-radius: 0;
-  box-shadow: none;
-  padding: 0.25rem 0;
+  background-color: var(--fi-chrome-surface);
+  border-radius: 999px;
+  box-shadow: var(--fi-chrome-soft-shadow);
+  padding: 0.25rem 0.5rem;
   min-height: 0;
   height: auto;
   gap: 0.375rem;
+  --tw-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
 }
 
 body.fi-chrome-theme-soft-neumorphic .fi-logo,
@@ -290,58 +327,61 @@ html.dark body[data-fi-chrome-theme='soft-neumorphic'] .fi-chrome-nav-item:hover
 }
 
 /*
- * Active leaf — inset “pressed” + primary text (same surface as canvas).
+ * Active leaf (Static + Accordion) — inset “pressed” + primary text.
+ * Include .fi-active / .is-active; exclude accordion summary parents.
  */
-html:not(.dark) body.fi-chrome-theme-soft-neumorphic .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
-html:not(.dark) body.fi-chrome-theme-soft-neumorphic .fi-chrome-nav-item.is-active:not(summary),
-html:not(.dark) body.fi-chrome-theme-soft-neumorphic .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
-html:not(.dark) body.fi-chrome-theme-soft-neumorphic .fi-topbar .fi-chrome-nav-item.is-active,
-html:not(.dark) body[data-fi-chrome-theme='soft-neumorphic'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
-html:not(.dark) body[data-fi-chrome-theme='soft-neumorphic'] .fi-chrome-nav-item.is-active:not(summary),
-html:not(.dark) body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
-html:not(.dark) body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar .fi-chrome-nav-item.is-active {
+html:not(.dark) body.fi-chrome-theme-soft-neumorphic
+  .fi-chrome-nav-item:is(.fi-chrome-nav-active, .is-active, .fi-active):not(summary),
+html:not(.dark) body.fi-chrome-theme-soft-neumorphic .fi-topbar
+  .fi-chrome-nav-item:is(.fi-chrome-nav-active, .is-active, .fi-active),
+html:not(.dark) body[data-fi-chrome-theme='soft-neumorphic']
+  .fi-chrome-nav-item:is(.fi-chrome-nav-active, .is-active, .fi-active):not(summary),
+html:not(.dark) body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar
+  .fi-chrome-nav-item:is(.fi-chrome-nav-active, .is-active, .fi-active) {
   background-color: var(--fi-chrome-nav-active-bg);
   color: var(--fi-chrome-nav-active-text);
   border-radius: var(--fi-chrome-nav-radius);
   font-weight: 600;
   box-shadow: var(--fi-chrome-inset-shadow);
   border: 0;
+  --tw-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
 }
 
-html.dark body.fi-chrome-theme-soft-neumorphic .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
-html.dark body.fi-chrome-theme-soft-neumorphic .fi-chrome-nav-item.is-active:not(summary),
-html.dark body.fi-chrome-theme-soft-neumorphic .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
-html.dark body.fi-chrome-theme-soft-neumorphic .fi-topbar .fi-chrome-nav-item.is-active,
-html.dark body[data-fi-chrome-theme='soft-neumorphic'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
-html.dark body[data-fi-chrome-theme='soft-neumorphic'] .fi-chrome-nav-item.is-active:not(summary),
-html.dark body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
-html.dark body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar .fi-chrome-nav-item.is-active {
+html.dark body.fi-chrome-theme-soft-neumorphic
+  .fi-chrome-nav-item:is(.fi-chrome-nav-active, .is-active, .fi-active):not(summary),
+html.dark body.fi-chrome-theme-soft-neumorphic .fi-topbar
+  .fi-chrome-nav-item:is(.fi-chrome-nav-active, .is-active, .fi-active),
+html.dark body[data-fi-chrome-theme='soft-neumorphic']
+  .fi-chrome-nav-item:is(.fi-chrome-nav-active, .is-active, .fi-active):not(summary),
+html.dark body[data-fi-chrome-theme='soft-neumorphic'] .fi-topbar
+  .fi-chrome-nav-item:is(.fi-chrome-nav-active, .is-active, .fi-active) {
   background-color: var(--fi-chrome-nav-active-bg);
   color: var(--fi-chrome-nav-active-text);
   border-radius: var(--fi-chrome-nav-radius);
   font-weight: 600;
   box-shadow: var(--fi-chrome-inset-shadow);
   border: 0;
+  --tw-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
 }
 
-html:not(.dark) body.fi-chrome-theme-soft-neumorphic .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
+html:not(.dark) body.fi-chrome-theme-soft-neumorphic
+  .fi-chrome-nav-item:is(.fi-chrome-nav-active, .is-active, .fi-active):not(summary)
   :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
-html:not(.dark) body.fi-chrome-theme-soft-neumorphic .fi-chrome-nav-item.is-active:not(summary)
-  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
-html:not(.dark) body[data-fi-chrome-theme='soft-neumorphic'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
-  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
-html:not(.dark) body[data-fi-chrome-theme='soft-neumorphic'] .fi-chrome-nav-item.is-active:not(summary)
+html:not(.dark) body[data-fi-chrome-theme='soft-neumorphic']
+  .fi-chrome-nav-item:is(.fi-chrome-nav-active, .is-active, .fi-active):not(summary)
   :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
   color: var(--fi-chrome-nav-active-text);
 }
 
-html.dark body.fi-chrome-theme-soft-neumorphic .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
+html.dark body.fi-chrome-theme-soft-neumorphic
+  .fi-chrome-nav-item:is(.fi-chrome-nav-active, .is-active, .fi-active):not(summary)
   :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
-html.dark body.fi-chrome-theme-soft-neumorphic .fi-chrome-nav-item.is-active:not(summary)
-  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
-html.dark body[data-fi-chrome-theme='soft-neumorphic'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
-  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
-html.dark body[data-fi-chrome-theme='soft-neumorphic'] .fi-chrome-nav-item.is-active:not(summary)
+html.dark body[data-fi-chrome-theme='soft-neumorphic']
+  .fi-chrome-nav-item:is(.fi-chrome-nav-active, .is-active, .fi-active):not(summary)
   :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
   color: var(--fi-chrome-nav-active-text);
 }
@@ -451,12 +491,20 @@ body[data-fi-chrome-theme='soft-neumorphic'] .fi-global-search-field input::plac
   color: var(--fi-chrome-text-label);
 }
 
-/* Neumorphic cards / sections — elevated dual shadow */
+/*
+ * Neumorphic cards / sections — elevated dual shadow.
+ * Match Filament’s `.fi-section:not(...):not(.fi-aside)` specificity and kill
+ * `--tw-shadow` / ring composite so white stock cards cannot flatten the skin.
+ */
 body.fi-chrome-theme-soft-neumorphic .fi-section,
+body.fi-chrome-theme-soft-neumorphic .fi-section:not(.fi-section-not-contained),
+body.fi-chrome-theme-soft-neumorphic .fi-section:not(.fi-section-not-contained):not(.fi-aside),
 body.fi-chrome-theme-soft-neumorphic .fi-wi-stats-overview-stat,
 body.fi-chrome-theme-soft-neumorphic .fi-ta-ctn,
 body.fi-chrome-theme-soft-neumorphic .fi-simple-page,
 body[data-fi-chrome-theme='soft-neumorphic'] .fi-section,
+body[data-fi-chrome-theme='soft-neumorphic'] .fi-section:not(.fi-section-not-contained),
+body[data-fi-chrome-theme='soft-neumorphic'] .fi-section:not(.fi-section-not-contained):not(.fi-aside),
 body[data-fi-chrome-theme='soft-neumorphic'] .fi-wi-stats-overview-stat,
 body[data-fi-chrome-theme='soft-neumorphic'] .fi-ta-ctn,
 body[data-fi-chrome-theme='soft-neumorphic'] .fi-simple-page {
@@ -464,6 +512,12 @@ body[data-fi-chrome-theme='soft-neumorphic'] .fi-simple-page {
   border: 0;
   background-color: var(--fi-chrome-surface);
   box-shadow: var(--fi-chrome-card-shadow);
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-inset-shadow: 0 0 #0000;
+  --tw-inset-ring-shadow: 0 0 #0000;
 }
 
 body.fi-chrome-theme-soft-neumorphic .fi-wi-stats-overview-stat-label,
