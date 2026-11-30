@@ -13,13 +13,11 @@ agree, do not use the Software.
 
 - **"Licensor"** means Sam Maosa (Savannabits), the author and copyright holder of the Software.
 - **"Licensee"** or **"you"** means the individual or legal entity that purchased a license.
-- **"Reseller"** means Anystack (anystack.sh), the platform through which the Licensor sells
-  licenses, takes payment, and distributes the Software.
-- **"License Key"** means the license key issued by the Reseller on purchase which, together
-  with the purchasing email address, grants access to the Software's private Composer
-  repository and updates.
-- **"Activation"** means a fingerprint (for example a domain or application name) registered
-  against a License Key, where the license requires one.
+- **"Distribution Platform"** means Privato (privato.pub), the service through which the
+  Licensor issues licenses and distributes the Software from a private Composer registry.
+- **"License Key"** means the license key issued through the Distribution Platform on
+  purchase which, together with the purchasing email address, grants access to the
+  Software's private Composer registry and updates.
 - **"Project"** means one end product — a single web application with one production
   domain (plus its subdomains) and one codebase — in which the Software is used.
 - **"Development Environment"** means any local, staging, testing, CI, or preview
@@ -44,9 +42,8 @@ the Licensor grants you a non-exclusive, non-transferable, worldwide, perpetual 
 | **Single Project** | 1 |
 | **Unlimited Projects** | Unlimited Projects owned or operated by the Licensee, or built by the Licensee for its clients |
 
-The tier you purchased is the tier shown on your Anystack receipt and in your Anystack
-account. Where a tier limits Activations, you may manage (activate and revoke) them in your
-Anystack account; the limit applies to production Projects, not Development Environments.
+The tier you purchased is the tier shown on your receipt and in the Distribution Platform's
+customer portal.
 
 ### Client work
 
@@ -59,13 +56,13 @@ for use in other Projects.
 
 Your purchase includes access to updates and new releases for the period stated at
 checkout (for example, one year). When that period ends, your License Key's access to the
-private Composer repository is restricted to the releases published during it; you may keep
+private Composer registry is restricted to the releases published during it; you may keep
 using those versions, under these terms, indefinitely. Access to later releases requires
-renewing your license through the Reseller. Support, if any, is provided as described at
-the point of purchase.
+renewing your license. Support, if any, is provided as described at the point of purchase.
 
-Payments, invoices, taxes, and refunds are handled by the Reseller under its terms. A
-refunded or charged-back purchase ends the license granted by that purchase.
+Payments are processed by Stripe on the Licensor's behalf; receipts are available in the
+customer portal. A refunded or charged-back purchase ends the license granted by that
+purchase.
 
 ## 4. Restrictions
 

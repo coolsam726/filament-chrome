@@ -7,26 +7,28 @@ Themes own the look; navigation modes own the layout.
 Filament Chrome lets you customize Filament’s panel chrome — themes control nearly every visual detail of the shell (sidebar, topbar, brand, content, auth, fonts, surfaces, and more), while navigation modes add **APP** and **APP_INVERSE** alongside Filament’s side and top layouts.
 
 > **Filament Chrome is a paid, premium Filament plugin.** A license is required to install
-> and use it in production — [buy it on Anystack](https://checkout.anystack.sh/filament-chrome).
+> and use it in production — [buy it on Privato](https://privato.pub/packages/coolsam/filament-chrome).
 > See [Purchase](#purchase) and [License](#license).
 
 ## Purchase
 
-<!-- TODO(anystack): confirm the product identifier once the product exists in the Anystack
-     dashboard. If it is not `filament-chrome`, replace every `checkout.anystack.sh/filament-chrome`
-     and `filament-chrome.composer.sh` in this file. -->
+<!-- TODO(privato): confirm once the package exists in Privato. The package page follows the
+     Composer name (`privato.pub/packages/coolsam/filament-chrome`); the registry and portal use
+     the Privato team slug, assumed `savannabits` (`savannabits.privato.pub`). If either
+     differs, replace every occurrence in this file. -->
 
-Filament Chrome is sold through [Anystack](https://anystack.sh):
-**[Buy Filament Chrome →](https://checkout.anystack.sh/filament-chrome)**
+Filament Chrome is sold through [Privato](https://privato.pub):
+**[Buy Filament Chrome →](https://privato.pub/packages/coolsam/filament-chrome)**
 
 | License | Production Projects | Updates |
 |---------|---------------------|---------|
-| **Single Project** | 1 | 1 year, keep the last version released in that year forever |
-| **Unlimited Projects** | Unlimited (yours or your clients’) | 1 year, keep the last version released in that year forever |
+| **Single Project** | 1 | 1 year, keep every version released in that year forever |
+| **Unlimited Projects** | Unlimited (yours or your clients’) | 1 year, keep every version released in that year forever |
 
-After checkout Anystack emails you a **license key**. You can view it at any time, together
-with your invoices and activations, by signing in to your
-[Anystack account](https://auth.anystack.sh) with the email you purchased with.
+Payment is handled by Stripe. After checkout Privato emails you a **license key**. Sign in to
+the [customer portal](https://savannabits.privato.pub/p) with your purchase email (Privato
+sends a magic link, no password) to see your licenses, receipts and releases, copy the exact
+install commands, or roll a new key if one leaks.
 
 Licensing questions: [maosa.sam@gmail.com](mailto:maosa.sam@gmail.com).
 
@@ -38,14 +40,14 @@ Licensing questions: [maosa.sam@gmail.com](mailto:maosa.sam@gmail.com).
 
 ## Installation
 
-Filament Chrome is installed with Composer from its private Anystack repository,
-`https://filament-chrome.composer.sh`. It is **not** published on public Packagist, and the
-GitHub source is not an install source.
+Filament Chrome is installed with Composer from the private Savannabits registry on Privato,
+`https://savannabits.privato.pub/composer`. It is **not** published on public Packagist, and
+the GitHub source is not an install source.
 
 ### 1. Add the private repository
 
 ```bash
-composer config repositories.filament-chrome composer https://filament-chrome.composer.sh
+composer config repositories.savannabits composer https://savannabits.privato.pub/composer
 ```
 
 This adds the following to your app’s `composer.json`:
@@ -53,9 +55,9 @@ This adds the following to your app’s `composer.json`:
 ```json
 {
     "repositories": {
-        "filament-chrome": {
+        "savannabits": {
             "type": "composer",
-            "url": "https://filament-chrome.composer.sh"
+            "url": "https://savannabits.privato.pub/composer"
         }
     }
 }
@@ -63,21 +65,16 @@ This adds the following to your app’s `composer.json`:
 
 ### 2. Authenticate with your license key
 
-Anystack uses HTTP basic auth: the **username** is the email address you purchased with and
-the **password** is your **license key**.
+Privato uses HTTP basic auth on the registry host: the **username** is the email address you
+purchased with and the **password** is your **license key**.
 
 ```bash
-composer config http-basic.filament-chrome.composer.sh "you@example.com" "YOUR-LICENSE-KEY"
+composer config --auth http-basic.savannabits.privato.pub "you@example.com" "YOUR-LICENSE-KEY"
 ```
 
 This writes an `auth.json` next to your `composer.json`. **Never commit `auth.json`** — add
 it to `.gitignore`. Add `--global` to store the credentials in Composer’s home directory for
 every project on the machine instead.
-
-If your license requires an activation (Anystack calls it a *fingerprint*, for example your
-production domain), the password is the key followed by a colon and the fingerprint:
-`"YOUR-LICENSE-KEY:app.example.com"`. Manage activations in your
-[Anystack account](https://auth.anystack.sh).
 
 ### 3. Require the package
 
@@ -91,12 +88,12 @@ Provide the same credentials without committing them, using the `COMPOSER_AUTH`
 environment variable (GitHub Actions secret, Laravel Cloud / Forge environment, etc.):
 
 ```bash
-export COMPOSER_AUTH='{"http-basic":{"filament-chrome.composer.sh":{"username":"you@example.com","password":"YOUR-LICENSE-KEY"}}}'
+export COMPOSER_AUTH='{"http-basic":{"savannabits.privato.pub":{"username":"you@example.com","password":"YOUR-LICENSE-KEY"}}}'
 composer install --no-dev --prefer-dist
 ```
 
 On Laravel Forge you can instead add the credentials under the server’s **Composer Package
-Authentication** settings (repository URL `filament-chrome.composer.sh`).
+Authentication** settings (repository URL `savannabits.privato.pub`).
 
 ### Register the plugin
 
@@ -455,9 +452,9 @@ sold, under the [Filament Chrome Commercial License](LICENSE.md). In short:
 - You may modify the code for your own licensed Projects.
 - You may **not** redistribute, resell, sublicense, or publish the source (including in public
   repositories), share your license key, or build a competing theme / chrome product from it.
-- One year of updates through the Anystack Composer repository; when the license expires,
-  Composer access is restricted to the last version released in that year, which stays
-  usable forever. Renew on Anystack for later releases.
+- One year of updates through the Privato Composer registry; when the license expires,
+  Composer access is restricted to the releases published in that year, which stay usable
+  forever. Renew through Privato for later releases.
 
 This summary is not a substitute for [LICENSE.md](LICENSE.md), which governs. If you need
 certainty about how the terms apply to your organisation, consult your own legal counsel.

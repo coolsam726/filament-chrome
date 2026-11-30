@@ -11,15 +11,15 @@ All notable changes to `filament-chrome` will be documented in this file.
   now `proprietary`.
 - Installation now goes through a private Composer repository with license-key auth; see the
   README **Purchase** and **Installation** sections.
-- Sold and distributed through [Anystack](https://anystack.sh): checkout at
-  `https://checkout.anystack.sh/filament-chrome`, private Composer repository at
-  `https://filament-chrome.composer.sh` (username = purchase email, password = license key,
-  `KEY:fingerprint` when activations apply), `COMPOSER_AUTH` for CI. License terms now name
-  Anystack as reseller, describe Activations, and restrict expired licenses to releases
-  published during the update period. `composer.json` homepage / support point to the docs
-  site instead of the GitHub repository.
+- Sold and distributed through [Privato](https://privato.pub): package page and Stripe
+  checkout at `https://privato.pub/packages/coolsam/filament-chrome`, private Composer
+  registry at `https://savannabits.privato.pub/composer` (username = purchase email,
+  password = license key), customer portal at `https://savannabits.privato.pub/p`,
+  `COMPOSER_AUTH` for CI. License terms name Privato as the distribution platform and
+  restrict expired licenses to releases published during the update period.
+  `composer.json` homepage / support point to the docs site instead of the GitHub repository.
 - Tagged releases (`*.*.*`) publish a GitHub release via `.github/workflows/release.yml`,
-  which Anystack auto-imports into the Composer repository.
+  which Privato syncs into the registry through its GitHub webhook.
 
 ### Added
 - Navigation shorthands: `navigationTypeSide()`, `navigationTypeTop()`, `navigationTypeApp()`, `navigationTypeAppInverse()`, `sideNavModeAccordion()`, `sideNavModeStatic()`
