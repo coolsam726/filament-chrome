@@ -235,14 +235,18 @@
   outline-offset: revert;
 }
 
+/*
+ * Neutralize Filament layout on chrome-owned wrappers. Do NOT reset
+ * `.fi-chrome-nav-tree` / `*.fi-sidebar-*-items` here — those need flex + gap
+ * for nested row spacing and treeline rail bridging after the <li> wrap.
+ */
 :where(
   .fi-chrome-nav-group-collapsible,
   .fi-chrome-nav-group,
-  .fi-chrome-nav-tree,
   li.fi-sidebar-item,
   li.fi-sidebar-group,
   li.fi-topbar-item
-):where(.fi-sidebar-group, .fi-sidebar-item, .fi-sidebar-group-items, .fi-sidebar-sub-group-items, .fi-topbar-item) {
+):where(.fi-sidebar-group, .fi-sidebar-item, .fi-topbar-item) {
   display: block;
 }
 
@@ -456,14 +460,20 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
  */
 .fi-chrome-nav-tree {
   position: relative;
+  display: flex;
+  flex-direction: column;
   /*
-   * Themes may set flex/grid gap for breathing room. Treeline ::after rails
-   * extend by this amount so the vertical line stays continuous through gaps.
+   * Own flex + gap so nested <li> rows space like pre-wrap direct children.
+   * Themes (Soft Floating / Soft Neumorphic) may raise --fi-chrome-nav-tree-row-gap.
+   * Treeline ::after rails extend by this amount so the vertical line stays continuous.
    */
-  --fi-chrome-nav-tree-row-gap: 0px;
+  --fi-chrome-nav-tree-row-gap: 0.125rem;
+  gap: var(--fi-chrome-nav-tree-row-gap);
+  row-gap: var(--fi-chrome-nav-tree-row-gap);
   margin-inline-start: 0.5rem;
   padding-inline-start: 0.25rem;
-  padding-bottom: 0.5rem;
+  /* Keep after-group air tighter than pre-li 0.5rem so L1 rhythm stays even. */
+  padding-bottom: 0.25rem;
   margin-top: 0.375rem;
   padding-top: 0.125rem;
 }

@@ -9,6 +9,7 @@ All notable changes to `filament-chrome` will be documented in this file.
 - CI test matrix covers Laravel 11–13 and Filament ^4 / ^5 (Laravel 13 on PHP 8.3–8.5)
 
 ### Fixed
+- Treeline horizontal ticks + nested sidebar gaps after `<li>` wrap: keep `> li > .fi-chrome-nav-item` tick selectors; stop coexistence `display:block` on `.fi-chrome-nav-tree`; own flex + `--fi-chrome-nav-tree-row-gap` (and tighter tree `padding-bottom`) so L1/`display: contents` rhythm matches pre-wrap
 - Soft Neumorphic: stronger dual elevate / inset press; flat topbar with only `.fi-chrome-top-nav` raised (items flat, active inset like sidebar); Filament section specificity beat; late theme-pack `<link>` after `app.css`; Soft Neumorphic CSS published via `filament:assets`
 - Collapsed-rail flyout regression guards: Pest asserts Filament `<x-filament::dropdown teleport>` (forbids Alpine `x-teleport="body"`), L1 group+leaf exposure, floating-ui dropdown contract, and Soft Floating overflow:visible
 

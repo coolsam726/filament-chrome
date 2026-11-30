@@ -308,12 +308,28 @@ it('bridges treeline vertical rails through flex row-gap between nav items', fun
     $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
 
     expect($css)->toBeString()
-        ->and($css)->toContain('--fi-chrome-nav-tree-row-gap: 0px')
-        // Soft Floating (and others) set the gap var; rails extend by max(0.125rem, gap).
+        // Base chrome owns flex + a compact default gap so <li> nesting still breathes.
+        ->and($css)->toContain('--fi-chrome-nav-tree-row-gap: 0.125rem')
+        ->and($css)->toMatch(
+            '/\.fi-chrome-nav-tree\s*\{[^}]*display:\s*flex;[^}]*flex-direction:\s*column;[^}]*gap:\s*var\(--fi-chrome-nav-tree-row-gap\)/s'
+        )
+        // Soft Floating (and others) may raise the gap var; rails extend by max(0.125rem, gap).
         ->and($css)->toContain('bottom: calc(-1 * max(0.125rem, var(--fi-chrome-nav-tree-row-gap, 0px)))')
         // Must not rely on a fixed -0.125rem alone (breaks when themes add airy gap).
         ->and($css)->not->toMatch(
             '/\.fi-chrome-nav-tree > \*::after[^{]*\{[^}]*bottom:\s*-0\.125rem;/s'
+        );
+});
+
+it('lets L1 list items participate in sidebar flex gap via display contents', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('.fi-chrome-sidebar-nav > .fi-chrome-nav-list')
+        ->and($css)->toContain('display: contents')
+        // Coexistence must not force display:block on nested trees (kills flex gap).
+        ->and($css)->not->toMatch(
+            '/:where\([^)]*\.fi-chrome-nav-tree[^)]*\):where\([^)]*fi-sidebar-(?:group|sub-group)-items[^)]*\)\s*\{[^}]*display:\s*block/s'
         );
 });
 
