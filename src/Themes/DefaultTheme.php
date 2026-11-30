@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Coolsam\FilamentChrome\Themes;
 
+use Coolsam\FilamentChrome\Enums\NavigationType;
+use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
 
 /**
  * Stock Filament Chrome theme — Filament-like active nav (gray wash + primary).
  *
- * No preferred navigation layout (null defaults) — package App + Accordion apply.
+ * Default layout when the plugin does not override: {@see NavigationType::Side}
+ * + {@see SideNavMode::Static} (full tree open; treeline off via Static heuristic).
  */
 class DefaultTheme implements ChromeTheme
 {
@@ -28,6 +31,16 @@ class DefaultTheme implements ChromeTheme
     public function stylesheet(): ?string
     {
         return 'chrome.css';
+    }
+
+    public function defaultNavigationType(): ?NavigationType
+    {
+        return NavigationType::Side;
+    }
+
+    public function defaultSideNavMode(): ?SideNavMode
+    {
+        return SideNavMode::Static;
     }
 
     /**
