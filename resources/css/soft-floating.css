@@ -200,7 +200,13 @@ body[data-fi-chrome-theme='soft-floating'] .fi-topbar-ctn {
  * Float ONLY the chrome top navigation cluster (track / chips / More) —
  * surface + soft shadow + soft pill around the menu, not the full topbar,
  * and never Filament global search (`.fi-global-search` / `.fi-input-wrp`).
+ * Hide empty shells so APP leaf L1 cannot leave a floated blank pill.
  */
+body.fi-chrome-theme-soft-floating .fi-topbar .fi-chrome-top-nav:not(:has(.fi-chrome-top-nav__item)),
+body[data-fi-chrome-theme='soft-floating'] .fi-topbar .fi-chrome-top-nav:not(:has(.fi-chrome-top-nav__item)) {
+  display: none;
+}
+
 body.fi-chrome-theme-soft-floating .fi-topbar .fi-chrome-top-nav,
 body[data-fi-chrome-theme='soft-floating'] .fi-topbar .fi-chrome-top-nav {
   align-self: center;

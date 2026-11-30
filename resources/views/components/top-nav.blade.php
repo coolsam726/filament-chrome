@@ -8,6 +8,11 @@
     use Coolsam\FilamentChrome\Enums\NavigationType;
     use Coolsam\FilamentChrome\FilamentChrome;
 
+    // Empty APP secondary (leaf L1) must not emit a blank top-nav strip / Soft Floating pill.
+    if ($items === []) {
+        return;
+    }
+
     $plugin = FilamentChrome::tryCurrent();
     $theme ??= $plugin?->getTheme();
     $type = $layout?->navigationType ?? $plugin?->getNavigationType() ?? NavigationType::App;

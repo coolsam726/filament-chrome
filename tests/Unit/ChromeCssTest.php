@@ -338,6 +338,7 @@ it('scopes Soft Floating light mock under html:not(.dark) and Soft Floating dark
         ->and($css)->toMatch(
             '/\.fi-topbar,\s*body[^{]*\.fi-topbar-ctn,\s*body[^{]*\.fi-topbar,\s*body[^{]*\.fi-topbar-ctn\s*\{[^}]*background-color:\s*transparent/s'
         )
+        ->and($css)->toContain('.fi-topbar .fi-chrome-top-nav:not(:has(.fi-chrome-top-nav__item))')
         ->and($css)->toMatch(
             '/\.fi-topbar\s+\.fi-chrome-top-nav,\s*body[^{]*\.fi-topbar\s+\.fi-chrome-top-nav\s*\{[^}]*background-color:\s*var\(--fi-chrome-surface\)/s'
         )

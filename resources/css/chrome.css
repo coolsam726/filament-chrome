@@ -352,6 +352,11 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   max-width: 100%;
 }
 
+/* Belt-and-suspenders: never reserve topbar space for an empty L2 strip. */
+.fi-chrome-top-nav:not(:has(.fi-chrome-top-nav__item)) {
+  display: none;
+}
+
 /*
  * Consume remaining topbar space (between logo and end actions). Without flex:1,
  * the nav sizes to its content, so track.clientWidth ≈ item sum and the More
