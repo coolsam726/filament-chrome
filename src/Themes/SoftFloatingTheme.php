@@ -9,11 +9,7 @@ use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
 
 /**
- * Soft Floating / Soft UI chrome (class name kept for API stability).
- *
- * Despite the historical "neo-brutalist" id, this theme matches the soft
- * periwinkle dashboard mock — not hard orange neo-brutal (no #FF4D00, no hard
- * offset shadows, no 0 radius, no JetBrains Mono).
+ * Soft Floating / Soft UI chrome.
  *
  * Spec `"base": "light"` — light tokens from the HTML mock under `html:not(.dark)`:
  * - canvas `#EEF0F7`, surface `#FFFFFF`, text `#1E2340`
@@ -22,19 +18,22 @@ use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
  * - sidebar float card radius 20px, soft shadow `0 8px 30px rgba(40,50,120,.10)`
  * - cards radius 16px, soft shadow `0 6px 20px rgba(40,50,120,.07)`
  *
- * Dark twin from the purple-charcoal reference screenshot (`html.dark`):
- * - canvas `#0C1018`, surface `#101418`, border/edge `#1C2030`
- * - text `#F8F8FC`, muted `#7C8090`, accent `#8B5CF6`
- * - active nav wash `#201838` + soft purple ring
+ * Dark twin from Soft Floating collage panel (`html.dark`):
+ * - canvas `#12121E`, surface `#1C1C2B`, soft edge `#2A2A3C`
+ * - text `#F0F0F8`, muted `#71718A`, accent `#888DF2`
+ * - active nav lavender wash `#2B2B45` + periwinkle text/icons
+ * - soft low-contrast drop shadows (no hard offsets / inset rings)
  *
  * Default layout when the plugin does not override: {@see NavigationType::Side}
  * + {@see SideNavMode::Accordion} (sidebar tree with exclusive open groups).
  *
- * Plugin `->primary()` / `->accent()` still win over `#5B5BF0` / `#8B5CF6` fallbacks.
+ * Plugin `->primary()` / `->accent()` still win over `#5B5BF0` / `#888DF2` fallbacks.
  *
- * Reference: `docs/moodboards/neo-brutalist-light-mock.html`
+ * References:
+ * - light: `docs/moodboards/soft-floating-light-mock.html`
+ * - dark: `docs/moodboards/dark/01-soft-floating.png`
  */
-class NeoBrutalistTheme implements ChromeTheme
+class SoftFloatingTheme implements ChromeTheme
 {
     use HasChromeThemeHooks;
 
@@ -45,7 +44,7 @@ class NeoBrutalistTheme implements ChromeTheme
 
     public function id(): string
     {
-        return 'neo-brutalist';
+        return 'soft-floating';
     }
 
     /**
@@ -71,7 +70,7 @@ class NeoBrutalistTheme implements ChromeTheme
 
     public function stylesheet(): ?string
     {
-        return 'neo-brutalist.css';
+        return 'soft-floating.css';
     }
 
     public function defaultNavigationType(): ?NavigationType
@@ -99,9 +98,9 @@ class NeoBrutalistTheme implements ChromeTheme
             'sidebarWidth' => '16rem',
             'topbarHeight' => '4rem',
             'bodyBackground' => '#EEF0F7',
-            'darkPrimary' => '#8B5CF6',
-            'darkSurface' => '#101418',
-            'darkHeading' => '#F8F8FC',
+            'darkPrimary' => '#888DF2',
+            'darkSurface' => '#1C1C2B',
+            'darkHeading' => '#F0F0F8',
         ];
     }
 }

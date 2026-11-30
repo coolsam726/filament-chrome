@@ -6,11 +6,11 @@ use Coolsam\FilamentChrome\Enums\NavigationType;
 use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\Themes\DefaultTheme;
 use Coolsam\FilamentChrome\Themes\HarborTheme;
-use Coolsam\FilamentChrome\Themes\NeoBrutalistTheme;
 use Coolsam\FilamentChrome\Themes\ObsidianTheme;
 use Coolsam\FilamentChrome\Themes\ShamarTheme;
+use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
 
-it('ships default shamar harbor obsidian and neo-brutalist themes', function () {
+it('ships default shamar harbor obsidian and soft-floating themes', function () {
     expect(DefaultTheme::make()->id())->toBe('default')
         ->and(DefaultTheme::make()->stylesheet())->toBe('chrome.css')
         ->and(DefaultTheme::make()->base())->toBe('both')
@@ -30,14 +30,14 @@ it('ships default shamar harbor obsidian and neo-brutalist themes', function () 
         ->and(ObsidianTheme::make()->googleFonts())->toBe(['Inter'])
         ->and(ObsidianTheme::make()->fontFamily())->toBe('Inter, system-ui, sans-serif')
         ->and(ObsidianTheme::make()->navigationItemActive())->toBe('')
-        ->and(NeoBrutalistTheme::make()->id())->toBe('neo-brutalist')
-        ->and(NeoBrutalistTheme::make()->base())->toBe('light')
-        ->and(NeoBrutalistTheme::make()->stylesheet())->toBe('neo-brutalist.css')
-        ->and(NeoBrutalistTheme::make()->googleFonts())->toBe(['Inter'])
-        ->and(NeoBrutalistTheme::make()->fontFamily())->toContain('Inter')
-        ->and(NeoBrutalistTheme::make()->tokens()['topbarHeight'])->toBe('4rem')
-        ->and(NeoBrutalistTheme::make()->defaultNavigationType())->toBe(NavigationType::Side)
-        ->and(NeoBrutalistTheme::make()->defaultSideNavMode())->toBe(SideNavMode::Accordion)
+        ->and(SoftFloatingTheme::make()->id())->toBe('soft-floating')
+        ->and(SoftFloatingTheme::make()->base())->toBe('light')
+        ->and(SoftFloatingTheme::make()->stylesheet())->toBe('soft-floating.css')
+        ->and(SoftFloatingTheme::make()->googleFonts())->toBe(['Inter'])
+        ->and(SoftFloatingTheme::make()->fontFamily())->toContain('Inter')
+        ->and(SoftFloatingTheme::make()->tokens()['topbarHeight'])->toBe('4rem')
+        ->and(SoftFloatingTheme::make()->defaultNavigationType())->toBe(NavigationType::Side)
+        ->and(SoftFloatingTheme::make()->defaultSideNavMode())->toBe(SideNavMode::Accordion)
         ->and(DefaultTheme::make()->defaultNavigationType())->toBeNull()
         ->and(DefaultTheme::make()->defaultSideNavMode())->toBeNull()
         ->and(ShamarTheme::make()->defaultNavigationType())->toBeNull()
@@ -63,8 +63,8 @@ it('exposes obsidian brand tokens', function () {
         ->and($tokens['radius'])->toBe('8px');
 });
 
-it('exposes neo-brutalist brand tokens', function () {
-    $tokens = NeoBrutalistTheme::make()->tokens();
+it('exposes soft-floating brand tokens', function () {
+    $tokens = SoftFloatingTheme::make()->tokens();
 
     expect($tokens['primary'])->toBe('#5B5BF0')
         ->and($tokens['accent'])->toBe('#5B5BF0')
@@ -72,6 +72,6 @@ it('exposes neo-brutalist brand tokens', function () {
         ->and($tokens['bodyBackground'])->toBe('#EEF0F7')
         ->and($tokens['heading'])->toBe('#1E2340')
         ->and($tokens['radius'])->toBe('16px')
-        ->and($tokens['darkPrimary'])->toBe('#8B5CF6')
-        ->and($tokens['darkSurface'])->toBe('#101418');
+        ->and($tokens['darkPrimary'])->toBe('#888DF2')
+        ->and($tokens['darkSurface'])->toBe('#1C1C2B');
 });

@@ -1,0 +1,349 @@
+/**
+ * SoftFloatingTheme — Soft Floating / Soft UI chrome.
+ * Scoped to body.fi-chrome-theme-soft-floating / data-fi-chrome-theme=soft-floating.
+ *
+ * Light tokens from the authoritative HTML mock; dark from Soft Floating collage panel
+ * (docs/moodboards/dark/01-soft-floating.png). Not hard neo-brutal (no orange accent,
+ * no hard offset shadows, no 0 radius, no monospace UI font).
+ *
+ * Do NOT hardcode --fi-chrome-accent on the body — branding / plugin->accent() win.
+ * Fallback #5B5BF0 (light) / #888DF2 (dark) lives on property usages.
+ */
+
+/* Shared non-color chrome (both modes) */
+body.fi-chrome-theme-soft-floating,
+body[data-fi-chrome-theme='soft-floating'] {
+  --fi-chrome-radius: 16px;
+  --fi-chrome-nav-radius: 12px;
+  --fi-chrome-sidebar-radius: 20px;
+  --fi-chrome-border-width: 0px;
+  --sidebar-width: 16rem;
+  --sidebar-collapsed-width: 4.5rem;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* —— Light (HTML mock) —— */
+html:not(.dark) body.fi-chrome-theme-soft-floating,
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] {
+  --fi-chrome-canvas: #eef0f7;
+  --fi-chrome-surface: #ffffff;
+  --fi-chrome-stroke: transparent;
+  --fi-chrome-border: transparent;
+  --fi-chrome-text: #1e2340;
+  --fi-chrome-text-inverted: #ffffff;
+  --fi-chrome-text-muted: #6b7194;
+  --fi-chrome-text-label: #8a90b0;
+  --fi-chrome-nav-inactive: #6b7194;
+  --fi-chrome-nav-active-bg: #ececfe;
+  --fi-chrome-nav-active-text: #4545d8;
+  --fi-chrome-soft-shadow: 0 8px 30px rgba(40, 50, 120, 0.1);
+  --fi-chrome-card-shadow: 0 6px 20px rgba(40, 50, 120, 0.07);
+  --fi-chrome-search-shadow: 0 2px 10px rgba(40, 50, 120, 0.06);
+  --fi-chrome-shell-bg: var(--fi-chrome-canvas);
+  color: var(--fi-chrome-text);
+  background-color: var(--fi-chrome-shell-bg);
+}
+
+/* —— Dark (Soft Floating collage panel) —— */
+html.dark body.fi-chrome-theme-soft-floating,
+html.dark body[data-fi-chrome-theme='soft-floating'] {
+  --fi-chrome-canvas: #12121e;
+  --fi-chrome-surface: #1c1c2b;
+  --fi-chrome-stroke: #2a2a3c;
+  --fi-chrome-border: #2a2a3c;
+  --fi-chrome-text: #f0f0f8;
+  --fi-chrome-text-inverted: #12121e;
+  --fi-chrome-text-muted: #71718a;
+  --fi-chrome-text-label: #71718a;
+  --fi-chrome-nav-inactive: #71718a;
+  --fi-chrome-nav-active-bg: #2b2b45;
+  --fi-chrome-nav-active-text: #c8caf8;
+  --fi-chrome-soft-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+  --fi-chrome-card-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+  --fi-chrome-search-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --fi-chrome-shell-bg: var(--fi-chrome-canvas);
+  color: var(--fi-chrome-text);
+  background-color: var(--fi-chrome-shell-bg);
+}
+
+/* Shell canvas */
+body.fi-chrome-theme-soft-floating .fi-layout,
+body.fi-chrome-theme-soft-floating .fi-main,
+body.fi-chrome-theme-soft-floating .fi-main-ctn,
+body[data-fi-chrome-theme='soft-floating'] .fi-layout,
+body[data-fi-chrome-theme='soft-floating'] .fi-main,
+body[data-fi-chrome-theme='soft-floating'] .fi-main-ctn {
+  background-color: var(--fi-chrome-canvas);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/*
+ * Floating sidebar card — soft shadow + large radius (both modes).
+ */
+body.fi-chrome-theme-soft-floating .fi-sidebar,
+body.fi-chrome-theme-soft-floating .fi-sidebar-header,
+body.fi-chrome-theme-soft-floating .fi-sidebar-header-ctn,
+body[data-fi-chrome-theme='soft-floating'] .fi-sidebar,
+body[data-fi-chrome-theme='soft-floating'] .fi-sidebar-header,
+body[data-fi-chrome-theme='soft-floating'] .fi-sidebar-header-ctn {
+  background-color: var(--fi-chrome-surface);
+  color: var(--fi-chrome-text);
+  border-inline-end: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-sidebar,
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
+  border-radius: var(--fi-chrome-sidebar-radius);
+  margin: 0.75rem 0 0.75rem 0.75rem;
+  box-shadow: var(--fi-chrome-soft-shadow);
+  height: calc(100% - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+}
+
+html.dark body.fi-chrome-theme-soft-floating .fi-sidebar,
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
+  border-radius: var(--fi-chrome-sidebar-radius);
+  margin: 0.75rem 0 0.75rem 0.75rem;
+  box-shadow: var(--fi-chrome-soft-shadow);
+  height: calc(100% - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+}
+
+body.fi-chrome-theme-soft-floating .fi-sidebar.fi-sidebar-open,
+body[data-fi-chrome-theme='soft-floating'] .fi-sidebar.fi-sidebar-open {
+  box-shadow: var(--fi-chrome-soft-shadow);
+}
+
+/* Topbar — soft, borderless; search-friendly */
+body.fi-chrome-theme-soft-floating .fi-topbar,
+body.fi-chrome-theme-soft-floating .fi-topbar-ctn,
+body[data-fi-chrome-theme='soft-floating'] .fi-topbar,
+body[data-fi-chrome-theme='soft-floating'] .fi-topbar-ctn {
+  min-height: 4rem;
+  height: 4rem;
+  background-color: transparent;
+  color: var(--fi-chrome-text);
+  border-bottom: none;
+  box-shadow: none;
+}
+
+body.fi-chrome-theme-soft-floating .fi-logo,
+body[data-fi-chrome-theme='soft-floating'] .fi-logo {
+  color: var(--fi-chrome-text);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+body.fi-chrome-theme-soft-floating .fi-chrome-nav-group-label,
+body.fi-chrome-theme-soft-floating .fi-chrome-nav-subgroup-label,
+body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-group-label,
+body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-subgroup-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fi-chrome-text-label);
+  opacity: 1;
+}
+
+/* Nav items — soft inactive */
+body.fi-chrome-theme-soft-floating .fi-chrome-nav-item,
+body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item {
+  border-radius: var(--fi-chrome-nav-radius);
+  color: var(--fi-chrome-nav-inactive);
+  font-weight: 500;
+  box-shadow: none;
+  border: 0;
+}
+
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-chrome-nav-item:hover,
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item:hover {
+  background: color-mix(in srgb, var(--fi-chrome-accent, var(--primary-500, #5b5bf0)) 8%, transparent);
+  color: var(--fi-chrome-text);
+}
+
+html.dark body.fi-chrome-theme-soft-floating .fi-chrome-nav-item:hover,
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item:hover {
+  background: color-mix(in srgb, var(--fi-chrome-accent, var(--primary-500, #888df2)) 12%, transparent);
+  color: var(--fi-chrome-text);
+}
+
+/*
+ * Active leaf — lavender wash (light) / Soft Floating lavender wash (dark).
+ * Prefer box-shadow rings over layout borders so treeline rail X stays stable.
+ */
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-chrome-nav-item.is-active:not(summary),
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-topbar .fi-chrome-nav-item.is-active,
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item.is-active:not(summary),
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-topbar .fi-chrome-nav-item.is-active {
+  background-color: var(--fi-chrome-nav-active-bg);
+  color: var(--fi-chrome-nav-active-text);
+  border-radius: var(--fi-chrome-nav-radius);
+  font-weight: 500;
+  box-shadow: none;
+  border: 0;
+}
+
+html.dark body.fi-chrome-theme-soft-floating .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+html.dark body.fi-chrome-theme-soft-floating .fi-chrome-nav-item.is-active:not(summary),
+html.dark body.fi-chrome-theme-soft-floating .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+html.dark body.fi-chrome-theme-soft-floating .fi-topbar .fi-chrome-nav-item.is-active,
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item.is-active:not(summary),
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-topbar .fi-chrome-nav-item.is-active {
+  background-color: var(--fi-chrome-nav-active-bg);
+  color: var(--fi-chrome-nav-active-text);
+  border-radius: var(--fi-chrome-nav-radius);
+  font-weight: 500;
+  box-shadow: none;
+  border: 0;
+}
+
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-chrome-nav-item.is-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item.is-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+  color: var(--fi-chrome-nav-active-text);
+}
+
+html.dark body.fi-chrome-theme-soft-floating .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html.dark body.fi-chrome-theme-soft-floating .fi-chrome-nav-item.is-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-item.is-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+  color: var(--fi-chrome-nav-active-text);
+}
+
+/* Active parent / group header: no pill — accent icon + treeline */
+body.fi-chrome-theme-soft-floating details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item.fi-chrome-nav-active,
+body[data-fi-chrome-theme='soft-floating'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item.fi-chrome-nav-active {
+  background: transparent;
+  color: var(--fi-chrome-text);
+  box-shadow: none;
+  border: 0;
+}
+
+html:not(.dark) body.fi-chrome-theme-soft-floating details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
+  :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
+  :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+  color: var(--fi-chrome-accent, var(--primary-500, #5b5bf0));
+}
+
+html.dark body.fi-chrome-theme-soft-floating details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
+  :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html.dark body[data-fi-chrome-theme='soft-floating'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
+  :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+  color: var(--fi-chrome-accent, var(--primary-500, #888df2));
+}
+
+body.fi-chrome-theme-soft-floating .fi-chrome-nav-tree,
+body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-tree {
+  --fi-chrome-nav-tree-line: color-mix(in srgb, var(--fi-chrome-text-muted) 45%, transparent);
+}
+
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-chrome-nav-tree--active,
+html:not(.dark) body.fi-chrome-theme-soft-floating details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree,
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-tree--active,
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree {
+  --fi-chrome-nav-tree-line: var(--fi-chrome-accent, #5b5bf0);
+}
+
+html.dark body.fi-chrome-theme-soft-floating .fi-chrome-nav-tree--active,
+html.dark body.fi-chrome-theme-soft-floating details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree,
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-chrome-nav-tree--active,
+html.dark body[data-fi-chrome-theme='soft-floating'] details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree {
+  --fi-chrome-nav-tree-line: var(--fi-chrome-accent, #888df2);
+}
+
+/* Soft search / inputs in topbar */
+body.fi-chrome-theme-soft-floating .fi-topbar input,
+body.fi-chrome-theme-soft-floating .fi-global-search-field input,
+body[data-fi-chrome-theme='soft-floating'] .fi-topbar input,
+body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field input {
+  border-radius: 999px;
+  background-color: var(--fi-chrome-surface);
+  color: var(--fi-chrome-text);
+  border: 0;
+  box-shadow: var(--fi-chrome-search-shadow);
+}
+
+body.fi-chrome-theme-soft-floating .fi-topbar input::placeholder,
+body.fi-chrome-theme-soft-floating .fi-global-search-field input::placeholder,
+body[data-fi-chrome-theme='soft-floating'] .fi-topbar input::placeholder,
+body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field input::placeholder {
+  color: #9aa0c0;
+}
+
+html.dark body.fi-chrome-theme-soft-floating .fi-topbar input::placeholder,
+html.dark body.fi-chrome-theme-soft-floating .fi-global-search-field input::placeholder,
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-topbar input::placeholder,
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field input::placeholder {
+  color: var(--fi-chrome-text-muted);
+}
+
+/* Soft buttons */
+body.fi-chrome-theme-soft-floating .fi-btn,
+body.fi-chrome-theme-soft-floating button.fi-btn,
+body[data-fi-chrome-theme='soft-floating'] .fi-btn,
+body[data-fi-chrome-theme='soft-floating'] button.fi-btn {
+  border-radius: 999px;
+  border: 0;
+  font-weight: 600;
+  box-shadow: var(--fi-chrome-search-shadow);
+}
+
+/* Soft floating cards / sections */
+body.fi-chrome-theme-soft-floating .fi-section,
+body.fi-chrome-theme-soft-floating .fi-wi-stats-overview-stat,
+body.fi-chrome-theme-soft-floating .fi-ta-ctn,
+body.fi-chrome-theme-soft-floating .fi-simple-page,
+body[data-fi-chrome-theme='soft-floating'] .fi-section,
+body[data-fi-chrome-theme='soft-floating'] .fi-wi-stats-overview-stat,
+body[data-fi-chrome-theme='soft-floating'] .fi-ta-ctn,
+body[data-fi-chrome-theme='soft-floating'] .fi-simple-page {
+  border-radius: var(--fi-chrome-radius);
+  border: 0;
+  background-color: var(--fi-chrome-surface);
+  box-shadow: var(--fi-chrome-card-shadow);
+}
+
+body.fi-chrome-theme-soft-floating .fi-wi-stats-overview-stat-label,
+body[data-fi-chrome-theme='soft-floating'] .fi-wi-stats-overview-stat-label {
+  color: var(--fi-chrome-text-label);
+}
+
+body.fi-chrome-theme-soft-floating .fi-badge,
+body[data-fi-chrome-theme='soft-floating'] .fi-badge {
+  border-radius: 999px;
+  border: 0;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+html:not(.dark) body.fi-chrome-theme-soft-floating .fi-badge,
+html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-badge {
+  background-color: var(--fi-chrome-nav-active-bg);
+  color: var(--fi-chrome-nav-active-text);
+}
+
+html.dark body.fi-chrome-theme-soft-floating .fi-badge,
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-badge {
+  background-color: var(--fi-chrome-nav-active-bg);
+  color: var(--fi-chrome-nav-active-text);
+}

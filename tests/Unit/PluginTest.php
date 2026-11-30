@@ -5,8 +5,8 @@ declare(strict_types=1);
 use Coolsam\FilamentChrome\Enums\NavigationType;
 use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\FilamentChromePlugin;
-use Coolsam\FilamentChrome\Themes\NeoBrutalistTheme;
 use Coolsam\FilamentChrome\Themes\ShamarTheme;
+use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
 
 it('configures fluent plugin options', function () {
     $plugin = FilamentChromePlugin::make()
@@ -48,25 +48,25 @@ it('defaults to APP navigation', function () {
     expect(FilamentChromePlugin::make()->getNavigationType())->toBe(NavigationType::App);
 });
 
-it('applies neo-brutalist theme navigation defaults when plugin does not override', function () {
-    $plugin = FilamentChromePlugin::make()->theme(NeoBrutalistTheme::make());
+it('applies soft-floating theme navigation defaults when plugin does not override', function () {
+    $plugin = FilamentChromePlugin::make()->theme(SoftFloatingTheme::make());
 
     expect($plugin->getNavigationType())->toBe(NavigationType::Side)
         ->and($plugin->getSideNavMode())->toBe(SideNavMode::Accordion);
 });
 
-it('lets explicit navigationType win over neo-brutalist theme default', function () {
+it('lets explicit navigationType win over soft-floating theme default', function () {
     $plugin = FilamentChromePlugin::make()
-        ->theme(NeoBrutalistTheme::make())
+        ->theme(SoftFloatingTheme::make())
         ->navigationType(NavigationType::Top);
 
     expect($plugin->getNavigationType())->toBe(NavigationType::Top)
         ->and($plugin->getSideNavMode())->toBe(SideNavMode::Accordion);
 });
 
-it('lets explicit sideNavMode win over neo-brutalist theme default', function () {
+it('lets explicit sideNavMode win over soft-floating theme default', function () {
     $plugin = FilamentChromePlugin::make()
-        ->theme(NeoBrutalistTheme::make())
+        ->theme(SoftFloatingTheme::make())
         ->sideNavMode(SideNavMode::Static);
 
     expect($plugin->getNavigationType())->toBe(NavigationType::Side)
@@ -75,7 +75,7 @@ it('lets explicit sideNavMode win over neo-brutalist theme default', function ()
 
 it('lets navigationAccordion win over theme sideNavMode default', function () {
     $plugin = FilamentChromePlugin::make()
-        ->theme(NeoBrutalistTheme::make())
+        ->theme(SoftFloatingTheme::make())
         ->navigationAccordion(false);
 
     expect($plugin->getSideNavMode())->toBe(SideNavMode::Static);

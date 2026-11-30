@@ -64,7 +64,7 @@ it('does not put Default active wash rules into theme packs', function () {
     $shamar = file_get_contents(__DIR__ . '/../../resources/dist/css/shamar.css');
     $harbor = file_get_contents(__DIR__ . '/../../resources/dist/css/harbor.css');
     $obsidian = file_get_contents(__DIR__ . '/../../resources/dist/css/obsidian.css');
-    $neo = file_get_contents(__DIR__ . '/../../resources/dist/css/neo-brutalist.css');
+    $softFloating = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-floating.css');
 
     expect($shamar)->not->toContain("data-fi-chrome-theme='default'")
         ->and($shamar)->toContain('background-color: var(--primary-500, #f1511b)')
@@ -72,8 +72,8 @@ it('does not put Default active wash rules into theme packs', function () {
         ->and($harbor)->toContain('background-color: #0f6e6e')
         ->and($obsidian)->not->toContain("data-fi-chrome-theme='default'")
         ->and($obsidian)->toContain('background-color: rgba(255, 255, 255, 0.06)')
-        ->and($neo)->not->toContain("data-fi-chrome-theme='default'")
-        ->and($neo)->toContain('background-color: var(--fi-chrome-nav-active-bg)');
+        ->and($softFloating)->not->toContain("data-fi-chrome-theme='default'")
+        ->and($softFloating)->toContain('background-color: var(--fi-chrome-nav-active-bg)');
 });
 
 it('keeps source and dist shamar.css in sync', function () {
@@ -246,20 +246,20 @@ it('scopes Obsidian dark JSON tokens under html.dark and ships a light twin', fu
         ->and($obsidian)->not->toContain('background-color: var(--primary-500');
 });
 
-it('keeps source and dist neo-brutalist.css in sync', function () {
-    $source = file_get_contents(__DIR__ . '/../../resources/css/neo-brutalist.css');
-    $dist = file_get_contents(__DIR__ . '/../../resources/dist/css/neo-brutalist.css');
+it('keeps source and dist soft-floating.css in sync', function () {
+    $source = file_get_contents(__DIR__ . '/../../resources/css/soft-floating.css');
+    $dist = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-floating.css');
 
     expect($dist)->toBe($source);
 });
 
-it('scopes Neo-Brutalist soft floating light mock under html:not(.dark) and purple charcoal dark twin', function () {
-    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/neo-brutalist.css');
+it('scopes Soft Floating light mock under html:not(.dark) and Soft Floating dark panel under html.dark', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/soft-floating.css');
 
     expect($css)->toBeString()
-        ->and($css)->toContain('body.fi-chrome-theme-neo-brutalist')
-        ->and($css)->toContain("body[data-fi-chrome-theme='neo-brutalist']")
-        ->and($css)->toContain('html:not(.dark) body.fi-chrome-theme-neo-brutalist')
+        ->and($css)->toContain('body.fi-chrome-theme-soft-floating')
+        ->and($css)->toContain("body[data-fi-chrome-theme='soft-floating']")
+        ->and($css)->toContain('html:not(.dark) body.fi-chrome-theme-soft-floating')
         ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-canvas:\s*#eef0f7/s')
         ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-surface:\s*#ffffff/s')
         ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-text:\s*#1e2340/s')
@@ -270,10 +270,11 @@ it('scopes Neo-Brutalist soft floating light mock under html:not(.dark) and purp
         ->and($css)->toContain('--fi-chrome-radius: 16px')
         ->and($css)->toContain('--fi-chrome-nav-radius: 12px')
         ->and($css)->toContain('--fi-chrome-sidebar-radius: 20px')
-        ->and($css)->toContain('html.dark body.fi-chrome-theme-neo-brutalist')
-        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-canvas:\s*#0c1018/s')
-        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-surface:\s*#101418/s')
-        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-nav-active-bg:\s*#201838/s')
+        ->and($css)->toContain('html.dark body.fi-chrome-theme-soft-floating')
+        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-canvas:\s*#12121e/s')
+        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-surface:\s*#1c1c2b/s')
+        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-nav-active-bg:\s*#2b2b45/s')
+        ->and($css)->toContain('#888df2')
         ->and($css)->toContain('background-color: var(--fi-chrome-nav-active-bg)')
         ->and($css)->toContain('color: var(--fi-chrome-nav-active-text)')
         ->and($css)->toContain('min-height: 4rem')
@@ -282,5 +283,6 @@ it('scopes Neo-Brutalist soft floating light mock under html:not(.dark) and purp
         ->and($css)->not->toContain('#FF4D00')
         ->and($css)->not->toContain('JetBrains Mono')
         ->and($css)->not->toContain('--fi-chrome-hard-shadow')
+        ->and($css)->not->toContain('neo-brutalist')
         ->and($css)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#5b5bf0/is');
 });

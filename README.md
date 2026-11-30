@@ -80,7 +80,7 @@ Ship with five presets; author your own by implementing `ChromeTheme`:
 | `ShamarTheme` | `both` | Flat primary-tinted chrome, Poppins/Outfit, accent treeline |
 | `HarborTheme` | `both` | Sample alternate full chrome |
 | `ObsidianTheme` | `dark` | Linear / Obsidian (JSON=dark) + invented light twin |
-| `NeoBrutalistTheme` | `light` | Soft Floating / Soft UI (periwinkle mock) + purple-charcoal dark twin |
+| `SoftFloatingTheme` | `light` | Soft Floating / Soft UI (periwinkle light mock + Soft Floating dark panel) |
 
 ### Light / dark `base` (JSON → theme)
 
@@ -96,11 +96,11 @@ colors in the other mode.
 
 ```php
 use Coolsam\FilamentChrome\Themes\ObsidianTheme;
-use Coolsam\FilamentChrome\Themes\NeoBrutalistTheme;
+use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
 
-->theme(ObsidianTheme::make())      // dark JSON + light twin
+->theme(ObsidianTheme::make())       // dark JSON + light twin
 // or
-->theme(NeoBrutalistTheme::make())  // soft floating light mock + purple charcoal dark
+->theme(SoftFloatingTheme::make())   // soft floating light mock + Soft Floating dark
 ```
 
 ```php
@@ -148,16 +148,16 @@ Themes may prefer a navigation type / side-nav mode. Resolution order:
 
 | Theme | `defaultNavigationType()` | `defaultSideNavMode()` |
 |-------|---------------------------|------------------------|
-| `NeoBrutalistTheme` | `Side` | `Accordion` |
+| `SoftFloatingTheme` | `Side` | `Accordion` |
 | `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme` | `null` | `null` |
 
 ```php
-// Uses NeoBrutalist Side + Accordion without calling ->navigationType()
-FilamentChromePlugin::make()->theme(NeoBrutalistTheme::make());
+// Uses SoftFloating Side + Accordion without calling ->navigationType()
+FilamentChromePlugin::make()->theme(SoftFloatingTheme::make());
 
 // Explicit plugin config always wins
 FilamentChromePlugin::make()
-    ->theme(NeoBrutalistTheme::make())
+    ->theme(SoftFloatingTheme::make())
     ->navigationType(NavigationType::Top);
 ```
 
