@@ -4,6 +4,14 @@ All notable changes to `filament-chrome` will be documented in this file.
 
 ## Unreleased
 
+### Changed — licensing
+- **Filament Chrome is now a paid, commercial plugin.** The MIT license is replaced by the
+  [Filament Chrome Commercial License](LICENSE.md) (Single Project / Unlimited Projects tiers;
+  no redistribution, resale, or public publication of the source). `composer.json` `license` is
+  now `proprietary`.
+- Installation now goes through a private Composer repository with license-key auth; see the
+  README **Purchase** and **Installation** sections.
+
 ### Added
 - Navigation shorthands: `navigationTypeSide()`, `navigationTypeTop()`, `navigationTypeApp()`, `navigationTypeAppInverse()`, `sideNavModeAccordion()`, `sideNavModeStatic()`
 - Theme switcher: `->themeSwitcher(false|array $themes = ThemeSwitcher::BUNDLED_THEMES)` — slide-over aside to pick a theme, light / dark primary and accent, plus optional `NavigationType` / `SideNavMode` / treeline overrides; trigger at `PanelsRenderHook::GLOBAL_SEARCH_AFTER` (override with `->themeSwitcherRenderHook()`), aside mounted at `BODY_END`; themes as class list (label from `id()`), class-keyed label map, or instances; default = configured `->theme()` when offered, else first; choice persisted per panel in the session + a one-year encrypted cookie; closing the aside (X / backdrop / Escape) auto-applies like **Apply**

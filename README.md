@@ -6,6 +6,19 @@ Themes own the look; navigation modes own the layout.
 
 Filament Chrome lets you customize Filament’s panel chrome — themes control nearly every visual detail of the shell (sidebar, topbar, brand, content, auth, fonts, surfaces, and more), while navigation modes add **APP** and **APP_INVERSE** alongside Filament’s side and top layouts.
 
+> **Filament Chrome is a paid, premium Filament plugin.** A license is required to install
+> and use it in production. See [Purchase](#purchase) and [License](#license).
+
+## Purchase
+
+Buy a license at **TODO: purchase URL** (Filament Plugins marketplace listing /
+savannabits.com). Your order confirmation includes:
+
+- your **license key**, and
+- the **private Composer repository URL** used to install the package.
+
+Licensing questions: [maosa.sam@gmail.com](mailto:maosa.sam@gmail.com).
+
 ## Requirements
 
 - PHP **8.2–8.5** (Laravel 13 needs PHP 8.3+)
@@ -14,9 +27,63 @@ Filament Chrome lets you customize Filament’s panel chrome — themes control 
 
 ## Installation
 
+Filament Chrome is installed with Composer from a **private** package repository (it is not
+published on public Packagist). You need the repository URL and license key from your
+purchase.
+
+### 1. Add the private repository
+
+Add the repository to your app’s `composer.json` (replace the URL with the one from your
+purchase — **TODO: final repository URL**):
+
+```json
+{
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://filament-chrome.composer.sh"
+        }
+    ]
+}
+```
+
+Or from the command line:
+
+```bash
+composer config repositories.filament-chrome composer https://filament-chrome.composer.sh
+```
+
+### 2. Authenticate
+
+Store your credentials with Composer’s HTTP basic auth. The exact username / password pair
+is shown with your license (commonly your purchase email + license key):
+
+```bash
+composer config http-basic.filament-chrome.composer.sh "your-email@example.com" "your-license-key"
+```
+
+This writes an `auth.json` next to your `composer.json`. **Never commit `auth.json`** — add
+it to `.gitignore`. Running the command with `--global` stores credentials in Composer’s
+home directory instead.
+
+### 3. Require the package
+
 ```bash
 composer require coolsam/filament-chrome
 ```
+
+### CI and deployments
+
+Provide the same credentials without committing them, using the `COMPOSER_AUTH`
+environment variable (GitHub Actions secret, Forge / Cloud environment, etc.):
+
+```bash
+export COMPOSER_AUTH='{"http-basic":{"filament-chrome.composer.sh":{"username":"your-email@example.com","password":"your-license-key"}}}'
+composer install --no-dev --prefer-dist
+```
+
+Bearer-token repositories (private Packagist, Satis behind a token proxy) use the same
+mechanism with `"bearer": {"host": "token"}` instead of `http-basic`.
 
 Register the plugin on a panel:
 
@@ -364,4 +431,17 @@ See sibling app [`filament-chrome-demo`](../filament-chrome-demo) (Composer path
 
 ## License
 
-MIT © Sam Maosa
+Filament Chrome is **commercial software** © Sam Maosa (Savannabits). It is licensed, not
+sold, under the [Filament Chrome Commercial License](LICENSE.md). In short:
+
+- **Single Project** — one production Project (one app + domain); **Unlimited Projects** —
+  any number of production Projects you own or build for clients.
+- Unlimited local, staging, CI, and preview environments for licensed Projects.
+- You may modify the code for your own licensed Projects.
+- You may **not** redistribute, resell, sublicense, or publish the source (including in public
+  repositories), share your license key, or build a competing theme / chrome product from it.
+- Updates for the period included with your purchase; versions released in that period
+  stay usable forever.
+
+This summary is not a substitute for [LICENSE.md](LICENSE.md), which governs. If you need
+certainty about how the terms apply to your organisation, consult your own legal counsel.
