@@ -265,7 +265,22 @@ it('caps the outer vertical rail at the last L2 summary when nested L3 is open',
         ->and($css)->toContain(
             '.fi-chrome-nav-group-collapsible:first-child:last-child'
         )
-        ->and($css)->toContain('height: calc(50% + 0.125rem + 1px)');
+        ->and($css)->toContain('height: calc(50% + 0.125rem + (var(--fi-chrome-nav-tree-line-width) / 2))');
+});
+
+it('caps last-child treeline L-joint at tick bottom with no stem overhang', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('--fi-chrome-nav-tree-line-width: 1px')
+        // Vertical rail + horizontal tick share stroke width.
+        ->and($css)->toContain('width: var(--fi-chrome-nav-tree-line-width)')
+        ->and($css)->toContain('height: var(--fi-chrome-nav-tree-line-width)')
+        ->and($css)->toContain('margin-top: calc(var(--fi-chrome-nav-tree-line-width) / -2)')
+        // Last-item stem ends at midline + ½ thickness (tick bottom) — not + full thickness (T-tail).
+        ->and($css)->toContain('height: calc(50% + (var(--fi-chrome-nav-tree-line-width) / 2))')
+        ->and($css)->not->toContain('height: calc(50% + 1px)')
+        ->and($css)->not->toContain('height: calc(50% + 0.125rem + 1px)');
 });
 
 it('keeps treeline rail and ticks on one shared X (no jagged sibling offset)', function () {

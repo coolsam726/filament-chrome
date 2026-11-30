@@ -243,6 +243,8 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   --fi-chrome-nav-tree-gutter: 0.75rem;
   --fi-chrome-nav-tree-rail-x: calc(-1 * var(--fi-chrome-nav-tree-gutter));
   --fi-chrome-nav-tree-tick-width: 0.5rem;
+  /* Shared stroke for vertical rail + horizontal tick (keep L-joint math in sync). */
+  --fi-chrome-nav-tree-line-width: 1px;
   margin-inline-start: var(--fi-chrome-nav-tree-gutter);
   padding-inline-start: var(--fi-chrome-nav-tree-gutter);
 }
@@ -258,7 +260,8 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
  * Horizontal tick into each row. Leaf links are direct children; nested
  * accordion groups (L2+) put .fi-chrome-nav-item on summary inside details —
  * both need the branch from the parent vertical rail.
- * Use a 1px background (not border-top) so ticks share the same paint path as the rail.
+ * Use a background stroke (not border-top) so ticks share the same paint path as the rail.
+ * Tick is centered on the row midline: top 50% + margin-top of −½ line-width.
  */
 [data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-item::before,
 [data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before,
@@ -269,8 +272,8 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   inset-inline-start: var(--fi-chrome-nav-tree-rail-x);
   top: 50%;
   width: var(--fi-chrome-nav-tree-tick-width);
-  height: 1px;
-  margin-top: -0.5px;
+  height: var(--fi-chrome-nav-tree-line-width);
+  margin-top: calc(var(--fi-chrome-nav-tree-line-width) / -2);
   background: var(--fi-chrome-nav-tree-line);
   pointer-events: none;
 }
@@ -284,16 +287,19 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   /*
    * Bridge flex/grid row-gap between siblings (Soft Floating airy spacing, etc.).
    * Fall back to a 0.125rem overlap when no gap is set. Last-child rules below
-   * replace bottom with a capped height so the rail stops at the final midline.
+   * replace bottom with a capped height so the rail stops at the final L-joint.
    */
   bottom: calc(-1 * max(0.125rem, var(--fi-chrome-nav-tree-row-gap, 0px)));
-  width: 1px;
+  width: var(--fi-chrome-nav-tree-line-width);
   background: var(--fi-chrome-nav-tree-line);
   pointer-events: none;
 }
 
 /*
- * Last leaf: stop the vertical rail at the row midline (50% of the link).
+ * Last leaf L-joint: cap the vertical rail at the tick’s bottom edge
+ * (midline + ½ line-width). Using + full line-width overshoots below the tick
+ * and reads as a short T / stem tail. Perfect 90° L shares the corner square.
+ *
  * Last accordion group: details::after's 50% includes nested open trees, so the
  * outer rail would bleed through L3. Suppress details::after and paint the stub
  * on the summary row instead — expanding children must not extend the parent rail.
@@ -301,7 +307,7 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
 [data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > :last-child::after,
 .fi-chrome-nav--treeline .fi-chrome-nav-tree > :last-child::after {
   bottom: auto;
-  height: calc(50% + 1px);
+  height: calc(50% + (var(--fi-chrome-nav-tree-line-width) / 2));
 }
 
 [data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child::after,
@@ -315,8 +321,8 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   position: absolute;
   inset-inline-start: var(--fi-chrome-nav-tree-rail-x);
   top: 0;
-  height: calc(50% + 1px);
-  width: 1px;
+  height: calc(50% + (var(--fi-chrome-nav-tree-line-width) / 2));
+  width: var(--fi-chrome-nav-tree-line-width);
   background: var(--fi-chrome-nav-tree-line);
   pointer-events: none;
 }
@@ -328,8 +334,8 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   inset-inline-start: var(--fi-chrome-nav-tree-rail-x);
   top: 50%;
   width: var(--fi-chrome-nav-tree-tick-width);
-  height: 1px;
-  margin-top: -0.5px;
+  height: var(--fi-chrome-nav-tree-line-width);
+  margin-top: calc(var(--fi-chrome-nav-tree-line-width) / -2);
   background: var(--fi-chrome-nav-tree-line);
 }
 
@@ -340,7 +346,7 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
 
 [data-fi-chrome-treeline='true'] .fi-chrome-nav-group-collapsible > .fi-chrome-nav-tree > :first-child:last-child::after,
 .fi-chrome-nav--treeline .fi-chrome-nav-group-collapsible > .fi-chrome-nav-tree > :first-child:last-child::after {
-  height: calc(50% + 0.125rem + 1px);
+  height: calc(50% + 0.125rem + (var(--fi-chrome-nav-tree-line-width) / 2));
 }
 
 /* Sole nested group: first-child top nudge applies to the summary stub. */
@@ -353,7 +359,7 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   > .fi-chrome-nav-group-collapsible:first-child:last-child
   > summary.fi-chrome-nav-item::after {
   top: -0.125rem;
-  height: calc(50% + 0.125rem + 1px);
+  height: calc(50% + 0.125rem + (var(--fi-chrome-nav-tree-line-width) / 2));
 }
 
 /* Top "More" overflow stubs */
