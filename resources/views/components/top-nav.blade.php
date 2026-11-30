@@ -36,36 +36,43 @@
                 {{-- Active/theme classes only on the trigger chip — not the wrapper —
                      so Shamar asymmetric radius is not boxed by a square shaded parent. --}}
                 <div class="fi-chrome-top-nav__item fi-chrome-top-nav__dropdown">
-                    {{-- Static source for More overflow (Filament dropdown teleports; cloneNode is empty). --}}
+                    {{-- Accordion source for More overflow (Filament dropdown teleports; cloneNode is empty).
+                         Same nested <details> tree as TOP dropdown panels — SideNavMode must not force static groups. --}}
                     <template data-fi-chrome-more-source>
-                        <div class="fi-chrome-top-nav__more-item fi-chrome-top-nav__more-group">
-                            <div class="fi-chrome-top-nav__more-group-label">{{ $item->label }}</div>
-                            @foreach ($item->children as $child)
-                                @if ($child->hasChildren())
-                                    <div class="fi-chrome-top-nav__more-group-label fi-chrome-top-nav__more-group-label--nested">{{ $child->label }}</div>
-                                    @foreach ($child->children as $leaf)
-                                        <a
-                                            href="{{ $leaf->url ?: '#' }}"
-                                            @class([
-                                                'fi-chrome-nav-item',
-                                                'fi-chrome-nav-active' => $leaf->isActive,
-                                            ])
-                                        >
-                                            <span class="truncate">{{ $leaf->label }}</span>
-                                        </a>
-                                    @endforeach
-                                @else
-                                    <a
-                                        href="{{ $child->url ?: '#' }}"
-                                        @class([
-                                            'fi-chrome-nav-item',
-                                            'fi-chrome-nav-active' => $child->isActive,
-                                        ])
-                                    >
-                                        <span class="truncate">{{ $child->label }}</span>
-                                    </a>
-                                @endif
-                            @endforeach
+                        <div
+                            class="fi-chrome-top-nav__more-item fi-chrome-top-nav__more-group"
+                            data-fi-chrome-top-subnav="accordion"
+                        >
+                            <details @class([
+                                'fi-chrome-nav-group-collapsible',
+                                'fi-chrome-nav-group-active' => $item->isActiveBranch(),
+                            ]) {{ $item->isActiveBranch() ? 'open' : '' }}>
+                                <summary @class([
+                                    'fi-chrome-nav-item',
+                                    $itemClass,
+                                    'fi-chrome-nav-active' => $item->isActiveBranch(),
+                                    $groupActiveClass => $item->isActiveBranch(),
+                                ])>
+                                    @if ($showIcons)
+                                        <x-filament-chrome::nav-icon :icon="$item->icon" />
+                                    @endif
+                                    <span class="fi-chrome-nav-label truncate flex-1">{{ $item->label }}</span>
+                                    <x-filament::icon
+                                        icon="heroicon-o-chevron-down"
+                                        class="fi-chrome-nav-chevron"
+                                    />
+                                </summary>
+                                <div @class(['fi-chrome-nav-tree', 'fi-chrome-nav-tree--active' => $item->isActiveBranch()])>
+                                    <x-filament-chrome::nav-tree-items
+                                        :items="$item->children"
+                                        :item-class="$itemClass"
+                                        :item-active-class="$itemActiveClass"
+                                        :group-active-class="$groupActiveClass"
+                                        :use-accordion="true"
+                                        :show-icons="false"
+                                    />
+                                </div>
+                            </details>
                         </div>
                     </template>
 
@@ -162,6 +169,8 @@
         <div
             class="fi-chrome-top-nav__more-menu"
             data-fi-chrome-more-menu
+            data-fi-chrome-nav-accordion
+            data-fi-chrome-top-subnav="accordion"
             hidden
             role="menu"
         ></div>

@@ -409,6 +409,8 @@
             appendOverflowItem(menu, item);
           });
           if (lastOverflowSig) lastOverflowSig.set(nav, sig);
+          // Fresh clones need exclusive-accordion listeners (MutationObserver is quieted).
+          armAccordion();
         }
 
         syncMoreActive(nav, overflowed);

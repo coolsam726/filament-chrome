@@ -416,19 +416,13 @@ body > .fi-chrome-top-nav__more-menu {
   width: 100%;
 }
 
-.fi-chrome-top-nav__more-group-label {
-  display: block;
-  padding: 0.35rem 0.75rem 0.2rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  opacity: 0.55;
+/* Nested accordion inside More — match TOP dropdown panel tree spacing. */
+.fi-chrome-top-nav__more-menu .fi-chrome-nav-group-collapsible {
+  width: 100%;
 }
 
-.fi-chrome-top-nav__more-group-label--nested {
-  padding-top: 0.5rem;
-  opacity: 0.45;
+.fi-chrome-top-nav__more-menu .fi-chrome-nav-tree {
+  margin-inline-start: 0.35rem;
 }
 
 /*
