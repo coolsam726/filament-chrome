@@ -94,22 +94,28 @@ body[data-fi-chrome-theme='soft-floating'] .fi-sidebar-header-ctn {
   backdrop-filter: none;
 }
 
-html:not(.dark) body.fi-chrome-theme-soft-floating .fi-sidebar,
-html:not(.dark) body[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
+/*
+ * Floating card geometry — viewport-capped height so Filament's lg:sticky stays
+ * pinned. Never use height:100% of the document-tall flex parent: that oversizes
+ * the sticky box past the remaining viewport and the sidebar scrolls away with
+ * the page body. Nav (`.fi-sidebar-nav`) remains the independent scroll host.
+ */
+body.fi-chrome-theme-soft-floating .fi-sidebar,
+body[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
   border-radius: var(--fi-chrome-sidebar-radius);
   margin: 0.75rem 0 0.75rem 0.75rem;
   box-shadow: var(--fi-chrome-soft-shadow);
-  height: calc(100% - 1.5rem);
+  overflow: hidden;
+  height: calc(100dvh - 1.5rem);
   max-height: calc(100dvh - 1.5rem);
 }
 
-html.dark body.fi-chrome-theme-soft-floating .fi-sidebar,
-html.dark body[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
-  border-radius: var(--fi-chrome-sidebar-radius);
-  margin: 0.75rem 0 0.75rem 0.75rem;
-  box-shadow: var(--fi-chrome-soft-shadow);
-  height: calc(100% - 1.5rem);
-  max-height: calc(100dvh - 1.5rem);
+@media (min-width: 1024px) {
+  body.fi-body-has-topbar.fi-chrome-theme-soft-floating .fi-sidebar,
+  body.fi-body-has-topbar[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
+    height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem);
+    max-height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem);
+  }
 }
 
 body.fi-chrome-theme-soft-floating .fi-sidebar.fi-sidebar-open,
