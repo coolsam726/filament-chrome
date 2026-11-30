@@ -11,6 +11,22 @@ namespace Coolsam\FilamentChrome\Themes;
  * Hooks return extra CSS classes appended onto Filament chrome slots.
  * Empty hooks leave the stock look. Layout is not replaced.
  *
+ * ## Light / dark `base` (JSON → theme authoring)
+ *
+ * JSON theme specs should include `"base": "dark" | "light"`. That value is the
+ * mode the provided canvas/surface/border/text tokens describe — **not** a
+ * request to force that appearance in both Filament modes.
+ *
+ * | JSON `base` | Tokens apply under | Opposite mode |
+ * |-------------|--------------------|---------------|
+ * | `"dark"`    | `html.dark`        | Invent a coherent light twin (do not leave unthemed chrome) |
+ * | `"light"`   | `html:not(.dark)`  | Invent a coherent dark twin |
+ * | (dual / flat shells) | both modes as designed | e.g. Shamar/Harbor |
+ *
+ * Map JSON `base` to {@see base()}: `'dark'`, `'light'`, or `'both'`.
+ * Filament mode is the `dark` class on `html` (use `html.dark` / `html:not(.dark)`).
+ * Plugin `->primary()` / `->accent()` still win over theme fallbacks.
+ *
  * @phpstan-type ThemeTokens array{
  *     primary?: string,
  *     accent?: string,
@@ -30,6 +46,17 @@ interface ChromeTheme
 {
     /** Short name used in theme errors and data attributes. */
     public function id(): string;
+
+    /**
+     * Which Filament mode the theme’s primary JSON/spec colors describe.
+     *
+     * - `'dark'` — canvas/surface/text tokens target `html.dark`; light mode needs a twin
+     * - `'light'` — tokens target `html:not(.dark)`; dark mode needs a twin
+     * - `'both'` — intentionally dual (flat shells that restyle both modes)
+     *
+     * @return 'dark'|'light'|'both'
+     */
+    public function base(): string;
 
     /** CSS font-family stack for the panel body. */
     public function fontFamily(): ?string;

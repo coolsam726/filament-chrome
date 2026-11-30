@@ -11,6 +11,14 @@ trait HasChromeThemeHooks
         return 'custom';
     }
 
+    /**
+     * @return 'dark'|'light'|'both'
+     */
+    public function base(): string
+    {
+        return 'both';
+    }
+
     public function fontFamily(): ?string
     {
         return $this->tokens()['font'] ?? null;

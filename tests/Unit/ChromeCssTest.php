@@ -60,17 +60,20 @@ it('styles Default theme active nav like Filament stock (wash + primary)', funct
         ->and($css)->toContain('color: var(--primary-600, #4f46e5)');
 });
 
-it('does not put Default active wash rules into Shamar Harbor or Obsidian packs', function () {
+it('does not put Default active wash rules into theme packs', function () {
     $shamar = file_get_contents(__DIR__ . '/../../resources/dist/css/shamar.css');
     $harbor = file_get_contents(__DIR__ . '/../../resources/dist/css/harbor.css');
     $obsidian = file_get_contents(__DIR__ . '/../../resources/dist/css/obsidian.css');
+    $neo = file_get_contents(__DIR__ . '/../../resources/dist/css/neo-brutalist.css');
 
     expect($shamar)->not->toContain("data-fi-chrome-theme='default'")
         ->and($shamar)->toContain('background-color: var(--primary-500, #f1511b)')
         ->and($harbor)->not->toContain("data-fi-chrome-theme='default'")
         ->and($harbor)->toContain('background-color: #0f6e6e')
         ->and($obsidian)->not->toContain("data-fi-chrome-theme='default'")
-        ->and($obsidian)->toContain('background-color: rgba(255, 255, 255, 0.06)');
+        ->and($obsidian)->toContain('background-color: rgba(255, 255, 255, 0.06)')
+        ->and($neo)->not->toContain("data-fi-chrome-theme='default'")
+        ->and($neo)->toContain('background-color: var(--fi-chrome-stroke)');
 });
 
 it('keeps source and dist shamar.css in sync', function () {
@@ -157,6 +160,55 @@ it('styles TOP dropdown panels for nested accordion subnav', function () {
         ->and($css)->toContain('max-height: min(24rem, calc(100vh - 5rem))');
 });
 
+it('draws horizontal treeline branches for nested accordion group rows', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        // Leaf ticks remain.
+        ->and($css)->toContain('.fi-chrome-nav-tree > .fi-chrome-nav-item::before')
+        // L2+ group rows: summary sits inside details, not as a direct tree child.
+        ->and($css)->toContain(
+            '.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before'
+        )
+        ->and($css)->toContain(
+            '.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::before'
+        )
+        // Vertical rail still paints on every direct tree child (details + links).
+        ->and($css)->toContain('.fi-chrome-nav-tree > *::after')
+        // Ticks use a 1px background (same paint path as the rail), not border-top.
+        ->and($css)->toContain('background: var(--fi-chrome-nav-tree-line)');
+});
+
+it('caps the outer vertical rail at the last L2 summary when nested L3 is open', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        // Last accordion group must not use details::after (50% of open nested content).
+        ->and($css)->toContain('.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child::after')
+        ->and($css)->toContain('content: none')
+        // Stub is painted on the summary row so height tracks the L2 branch only.
+        ->and($css)->toContain(
+            '.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::after'
+        )
+        // Sole nested group keeps the first-child top nudge on the summary stub.
+        ->and($css)->toContain(
+            '.fi-chrome-nav-group-collapsible:first-child:last-child'
+        )
+        ->and($css)->toContain('height: calc(50% + 0.125rem + 1px)');
+});
+
+it('keeps treeline rail and ticks on one shared X (no jagged sibling offset)', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('--fi-chrome-nav-tree-rail-x: calc(-1 * var(--fi-chrome-nav-tree-gutter))')
+        ->and($css)->toContain('inset-inline-start: var(--fi-chrome-nav-tree-rail-x)')
+        // Dual-coordinate left/-1px border hack must not return.
+        ->and($css)->not->toContain('border-left: 1px solid transparent')
+        ->and($css)->not->toContain('left: calc(-0.75rem - 1px)')
+        ->and($css)->not->toContain('left: -0.75rem');
+});
+
 it('keeps source and dist obsidian.css in sync', function () {
     $source = file_get_contents(__DIR__ . '/../../resources/css/obsidian.css');
     $dist = file_get_contents(__DIR__ . '/../../resources/dist/css/obsidian.css');
@@ -164,30 +216,56 @@ it('keeps source and dist obsidian.css in sync', function () {
     expect($dist)->toBe($source);
 });
 
-it('ships Obsidian dark shell tokens and Linear-like active nav', function () {
+it('scopes Obsidian dark JSON tokens under html.dark and ships a light twin', function () {
     $obsidian = file_get_contents(__DIR__ . '/../../resources/dist/css/obsidian.css');
 
     expect($obsidian)->toBeString()
         ->and($obsidian)->toContain('body.fi-chrome-theme-obsidian')
         ->and($obsidian)->toContain("body[data-fi-chrome-theme='obsidian']")
-        ->and($obsidian)->toContain('--fi-chrome-canvas: #0a0a0c')
-        ->and($obsidian)->toContain('--fi-chrome-surface: #111115')
-        ->and($obsidian)->toContain('--fi-chrome-border: #1f1f26')
-        ->and($obsidian)->toContain('--fi-chrome-text: #f4f4f6')
-        ->and($obsidian)->toContain('--fi-chrome-text-muted: #8a8a98')
-        ->and($obsidian)->toContain('--sidebar-width: 240px')
-        ->and($obsidian)->toContain('--sidebar-collapsed-width: 64px')
-        ->and($obsidian)->toContain('font-family: Inter, system-ui, sans-serif')
-        ->and($obsidian)->toContain('letter-spacing: 0.08em')
-        ->and($obsidian)->toContain('font-size: 11px')
+        // Dark JSON tokens must be dark-scoped (not bare body-only).
+        ->and($obsidian)->toContain('html.dark body.fi-chrome-theme-obsidian')
+        ->and($obsidian)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-canvas:\s*#0a0a0c/s')
+        ->and($obsidian)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-surface:\s*#111115/s')
+        ->and($obsidian)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-border:\s*#1f1f26/s')
+        ->and($obsidian)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-text:\s*#f4f4f6/s')
+        // Light twin is designed, not bare Filament defaults.
+        ->and($obsidian)->toContain('html:not(.dark) body.fi-chrome-theme-obsidian')
+        ->and($obsidian)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-canvas:\s*#f7f7f8/s')
+        ->and($obsidian)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-surface:\s*#ffffff/s')
+        ->and($obsidian)->toContain('background-color: rgba(99, 102, 241, 0.08)')
         ->and($obsidian)->toContain('background-color: rgba(255, 255, 255, 0.06)')
-        ->and($obsidian)->toContain('border: 1px solid rgba(255, 255, 255, 0.08)')
-        ->and($obsidian)->toContain('border-radius: 6px')
-        ->and($obsidian)->toContain('border-radius: 8px')
-        ->and($obsidian)->toContain('backdrop-filter: none')
+        // Active ring must not use layout border (shifts treeline padding edge).
+        ->and($obsidian)->toContain('box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08)')
+        ->and($obsidian)->not->toContain('border: 1px solid rgba(255, 255, 255, 0.08)')
         ->and($obsidian)->toContain('--fi-chrome-nav-tree-line: var(--fi-chrome-accent, #6366f1)')
-        // Body must not shadow :root / branding --fi-chrome-accent.
         ->and($obsidian)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#6366f1/is')
-        // Active nav is translucent wash, not a solid primary pill.
         ->and($obsidian)->not->toContain('background-color: var(--primary-500');
+});
+
+it('keeps source and dist neo-brutalist.css in sync', function () {
+    $source = file_get_contents(__DIR__ . '/../../resources/css/neo-brutalist.css');
+    $dist = file_get_contents(__DIR__ . '/../../resources/dist/css/neo-brutalist.css');
+
+    expect($dist)->toBe($source);
+});
+
+it('scopes Neo-Brutalist light JSON under html:not(.dark) and ships a dark twin', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/neo-brutalist.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('body.fi-chrome-theme-neo-brutalist')
+        ->and($css)->toContain("body[data-fi-chrome-theme='neo-brutalist']")
+        ->and($css)->toContain('html:not(.dark) body.fi-chrome-theme-neo-brutalist')
+        ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-canvas:\s*#ffffff/s')
+        ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-surface:\s*#f4f4f0/s')
+        ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-stroke:\s*#111111/s')
+        ->and($css)->toContain('html.dark body.fi-chrome-theme-neo-brutalist')
+        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-canvas:\s*#0a0a0a/s')
+        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-stroke:\s*#f4f4f0/s')
+        ->and($css)->toContain('--fi-chrome-hard-shadow: 3px 3px 0px #111111')
+        ->and($css)->toContain('--fi-chrome-hard-shadow: 3px 3px 0px #f4f4f0')
+        ->and($css)->toContain('background-color: var(--fi-chrome-stroke)')
+        ->and($css)->toContain('color: var(--fi-chrome-text-inverted)')
+        ->and($css)->toContain('min-height: 64px')
+        ->and($css)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#ff4d00/is');
 });

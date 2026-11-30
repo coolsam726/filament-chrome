@@ -174,13 +174,21 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
 /* Treeline */
 .fi-chrome-nav-tree {
   --fi-chrome-nav-tree-line: color-mix(in srgb, var(--primary-500, #6366f1) 22%, transparent);
+  /*
+   * One shared X for the vertical rail and horizontal ticks. Do not mix a
+   * transparent border-left with left:-0.75rem / left:calc(-0.75rem - 1px) —
+   * that dual coordinate system caused 1px jagged steps across siblings
+   * (especially when themes add borders that shift the padding edge).
+   */
+  --fi-chrome-nav-tree-gutter: 0.75rem;
+  --fi-chrome-nav-tree-rail-x: calc(-1 * var(--fi-chrome-nav-tree-gutter));
+  --fi-chrome-nav-tree-tick-width: 0.5rem;
   position: relative;
-  margin-inline-start: 0.75rem;
-  padding-inline-start: 0.75rem;
+  margin-inline-start: var(--fi-chrome-nav-tree-gutter);
+  padding-inline-start: var(--fi-chrome-nav-tree-gutter);
   padding-bottom: 0.5rem;
   margin-top: 0.375rem;
   padding-top: 0.125rem;
-  border-left: 1px solid transparent;
 }
 
 .fi-chrome-nav-tree--active,
@@ -188,28 +196,41 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   --fi-chrome-nav-tree-line: var(--fi-chrome-accent, var(--primary-600, #4f46e5));
 }
 
-.fi-chrome-nav-tree > .fi-chrome-nav-item {
+.fi-chrome-nav-tree > .fi-chrome-nav-item,
+.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item {
   position: relative;
+  /* Reserve a transparent border so theme active rings (box-shadow) stay layout-neutral. */
+  box-sizing: border-box;
 }
 
-.fi-chrome-nav-tree > .fi-chrome-nav-item::before {
+/*
+ * Horizontal tick into each row. Leaf links are direct children; nested
+ * accordion groups (L2+) put .fi-chrome-nav-item on summary inside details —
+ * both need the branch from the parent vertical rail.
+ * Use a 1px background (not border-top) so ticks share the same paint path as the rail.
+ */
+.fi-chrome-nav-tree > .fi-chrome-nav-item::before,
+.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before {
   content: '';
   position: absolute;
-  left: -0.75rem;
+  inset-inline-start: var(--fi-chrome-nav-tree-rail-x);
   top: 50%;
-  width: 0.5rem;
-  border-top: 1px solid var(--fi-chrome-nav-tree-line);
+  width: var(--fi-chrome-nav-tree-tick-width);
+  height: 1px;
+  margin-top: -0.5px;
+  background: var(--fi-chrome-nav-tree-line);
   pointer-events: none;
 }
 
 .fi-chrome-nav-tree > * {
   position: relative;
+  box-sizing: border-box;
 }
 
 .fi-chrome-nav-tree > *::after {
   content: '';
   position: absolute;
-  left: calc(-0.75rem - 1px);
+  inset-inline-start: var(--fi-chrome-nav-tree-rail-x);
   top: 0;
   bottom: -0.125rem;
   width: 1px;
@@ -217,17 +238,39 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   pointer-events: none;
 }
 
+/*
+ * Last leaf: stop the vertical rail at the row midline (50% of the link).
+ * Last accordion group: details::after's 50% includes nested open trees, so the
+ * outer rail would bleed through L3. Suppress details::after and paint the stub
+ * on the summary row instead — expanding children must not extend the parent rail.
+ */
 .fi-chrome-nav-tree > :last-child::after {
   bottom: auto;
   height: calc(50% + 1px);
 }
 
-.fi-chrome-nav-tree > .fi-chrome-nav-item:last-child::before {
-  left: calc(-0.75rem - 1px);
+.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child::after {
+  content: none;
+}
+
+.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: var(--fi-chrome-nav-tree-rail-x);
+  top: 0;
+  height: calc(50% + 1px);
+  width: 1px;
+  background: var(--fi-chrome-nav-tree-line);
+  pointer-events: none;
+}
+
+.fi-chrome-nav-tree > .fi-chrome-nav-item:last-child::before,
+.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::before {
+  inset-inline-start: var(--fi-chrome-nav-tree-rail-x);
   top: 50%;
-  width: calc(0.5rem + 1px);
+  width: var(--fi-chrome-nav-tree-tick-width);
   height: 1px;
-  border: 0;
+  margin-top: -0.5px;
   background: var(--fi-chrome-nav-tree-line);
 }
 
@@ -236,6 +279,15 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
 }
 
 .fi-chrome-nav-group-collapsible > .fi-chrome-nav-tree > :first-child:last-child::after {
+  height: calc(50% + 0.125rem + 1px);
+}
+
+/* Sole nested group: first-child top nudge applies to the summary stub. */
+.fi-chrome-nav-group-collapsible
+  > .fi-chrome-nav-tree
+  > .fi-chrome-nav-group-collapsible:first-child:last-child
+  > summary.fi-chrome-nav-item::after {
+  top: -0.125rem;
   height: calc(50% + 0.125rem + 1px);
 }
 

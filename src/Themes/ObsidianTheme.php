@@ -7,14 +7,21 @@ namespace Coolsam\FilamentChrome\Themes;
 use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
 
 /**
- * Linear / Obsidian — dark chrome shell with translucent active nav.
+ * Linear / Obsidian — chrome shell with mode-scoped twins.
  *
- * Canvas/surface/border tokens paint the shell under `body.fi-chrome-theme-obsidian`
- * (works even when the panel is not in Filament dark mode). Recommend enabling
- * Filament dark mode so content surfaces match the shell.
+ * JSON / spec `"base": "dark"` — the listed tokens describe **dark mode only**:
+ * - canvas `#0A0A0C`, surface `#111115`, border `#1F1F26`
+ * - text `#F4F4F6`, muted `#8A8A98`
+ * - accent `#6366F1`, translucent white active wash
  *
- * Accent default `#6366F1` via `--fi-chrome-accent` fallbacks; plugin
- * `->accent()` / `->primary()` win through `:root` branding + Filament `--primary-*`.
+ * Invented **light twin** (Linear-style, on-brand):
+ * - canvas `#F7F7F8`, surface `#FFFFFF`, border `#E8E8ED`
+ * - text `#111113`, muted `#6B6B76`
+ * - same indigo accent; active = soft indigo wash + subtle black edge
+ *   (`rgba(99,102,241,0.08)` / `box-shadow` ring — not a layout `border`)
+ *
+ * CSS scopes dark tokens under `html.dark` and light under `html:not(.dark)`.
+ * Plugin `->accent()` / `->primary()` win through `:root` branding + `--primary-*`.
  */
 class ObsidianTheme implements ChromeTheme
 {
@@ -28,6 +35,14 @@ class ObsidianTheme implements ChromeTheme
     public function id(): string
     {
         return 'obsidian';
+    }
+
+    /**
+     * @return 'dark'|'light'|'both'
+     */
+    public function base(): string
+    {
+        return 'dark';
     }
 
     /**

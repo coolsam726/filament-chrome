@@ -72,20 +72,35 @@ Filament’s native depth remains **3 levels** (group → item → child). Use c
 
 ## Themes
 
-Ship with four presets; author your own by implementing `ChromeTheme`:
+Ship with five presets; author your own by implementing `ChromeTheme`:
 
-| Theme | Role |
-|-------|------|
-| `DefaultTheme` | Stock Filament + chrome nav plumbing |
-| `ShamarTheme` | Flat primary-tinted chrome, Poppins/Outfit, accent treeline |
-| `HarborTheme` | Sample alternate full chrome |
-| `ObsidianTheme` | Linear / Obsidian dark shell, Inter, translucent active nav |
+| Theme | `base()` | Role |
+|-------|----------|------|
+| `DefaultTheme` | `both` | Stock Filament + chrome nav plumbing |
+| `ShamarTheme` | `both` | Flat primary-tinted chrome, Poppins/Outfit, accent treeline |
+| `HarborTheme` | `both` | Sample alternate full chrome |
+| `ObsidianTheme` | `dark` | Linear / Obsidian (JSON=dark) + invented light twin |
+| `NeoBrutalistTheme` | `light` | Hard borders/shadows, JetBrains Mono (JSON=light) + invented dark twin |
+
+### Light / dark `base` (JSON → theme)
+
+JSON theme specs should set `"base": "dark" | "light"`. That is the Filament mode the
+provided canvas/surface/border/text tokens describe — **not** permission to paint those
+colors in the other mode.
+
+1. Map JSON `base` to `ChromeTheme::base()` (`'dark'`, `'light'`, or `'both'`).
+2. Scope those tokens with Filament’s `html.dark` / `html:not(.dark)` selectors.
+3. Invent a coherent twin for the opposite mode (don’t leave unthemed chrome).
+4. Dual flat shells (Shamar/Harbor) use `base(): 'both'` and style both modes on purpose.
+5. Plugin `->primary()` / `->accent()` still win over theme fallbacks.
 
 ```php
 use Coolsam\FilamentChrome\Themes\ObsidianTheme;
+use Coolsam\FilamentChrome\Themes\NeoBrutalistTheme;
 
-->theme(ObsidianTheme::make())
-// Recommend Filament dark mode so page content matches the dark chrome shell.
+->theme(ObsidianTheme::make())      // dark JSON + light twin
+// or
+->theme(NeoBrutalistTheme::make())  // light JSON + dark twin; pairs well with NavigationType::Top
 ```
 
 ```php
@@ -106,14 +121,22 @@ class MidnightTheme implements ChromeTheme
         return 'midnight';
     }
 
+    public function base(): string
+    {
+        return 'dark'; // JSON base: dark → tokens under html.dark; invent light twin in CSS
+    }
+
     public function extraCss(): string
     {
-        return '.fi-sidebar { background: #0b1220; }';
+        return <<<'CSS'
+html.dark body.fi-chrome-theme-midnight .fi-sidebar { background: #0b1220; }
+html:not(.dark) body.fi-chrome-theme-midnight .fi-sidebar { background: #f4f6fb; }
+CSS;
     }
 }
 ```
 
-Theme hooks cover sidebar, topbar, brand, navigation (item/group + active), content, sidebar foot, auth, auth card, fonts, stylesheet, and tokens.
+Theme hooks cover sidebar, topbar, brand, navigation (item/group + active), content, sidebar foot, auth, auth card, fonts, stylesheet, `base()`, and tokens.
 
 ## Branding colors
 

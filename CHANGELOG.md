@@ -6,7 +6,14 @@ All notable changes to `filament-chrome` will be documented in this file.
 
 ### Added
 - Initial Filament v4 / v5 chrome plugin: themes, navigation modes, branding overrides
-- Themes: `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme` (Linear / Obsidian dark shell)
+- Themes: `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme`, `NeoBrutalistTheme`
+- `ChromeTheme::base()` (`dark`|`light`|`both`) for JSON→theme light/dark authoring
+- Obsidian: JSON dark tokens under `html.dark` + invented Linear light twin
+- Neo-Brutalist: JSON light tokens under `html:not(.dark)` + invented dark twin
 - Navigation types: Side, Top, App, AppInverse with `SideNavMode` Accordion|Static
 - `MenuLayout` pure PHP splitter and Blade sidebar-nav component
 - Base `chrome.css` / `chrome-nav.js` (treeline, exclusive accordion, top More overflow)
+
+### Fixed
+- Treeline vertical rail uses one shared `--fi-chrome-nav-tree-rail-x` (no jagged sibling offset)
+- L2 accordion groups get horizontal ticks; last L2 stub caps on summary (no L3 bleed)

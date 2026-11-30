@@ -1,27 +1,45 @@
 /**
- * Linear / Obsidian — dark chrome for Filament Chrome.
+ * Linear / Obsidian — mode-scoped chrome for Filament Chrome.
  * Scoped to body.fi-chrome-theme-obsidian / data-fi-chrome-theme=obsidian.
  *
- * Shell tokens apply under the theme body class (dark chrome even if the panel
- * is light). Prefer Filament dark mode so page content matches the shell.
+ * base: dark — JSON tokens apply under html.dark. Light twin is invented below
+ * (Linear soft gray canvas / white surface / indigo washes). See ObsidianTheme PHPDoc.
  *
  * Do NOT hardcode --fi-chrome-accent on the body — that shadows :root branding
- * from plugin->accent() / theme tokens (Harbor / Shamar branding pattern).
- * Accent fallback #6366F1 lives on property usages below.
+ * from plugin->accent() / theme tokens. Accent fallback #6366F1 lives on usages.
+ * Prefer box-shadow rings over layout borders so treeline rail X stays stable.
  */
 
+/* Shared non-color chrome (both modes) */
 body.fi-chrome-theme-obsidian,
 body[data-fi-chrome-theme='obsidian'] {
+  --sidebar-width: 240px;
+  --sidebar-collapsed-width: 64px;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+/* —— Light twin (invented) —— */
+html:not(.dark) body.fi-chrome-theme-obsidian,
+html:not(.dark) body[data-fi-chrome-theme='obsidian'] {
+  --fi-chrome-canvas: #f7f7f8;
+  --fi-chrome-surface: #ffffff;
+  --fi-chrome-border: #e8e8ed;
+  --fi-chrome-text: #111113;
+  --fi-chrome-text-muted: #6b6b76;
+  --fi-chrome-shell-bg: var(--fi-chrome-canvas);
+  color: var(--fi-chrome-text);
+  background-color: var(--fi-chrome-shell-bg);
+}
+
+/* —— Dark (JSON) —— */
+html.dark body.fi-chrome-theme-obsidian,
+html.dark body[data-fi-chrome-theme='obsidian'] {
   --fi-chrome-canvas: #0a0a0c;
   --fi-chrome-surface: #111115;
   --fi-chrome-border: #1f1f26;
   --fi-chrome-text: #f4f4f6;
   --fi-chrome-text-muted: #8a8a98;
   --fi-chrome-shell-bg: var(--fi-chrome-canvas);
-  /* Filament sidebar width vars (set on body so chrome descendants inherit). */
-  --sidebar-width: 240px;
-  --sidebar-collapsed-width: 64px;
-  font-family: Inter, system-ui, sans-serif;
   color: var(--fi-chrome-text);
   background-color: var(--fi-chrome-shell-bg);
 }
@@ -39,35 +57,56 @@ body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-subgroup-label {
   opacity: 1;
 }
 
-/* Nav items — 6px radius (matches base chrome; restate for theme clarity) */
+/* Nav items — 6px radius */
 body.fi-chrome-theme-obsidian .fi-chrome-nav-item,
 body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item {
   border-radius: 6px;
   color: var(--fi-chrome-text-muted);
 }
 
-body.fi-chrome-theme-obsidian .fi-chrome-nav-item:hover,
-body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item:hover {
+html:not(.dark) body.fi-chrome-theme-obsidian .fi-chrome-nav-item:hover,
+html:not(.dark) body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item:hover {
+  background: rgba(17, 17, 19, 0.04);
+  color: var(--fi-chrome-text);
+}
+
+html.dark body.fi-chrome-theme-obsidian .fi-chrome-nav-item:hover,
+html.dark body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item:hover {
   background: rgba(255, 255, 255, 0.04);
   color: var(--fi-chrome-text);
 }
 
 /*
  * Active leaf — Linear translucent wash (not Shamar solid primary pill).
- * Border uses a subtle white edge; no box-shadow / backdrop blur.
+ * box-shadow ring (not border) keeps treeline ::after hosts layout-stable.
  */
-body.fi-chrome-theme-obsidian .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
-body.fi-chrome-theme-obsidian .fi-chrome-nav-item.is-active:not(summary),
-body.fi-chrome-theme-obsidian .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
-body.fi-chrome-theme-obsidian .fi-topbar .fi-chrome-nav-item.is-active,
-body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
-body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item.is-active:not(summary),
-body[data-fi-chrome-theme='obsidian'] .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
-body[data-fi-chrome-theme='obsidian'] .fi-topbar .fi-chrome-nav-item.is-active {
+html:not(.dark) body.fi-chrome-theme-obsidian .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+html:not(.dark) body.fi-chrome-theme-obsidian .fi-chrome-nav-item.is-active:not(summary),
+html:not(.dark) body.fi-chrome-theme-obsidian .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+html:not(.dark) body.fi-chrome-theme-obsidian .fi-topbar .fi-chrome-nav-item.is-active,
+html:not(.dark) body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+html:not(.dark) body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item.is-active:not(summary),
+html:not(.dark) body[data-fi-chrome-theme='obsidian'] .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+html:not(.dark) body[data-fi-chrome-theme='obsidian'] .fi-topbar .fi-chrome-nav-item.is-active {
+  background-color: rgba(99, 102, 241, 0.08);
+  color: var(--fi-chrome-text);
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 19, 0.06);
+  border: 0;
+  border-radius: 6px;
+}
+
+html.dark body.fi-chrome-theme-obsidian .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+html.dark body.fi-chrome-theme-obsidian .fi-chrome-nav-item.is-active:not(summary),
+html.dark body.fi-chrome-theme-obsidian .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+html.dark body.fi-chrome-theme-obsidian .fi-topbar .fi-chrome-nav-item.is-active,
+html.dark body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+html.dark body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item.is-active:not(summary),
+html.dark body[data-fi-chrome-theme='obsidian'] .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+html.dark body[data-fi-chrome-theme='obsidian'] .fi-topbar .fi-chrome-nav-item.is-active {
   background-color: rgba(255, 255, 255, 0.06);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  border: 0;
   border-radius: 6px;
 }
 
@@ -78,6 +117,17 @@ body.fi-chrome-theme-obsidian .fi-chrome-nav-item.is-active:not(summary)
 body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
   :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
 body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item.is-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+  color: inherit;
+}
+
+html.dark body.fi-chrome-theme-obsidian .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html.dark body.fi-chrome-theme-obsidian .fi-chrome-nav-item.is-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html.dark body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html.dark body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item.is-active:not(summary)
   :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
   color: #ffffff;
 }
@@ -111,10 +161,17 @@ body[data-fi-chrome-theme='obsidian'] details.fi-chrome-nav-group-collapsible:ha
 }
 
 @media (hover: hover) {
-  body.fi-chrome-theme-obsidian .fi-chrome-nav-item.fi-chrome-nav-active:not(summary):hover,
-  body.fi-chrome-theme-obsidian .fi-chrome-nav-item.is-active:not(summary):hover,
-  body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary):hover,
-  body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item.is-active:not(summary):hover {
+  html:not(.dark) body.fi-chrome-theme-obsidian .fi-chrome-nav-item.fi-chrome-nav-active:not(summary):hover,
+  html:not(.dark) body.fi-chrome-theme-obsidian .fi-chrome-nav-item.is-active:not(summary):hover,
+  html:not(.dark) body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary):hover,
+  html:not(.dark) body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item.is-active:not(summary):hover {
+    background-color: rgba(99, 102, 241, 0.12);
+  }
+
+  html.dark body.fi-chrome-theme-obsidian .fi-chrome-nav-item.fi-chrome-nav-active:not(summary):hover,
+  html.dark body.fi-chrome-theme-obsidian .fi-chrome-nav-item.is-active:not(summary):hover,
+  html.dark body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary):hover,
+  html.dark body[data-fi-chrome-theme='obsidian'] .fi-chrome-nav-item.is-active:not(summary):hover {
     background-color: rgba(255, 255, 255, 0.08);
     color: #ffffff;
   }
@@ -189,10 +246,6 @@ body[data-fi-chrome-theme='obsidian'] .fi-logo {
   letter-spacing: -0.01em;
 }
 
-/*
- * Cards / sections under chrome scope — 8px radius without rewriting the whole app.
- * Targets Filament section / widget shells that Chrome themes commonly restyle.
- */
 body.fi-chrome-theme-obsidian .fi-section,
 body.fi-chrome-theme-obsidian .fi-wi-stats-overview-stat,
 body.fi-chrome-theme-obsidian .fi-ta-ctn,

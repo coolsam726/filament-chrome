@@ -4,25 +4,35 @@ declare(strict_types=1);
 
 use Coolsam\FilamentChrome\Themes\DefaultTheme;
 use Coolsam\FilamentChrome\Themes\HarborTheme;
+use Coolsam\FilamentChrome\Themes\NeoBrutalistTheme;
 use Coolsam\FilamentChrome\Themes\ObsidianTheme;
 use Coolsam\FilamentChrome\Themes\ShamarTheme;
 
-it('ships default shamar harbor and obsidian themes', function () {
+it('ships default shamar harbor obsidian and neo-brutalist themes', function () {
     expect(DefaultTheme::make()->id())->toBe('default')
         ->and(DefaultTheme::make()->stylesheet())->toBe('chrome.css')
+        ->and(DefaultTheme::make()->base())->toBe('both')
         ->and(DefaultTheme::make()->navigationItemActive())->toBe('fi-active')
         ->and(DefaultTheme::make()->navigationGroupActive())->toBe('fi-active')
         ->and(ShamarTheme::make()->id())->toBe('shamar')
+        ->and(ShamarTheme::make()->base())->toBe('both')
         ->and(ShamarTheme::make()->googleFonts())->toBe(['Poppins', 'Outfit'])
         ->and(ShamarTheme::make()->navigationItemActive())->toContain('shamar-nav-active')
         ->and(HarborTheme::make()->id())->toBe('harbor')
+        ->and(HarborTheme::make()->base())->toBe('both')
         ->and(HarborTheme::make()->sidebar())->toBe('harbor-sidebar')
         ->and(HarborTheme::make()->navigationItemActive())->toBe('')
         ->and(ObsidianTheme::make()->id())->toBe('obsidian')
+        ->and(ObsidianTheme::make()->base())->toBe('dark')
         ->and(ObsidianTheme::make()->stylesheet())->toBe('obsidian.css')
         ->and(ObsidianTheme::make()->googleFonts())->toBe(['Inter'])
         ->and(ObsidianTheme::make()->fontFamily())->toBe('Inter, system-ui, sans-serif')
-        ->and(ObsidianTheme::make()->navigationItemActive())->toBe('');
+        ->and(ObsidianTheme::make()->navigationItemActive())->toBe('')
+        ->and(NeoBrutalistTheme::make()->id())->toBe('neo-brutalist')
+        ->and(NeoBrutalistTheme::make()->base())->toBe('light')
+        ->and(NeoBrutalistTheme::make()->stylesheet())->toBe('neo-brutalist.css')
+        ->and(NeoBrutalistTheme::make()->googleFonts())->toBe(['JetBrains Mono'])
+        ->and(NeoBrutalistTheme::make()->tokens()['topbarHeight'])->toBe('64px');
 });
 
 it('exposes shamar brand tokens', function () {
@@ -41,4 +51,14 @@ it('exposes obsidian brand tokens', function () {
         ->and($tokens['bodyBackground'])->toBe('#0A0A0C')
         ->and($tokens['sidebarWidth'])->toBe('240px')
         ->and($tokens['radius'])->toBe('8px');
+});
+
+it('exposes neo-brutalist brand tokens', function () {
+    $tokens = NeoBrutalistTheme::make()->tokens();
+
+    expect($tokens['primary'])->toBe('#FF4D00')
+        ->and($tokens['accent'])->toBe('#FF4D00')
+        ->and($tokens['surface'])->toBe('#F4F4F0')
+        ->and($tokens['bodyBackground'])->toBe('#FFFFFF')
+        ->and($tokens['radius'])->toBe('0px');
 });

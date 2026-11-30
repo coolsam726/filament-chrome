@@ -4,6 +4,7 @@
 
     $nav = $plugin->getNavigationType()->value;
     $themeId = $plugin->getTheme()->id();
+    $themeBase = $plugin->getTheme()->base();
     $sideNavMode = $plugin->getSideNavMode()->value;
     $offcanvas = ($layout?->sidebarOffcanvas ?? $plugin->shouldSidebarOffcanvas()) ? 'true' : 'false';
     $sidebarClasses = $plugin->getTheme()->sidebar();
@@ -15,12 +16,14 @@
 {{--
   Body attributes for chrome layout. APP_INVERSE offcanvas flips when MenuLayout
   reports empty secondary (sidebar Livewire re-renders bootstrap marker).
+  data-fi-chrome-theme-base mirrors ChromeTheme::base() (JSON "base" authoring hint).
 --}}
 <div
     hidden
     data-fi-chrome-bootstrap
     data-fi-chrome-nav="{{ $nav }}"
     data-fi-chrome-theme="{{ $themeId }}"
+    data-fi-chrome-theme-base="{{ $themeBase }}"
     data-fi-chrome-sidebar-offcanvas="{{ $offcanvas }}"
     data-fi-chrome-side-nav-mode="{{ $sideNavMode }}"
 ></div>
@@ -28,7 +31,7 @@
     (function () {
         var el = document.querySelector('[data-fi-chrome-bootstrap]');
         if (!el || !document.body) return;
-        ['data-fi-chrome-nav', 'data-fi-chrome-theme', 'data-fi-chrome-sidebar-offcanvas', 'data-fi-chrome-side-nav-mode']
+        ['data-fi-chrome-nav', 'data-fi-chrome-theme', 'data-fi-chrome-theme-base', 'data-fi-chrome-sidebar-offcanvas', 'data-fi-chrome-side-nav-mode']
             .forEach(function (attr) {
                 var value = el.getAttribute(attr);
                 if (value != null) {
