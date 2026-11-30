@@ -80,3 +80,32 @@ it('collapses only sibling details so nested accordion can stay open', function 
         // Must not close every open details in the root (would collapse parents).
         ->and($js)->not->toMatch('/root\.querySelectorAll\(\'details\.fi-chrome-nav-group-collapsible\'\)\.forEach\(function \(other\) \{\s*if \(other !== openDetails && other\.open\) other\.open = false;/s');
 });
+
+it('renders collapsed-rail flyouts for SIDE static and accordion groups', function () {
+    $full = file_get_contents(__DIR__ . '/../../resources/views/components/nav-full-tree.blade.php');
+    $flyout = file_get_contents(__DIR__ . '/../../resources/views/components/nav-sidebar-collapsed-flyout.blade.php');
+    $tree = file_get_contents(__DIR__ . '/../../resources/views/components/nav-tree-items.blade.php');
+    $sidebar = file_get_contents(__DIR__ . '/../../resources/views/components/sidebar-nav.blade.php');
+
+    expect($full)->toBeString()
+        ->and($full)->toContain('isSidebarCollapsibleOnDesktop()')
+        ->and($full)->toContain("! in_array(\$variant, ['mobile', 'top-mobile'], true)")
+        ->and($full)->toContain('nav-sidebar-collapsed-flyout')
+        ->and($full)->toContain('filamentSidebarTooltip')
+        ->and($full)->toContain('x-show="$store.sidebar.isOpen"');
+
+    expect($flyout)->toBeString()
+        ->and($flyout)->toContain('fi-chrome-nav-collapsed-flyout')
+        ->and($flyout)->toContain('fi-chrome-nav-collapsed-trigger')
+        ->and($flyout)->toContain('teleport')
+        ->and($flyout)->toContain("x-show=\"! \$store.sidebar.isOpen\"")
+        ->and($flyout)->toContain('fi-chrome-sidebar-collapsed-panel');
+
+    expect($tree)->toBeString()
+        ->and($tree)->toContain('collapsedRail')
+        ->and($tree)->toContain('nav-sidebar-collapsed-flyout');
+
+    expect($sidebar)->toBeString()
+        ->and($sidebar)->toContain(':collapsed-rail="$sidebarCollapsible"')
+        ->and($sidebar)->toContain('filamentSidebarTooltip');
+});

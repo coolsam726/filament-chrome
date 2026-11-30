@@ -63,6 +63,22 @@ it('sizes desktop topbar-start to sidebar width for SIDE APP and APP_INVERSE', f
         ->and($css)->not->toContain("data-fi-chrome-nav='top']:not([data-fi-chrome-sidebar-offcanvas='true']) .fi-topbar-start");
 });
 
+it('collapses chrome nav to icon-only tiles on the desktop rail', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-chrome-nav-label')
+        ->and($css)->toContain('body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-chrome-nav-tree')
+        ->and($css)->toContain('body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-chrome-nav-group')
+        ->and($css)->toContain('body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) details.fi-chrome-nav-group-collapsible')
+        ->and($css)->toContain('display: none !important')
+        ->and($css)->toContain('max-width: 2.5rem')
+        ->and($css)->toContain('fi-chrome-nav-collapsed-trigger')
+        ->and($css)->toContain('.fi-chrome-sidebar-collapsed-panel')
+        // Expanded sidebar must not keep flyout triggers in the L1 list.
+        ->and($css)->toContain('.fi-sidebar.fi-sidebar-open .fi-chrome-nav-collapsed-flyout');
+});
+
 it('keeps source and dist chrome.css in sync for icon sizing', function () {
     $source = file_get_contents(__DIR__ . '/../../resources/css/chrome.css');
     $dist = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
