@@ -19,6 +19,8 @@ All notable changes to `filament-chrome` will be documented in this file.
 - Base `chrome.css` / `chrome-nav.js` (treeline, exclusive accordion, top More overflow)
 
 ### Fixed
+- Collapsed desktop sidebar: icon-only L1 rail for chrome nav (Static + Accordion) — hide labels / nested trees / group copy that clipped inside the narrow column; center icon tiles; teleported group flyouts for children (Filament parity)
+- Docked themes: collapsed topbar-start tracks `--sidebar-collapsed-width` via `--fi-chrome-sidebar-rail-width` (continuous rail seam)
 - Soft Floating: document and lock Filament `lg` (1024px) breakpoint contract — sticky float only at `min-width: 1024px`, closed-drawer translate overshoot only below; mobile UA at wide viewports still shows desktop (narrow width to collapse)
 - Soft Floating: canvas, active/hover nav, and top chips are **primary-first** (`color-mix` / `--primary-*`); removed fixed indigo `#EEF0F7` canvas and accent-driven active washes so `->primary('#F1511B')` reads warm orange
 - Treeline vertical rail uses one shared `--fi-chrome-nav-tree-rail-x` (no jagged sibling offset)

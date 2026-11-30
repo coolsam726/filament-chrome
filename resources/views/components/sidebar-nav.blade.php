@@ -31,6 +31,7 @@
     $useInverseAccordion = $type->usesSideNavModeOnDesktop() && $sideNavMode === SideNavMode::Accordion;
     // APP / APP_INVERSE need a separate mobile full tree; SIDE / TOP already are full trees.
     $needsMobileFullTree = in_array($type, [NavigationType::App, NavigationType::AppInverse], true);
+    $sidebarCollapsible = filament()->isSidebarCollapsibleOnDesktop();
 @endphp
 
 @if ($type === NavigationType::App)
@@ -46,6 +47,11 @@
         @foreach ($roots as $root)
             <a
                 href="{{ $root->url ?: '#' }}"
+                @if ($sidebarCollapsible)
+                    x-bind:aria-label="$store.sidebar.isOpen ? null : @js($root->label)"
+                    x-data="filamentSidebarTooltip"
+                    x-tooltip="getTooltip({ content: @js($root->label), allowHTML: false })"
+                @endif
                 @class([
                     'fi-chrome-nav-item',
                     $itemClass,
@@ -54,7 +60,15 @@
                 ])
             >
                 <x-filament-chrome::nav-icon :icon="$root->icon" />
-                <span class="fi-chrome-nav-label truncate">{{ $root->label }}</span>
+                <span
+                    @if ($sidebarCollapsible)
+                        x-show="$store.sidebar.isOpen"
+                        x-transition:enter="fi-transition-enter"
+                        x-transition:enter-start="fi-transition-enter-start"
+                        x-transition:enter-end="fi-transition-enter-end"
+                    @endif
+                    class="fi-chrome-nav-label truncate"
+                >{{ $root->label }}</span>
             </a>
         @endforeach
     </nav>
@@ -76,6 +90,7 @@
             :group-active-class="$groupActiveClass"
             :use-accordion="$useInverseAccordion"
             :show-icons="true"
+            :collapsed-rail="$sidebarCollapsible"
         />
     </nav>
 @elseif ($type === NavigationType::Side || $type === NavigationType::Top)
