@@ -246,7 +246,7 @@
                             @endif
                             class="fi-chrome-nav-label fi-sidebar-item-label truncate"
                         >{{ $root->displayLabel() }}</span>
-                        <x-filament-chrome::nav-badge :item="$root" :collapsed-rail="$sidebarCollapsible" />
+                        <x-filament-chrome::nav-badge :item="$root" />
                     </a>
                 </li>
             @endif

@@ -1,22 +1,21 @@
 @props([
     'item',
     'context' => 'sidebar',
-    'collapsedRail' => false,
 ])
 
 @php
     /** @var \Coolsam\FilamentChrome\Menu\MenuItem $item */
 @endphp
 
-{{-- Filament NavigationItem badge parity (badge / badgeColor / badgeTooltip). --}}
+{{--
+  NavigationItem badge parity (badge / badgeColor / badgeTooltip).
+
+  Unlike stock Filament (which Alpine-hides badges when the desktop rail is
+  collapsed), chrome keeps badges visible: CSS pins a compact indicator on the
+  icon tile. Do not reintroduce x-show="$store.sidebar.isOpen" here.
+--}}
 @if ($item->hasBadge())
     <span
-        @if ($collapsedRail)
-            x-show="$store.sidebar.isOpen"
-            x-transition:enter="fi-transition-enter"
-            x-transition:enter-start="fi-transition-enter-start"
-            x-transition:enter-end="fi-transition-enter-end"
-        @endif
         @class([
             'fi-chrome-nav-badge',
             'fi-sidebar-item-badge-ctn' => $context === 'sidebar',

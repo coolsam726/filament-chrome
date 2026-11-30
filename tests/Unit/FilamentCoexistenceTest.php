@@ -55,8 +55,28 @@ it('scopes chrome rules that target stock Filament classes to chrome bodies', fu
         ->and($withoutComments)->not->toMatch('/body\.fi-body-has-sidebar-collapsible-on-desktop(?!:where\(\.fi-chrome\))/');
 });
 
-it('hides badges on the collapsed desktop rail', function () {
+it('keeps badges visible as compact indicators on the collapsed desktop rail', function () {
     $css = file_get_contents(__DIR__ . '/../../resources/css/chrome.css');
+    $badge = file_get_contents(__DIR__ . '/../../resources/views/components/nav-badge.blade.php');
+    $flyout = file_get_contents(__DIR__ . '/../../resources/views/components/nav-sidebar-collapsed-flyout.blade.php');
 
-    expect($css)->toContain('.fi-chrome-nav-badge:not(.fi-chrome-sidebar-collapsed-panel *)');
+    // Icon-only hide list jumps chevron → tree (badge must not sit in that comma list).
+    expect($css)->toContain(
+        ".fi-chrome-nav-chevron:not(.fi-chrome-sidebar-collapsed-panel *),\n  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)\n    .fi-sidebar:not(.fi-sidebar-open)\n    .fi-chrome-nav-tree:not(.fi-chrome-sidebar-collapsed-panel *)"
+    )
+        // Compact absolute indicator on the rail icon tile.
+        ->and($css)->toContain('.fi-chrome-nav-badge:not(.fi-chrome-sidebar-collapsed-panel *)')
+        ->and($css)->toContain('inset-block-start: 0.125rem')
+        ->and($css)->toContain('inset-inline-end: 0.125rem')
+        ->and($css)->toContain('.fi-chrome-nav-badge--presence')
+        // Flyout panel restores normal badge rows (not rail absolute).
+        ->and($css)->toContain('.fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-badge')
+        ->and($css)->toContain('position: static')
+        // Do not Alpine-hide badges when the rail collapses (stock Filament does).
+        // Strip Blade comments so the guard comment mentioning x-show is ignored.
+        ->and(preg_replace('/\{\{--.*?--\}\}/s', '', $badge))->not->toMatch('/\bx-show\b/')
+        // Group flyout triggers expose own badge or descendant presence.
+        ->and($flyout)->toContain('nav-badge')
+        ->and($flyout)->toContain('hasDescendantBadge')
+        ->and($flyout)->toContain('fi-chrome-nav-badge--presence');
 });

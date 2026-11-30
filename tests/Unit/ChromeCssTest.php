@@ -82,6 +82,10 @@ it('collapses chrome nav to icon-only tiles on the desktop rail', function () {
         ->and($css)->toContain('max-width: 2.5rem')
         ->and($css)->toContain('fi-chrome-nav-collapsed-trigger')
         ->and($css)->toContain('.fi-chrome-sidebar-collapsed-panel')
+        // Badges stay visible on the rail as compact absolute indicators.
+        ->and($css)->toContain('.fi-chrome-nav-badge:not(.fi-chrome-sidebar-collapsed-panel *)')
+        ->and($css)->toContain('inset-block-start: 0.125rem')
+        ->and($css)->toContain('.fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-badge')
         // Collapsed rail must not clip Filament fixed-strategy flyouts (Soft Floating).
         ->and($css)->toContain('.fi-sidebar:not(.fi-sidebar-open) {')
         ->and($css)->toContain('overflow: visible')

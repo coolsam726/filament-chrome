@@ -214,7 +214,7 @@
                     @endif
                     class="fi-chrome-nav-label fi-sidebar-item-label truncate"
                 >{{ $item->displayLabel() }}</span>
-                <x-filament-chrome::nav-badge :item="$item" :collapsed-rail="$sidebarCollapsible" />
+                <x-filament-chrome::nav-badge :item="$item" />
             </a>
         </li>
     @endif

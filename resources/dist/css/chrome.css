@@ -323,6 +323,16 @@
   margin-inline-start: 0;
 }
 
+/* Collapsed-rail presence dot when a group has badged descendants but no own badge. */
+.fi-chrome-nav-badge--presence {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline-start: 0;
+  border-radius: 999px;
+  background-color: var(--primary-500, #6366f1);
+  box-shadow: 0 0 0 1.5px var(--fi-chrome-sidebar-bg, var(--gray-50, #f9fafb));
+}
+
 /* Static-mode collapsible group header (Filament `collapsible()` / `collapsed()`). */
 .fi-chrome-nav-group-label[x-on\:click] {
   cursor: pointer;
@@ -947,9 +957,11 @@ body > .fi-chrome-top-nav__more-menu {
  * When `fi-body-has-sidebar-collapsible-on-desktop` and `.fi-sidebar` lacks
  * `.fi-sidebar-open`, show icon-only L1 tiles: hide labels / chevrons / nested
  * trees / static group copy so multi-level Static (treeline) content cannot
- * clip inside `--sidebar-collapsed-width`. Group children open via teleported
- * `.fi-chrome-nav-collapsed-flyout` (Blade). Alpine `x-show` mirrors this; CSS
- * is the overflow safety net before/without relying on transitions alone.
+ * clip inside `--sidebar-collapsed-width`. Badges stay visible as compact
+ * indicators on the icon tile (do not add them to the display:none list —
+ * that was the collapsed-badge regression). Group children open via teleported
+ * `.fi-chrome-nav-collapsed-flyout` (Blade). Alpine `x-show` mirrors labels;
+ * CSS is the overflow safety net before/without relying on transitions alone.
  */
 @media (min-width: 1024px) {
   body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome) .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav,
@@ -979,6 +991,7 @@ body > .fi-chrome-top-nav__more-menu {
    * Icon-only rules target the narrow rail only. Exclude the collapsed-panel
    * subtree so in-tree flyout contents never inherit centered icon tiles /
    * `display:none` labels (Filament teleport keeps the panel under `.fi-sidebar`).
+   * Badges are intentionally omitted — see collapsed badge positioning below.
    */
   body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
@@ -986,9 +999,6 @@ body > .fi-chrome-top-nav__more-menu {
   body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-chevron:not(.fi-chrome-sidebar-collapsed-panel *),
-  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
-    .fi-sidebar:not(.fi-sidebar-open)
-    .fi-chrome-nav-badge:not(.fi-chrome-sidebar-collapsed-panel *),
   body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-tree:not(.fi-chrome-sidebar-collapsed-panel *),
@@ -1013,6 +1023,7 @@ body > .fi-chrome-top-nav__more-menu {
   body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-collapsed-trigger {
+    position: relative;
     justify-content: center;
     gap: 0;
     width: 2.5rem;
@@ -1021,6 +1032,46 @@ body > .fi-chrome-top-nav__more-menu {
     padding: 0.5rem;
     margin-inline: auto;
     box-sizing: border-box;
+  }
+
+  /*
+   * Compact badge on the icon tile. Keep the pill inside the collapsed width
+   * (no label scraps). Flyout panel rows keep normal badge layout via the
+   * `:not(.fi-chrome-sidebar-collapsed-panel *)` exclusion.
+   */
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
+    .fi-sidebar:not(.fi-sidebar-open)
+    .fi-chrome-nav-badge:not(.fi-chrome-sidebar-collapsed-panel *) {
+    position: absolute;
+    inset-block-start: 0.125rem;
+    inset-inline-end: 0.125rem;
+    margin-inline-start: 0;
+    z-index: 1;
+    max-width: calc(100% - 0.25rem);
+  }
+
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
+    .fi-sidebar:not(.fi-sidebar-open)
+    .fi-chrome-nav-badge:not(.fi-chrome-sidebar-collapsed-panel *)
+    .fi-badge {
+    font-size: 0.625rem;
+    line-height: 1;
+    min-width: 1rem;
+    max-width: 100%;
+    padding-block: 0.125rem;
+    padding-inline: 0.25rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
+    .fi-sidebar:not(.fi-sidebar-open)
+    .fi-chrome-nav-badge--presence:not(.fi-chrome-sidebar-collapsed-panel *) {
+    inset-block-start: 0.25rem;
+    inset-inline-end: 0.25rem;
+    width: 0.5rem;
+    height: 0.5rem;
   }
 
   /* Open sidebar: collapsed flyout triggers stay out of the expanded tree. */
@@ -1085,12 +1136,20 @@ html.dark .fi-chrome-sidebar-collapsed-panel {
 /* Full accordion / static rows inside the flyout — never icon-only rail tiles. */
 .fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-label,
 .fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-chevron,
+.fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-badge,
 .fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-tree,
 .fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-group-label,
 .fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-subgroup-label,
 .fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-group,
 .fi-chrome-sidebar-collapsed-panel details.fi-chrome-nav-group-collapsible {
   display: revert !important;
+}
+
+.fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-badge {
+  position: static;
+  inset: auto;
+  max-width: none;
+  margin-inline-start: auto;
 }
 
 .fi-chrome-sidebar-collapsed-panel .fi-chrome-nav-tree {
