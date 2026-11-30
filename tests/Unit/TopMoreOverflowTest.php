@@ -20,6 +20,19 @@ it('constrains top-nav so More overflow can measure remaining topbar space', fun
         ->and($css)->toContain('position: fixed');
 });
 
+it('keeps More flush with L1 chips without a growing items-track gap', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        // Items track shrinks for overflow but does not grow (no dead space before More).
+        ->and($css)->toMatch('/\.fi-chrome-top-nav__items\s*\{[^}]*flex:\s*0 1 auto;/s')
+        ->and($css)->toContain('.fi-chrome-top-nav__more')
+        ->and($css)->toMatch('/\.fi-chrome-top-nav__more\s*\{[^}]*margin-inline-start:\s*0;/s')
+        ->and($css)->toMatch('/\.fi-chrome-top-nav__more\s*\{[^}]*border-inline-start:\s*0;/s')
+        // Parent row still uses the shared chip gap.
+        ->and($css)->toMatch('/\.fi-chrome-top-nav\s*\{[^}]*gap:\s*0\.25rem;/s');
+});
+
 it('packs overflowing L1 into More and hides them in the track', function () {
     $js = file_get_contents(__DIR__ . '/../../resources/dist/js/chrome-nav.js');
 

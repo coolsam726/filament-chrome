@@ -23,8 +23,10 @@
     $roots = $layout?->menuRoots ?? [];
     $secondary = $layout?->menuSecondary ?? [];
     $menuTree = $layout?->menuTree ?: $roots;
-    // Full-tree sidebars (SIDE / TOP / mobile drawer) honor SideNavMode.
-    $useTreeAccordion = $sideNavMode === SideNavMode::Accordion;
+    // SIDE (+ APP/APP_INVERSE mobile) honor SideNavMode. TOP always accordion —
+    // SideNavMode must not affect TOP subnav (topbar dropdown or mobile tree).
+    $useTreeAccordion = $type === NavigationType::Top
+        || $sideNavMode === SideNavMode::Accordion;
     // APP_INVERSE desktop secondary also honors SideNavMode.
     $useInverseAccordion = $type->usesSideNavModeOnDesktop() && $sideNavMode === SideNavMode::Accordion;
     // APP / APP_INVERSE need a separate mobile full tree; SIDE / TOP already are full trees.

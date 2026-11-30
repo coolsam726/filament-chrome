@@ -92,3 +92,65 @@ it('layouts bridged roots for APP mode', function () {
         ->and($layout->menuRoots[0]->children)->toBeEmpty()
         ->and($layout->menuActiveRoot?->label)->toBe('Catalog');
 });
+
+it('prepends a navigable leaf when a parent item has both URL and children', function () {
+    $groups = [
+        NavigationGroup::make('Catalog')
+            ->icon('heroicon-o-cube')
+            ->items([
+                NavigationItem::make('Products')
+                    ->url('/admin/products')
+                    ->icon('heroicon-o-cube')
+                    ->childItems([
+                        NavigationItem::make('Variants')->url('/admin/product-variants'),
+                        NavigationItem::make('Archived')->url('/admin/archived-products'),
+                    ]),
+                NavigationItem::make('Categories')->url('/admin/categories'),
+            ]),
+    ];
+
+    $roots = NavigationBridge::toMenuRoots($groups);
+    $products = $roots[0]->children[0];
+
+    expect($products->label)->toBe('Products')
+        ->and($products->url)->toBe('/admin/products')
+        ->and($products->hasChildren())->toBeTrue()
+        ->and($products->children)->toHaveCount(3)
+        ->and($products->children[0]->label)->toBe('Products')
+        ->and($products->children[0]->url)->toBe('/admin/products')
+        ->and($products->children[0]->hasChildren())->toBeFalse()
+        ->and($products->children[1]->label)->toBe('Variants')
+        ->and($products->children[2]->label)->toBe('Archived')
+        // Catalog group keeps borrowed firstUrl but must NOT get a synthetic Catalog leaf.
+        ->and($roots[0]->label)->toBe('Catalog')
+        ->and($roots[0]->children[0]->label)->toBe('Products');
+});
+
+it('does not invent a leaf when the parent has children but no URL', function () {
+    $items = [
+        new MenuItem('Products', null, children: [
+            new MenuItem('Variants', '/admin/product-variants'),
+            new MenuItem('Archived', '/admin/archived-products'),
+        ]),
+    ];
+
+    $normalized = NavigationBridge::ensureNavigableParentLeaves($items);
+
+    expect($normalized[0]->children)->toHaveCount(2)
+        ->and($normalized[0]->children[0]->label)->toBe('Variants');
+});
+
+it('is idempotent when a matching self-leaf already leads the children', function () {
+    $items = [
+        new MenuItem('Products', '/admin/products', children: [
+            new MenuItem('Products', '/admin/products'),
+            new MenuItem('Variants', '/admin/product-variants'),
+        ]),
+    ];
+
+    $once = NavigationBridge::ensureNavigableParentLeaves($items);
+    $twice = NavigationBridge::ensureNavigableParentLeaves($once);
+
+    expect($once[0]->children)->toHaveCount(2)
+        ->and($twice[0]->children)->toHaveCount(2);
+});

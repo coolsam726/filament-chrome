@@ -145,3 +145,11 @@ it('uses a thin hover/focus sidebar scrollbar', function () {
         ->and($css)->toContain(':hover::-webkit-scrollbar-thumb')
         ->and($css)->toContain(':focus-within::-webkit-scrollbar-thumb');
 });
+
+it('styles TOP dropdown panels for nested accordion subnav', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('.fi-chrome-top-nav__dropdown-panel')
+        ->and($css)->toContain('max-height: min(24rem, calc(100vh - 5rem))');
+});
