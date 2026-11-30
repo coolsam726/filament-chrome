@@ -344,6 +344,29 @@ it('scopes Soft Floating light mock under html:not(.dark) and Soft Floating dark
         ->and($css)->toMatch(
             '/\.fi-topbar\s+\.fi-chrome-top-nav,\s*body[^{]*\.fi-topbar\s+\.fi-chrome-top-nav\s*\{[^}]*border-radius:\s*999px/s'
         )
+        // Global search: float the input WRAPPER (surface), keep <input> transparent.
+        ->and($css)->toMatch(
+            '/\.fi-global-search-field\s+\.fi-input-wrp,\s*body[^{]*\.fi-global-search-field\s+\.fi-input-wrp\s*\{[^}]*background-color:\s*var\(--fi-chrome-surface\)/s'
+        )
+        ->and($css)->toMatch(
+            '/\.fi-global-search-field\s+\.fi-input-wrp,\s*body[^{]*\.fi-global-search-field\s+\.fi-input-wrp\s*\{[^}]*border-radius:\s*999px/s'
+        )
+        ->and($css)->toMatch(
+            '/\.fi-global-search-field\s+input,\s*body[^{]*\.fi-global-search-field\s+\.fi-input,\s*body[^{]*\.fi-global-search-field\s+input,\s*body[^{]*\.fi-global-search-field\s+\.fi-input\s*\{[^}]*background-color:\s*transparent/s'
+        )
+        ->and($css)->not->toMatch(
+            '/\.fi-global-search-field\s+input[^{]*\{[^}]*background-color:\s*var\(--fi-chrome-canvas\)/s'
+        )
+        ->and($css)->not->toMatch(
+            '/\.fi-topbar\s+input[^{]*\{[^}]*background-color:\s*var\(--fi-chrome-canvas\)/s'
+        )
+        // Mobile closed sidebar: overshoot Filament -100% by float inset + shadow blur.
+        ->and($css)->toContain('--tw-translate-x: calc(-100% - 0.75rem - 2rem)')
+        ->and($css)->toContain('--tw-translate-x: calc(100% + 0.75rem + 2rem)')
+        ->and($css)->toMatch(
+            '/\.fi-sidebar:not\(\.fi-sidebar-open\)[^{]*\{[^}]*box-shadow:\s*none/s'
+        )
+        ->and($css)->toContain('margin-inline: 0.75rem 0')
         ->and($css)->not->toContain('height: calc(100% - 1.5rem)')
         ->and($css)->not->toContain('#ff4d00')
         ->and($css)->not->toContain('#FF4D00')

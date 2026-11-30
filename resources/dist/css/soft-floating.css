@@ -110,11 +110,36 @@ body[data-fi-chrome-theme='soft-floating'] .fi-sidebar-header-ctn {
 body.fi-chrome-theme-soft-floating .fi-sidebar,
 body[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
   border-radius: var(--fi-chrome-sidebar-radius);
-  margin: 0.75rem 0 0.75rem 0.75rem;
+  /* Logical inset so RTL floats from the inline-start edge too. */
+  margin-block: 0.75rem;
+  margin-inline: 0.75rem 0;
   box-shadow: var(--fi-chrome-soft-shadow);
   overflow: hidden;
   height: calc(100dvh - 1.5rem);
   max-height: calc(100dvh - 1.5rem);
+}
+
+/*
+ * Mobile closed drawer — Filament uses --tw-translate-x: -100% / 100% (RTL).
+ * Soft float margin-inline-start (0.75rem) + soft-shadow blur otherwise leave a
+ * white card sliver on the viewport edge. Overshoot translate and drop shadow.
+ */
+@media (max-width: 1023.98px) {
+  body.fi-chrome-theme-soft-floating .fi-sidebar:not(.fi-sidebar-open),
+  body[data-fi-chrome-theme='soft-floating'] .fi-sidebar:not(.fi-sidebar-open) {
+    --tw-translate-x: calc(-100% - 0.75rem - 2rem);
+    box-shadow: none;
+  }
+
+  body.fi-chrome-theme-soft-floating .fi-sidebar:not(.fi-sidebar-open):where(:dir(rtl), [dir='rtl'], [dir='rtl'] *),
+  body[data-fi-chrome-theme='soft-floating'] .fi-sidebar:not(.fi-sidebar-open):where(:dir(rtl), [dir='rtl'], [dir='rtl'] *) {
+    --tw-translate-x: calc(100% + 0.75rem + 2rem);
+  }
+
+  body.fi-chrome-theme-soft-floating .fi-sidebar.fi-sidebar-open,
+  body[data-fi-chrome-theme='soft-floating'] .fi-sidebar.fi-sidebar-open {
+    box-shadow: var(--fi-chrome-soft-shadow);
+  }
 }
 
 @media (min-width: 1024px) {
@@ -173,7 +198,8 @@ body[data-fi-chrome-theme='soft-floating'] .fi-topbar-ctn {
 
 /*
  * Float ONLY the chrome top navigation cluster (track / chips / More) —
- * surface + soft shadow + soft pill around the menu, not the full topbar.
+ * surface + soft shadow + soft pill around the menu, not the full topbar,
+ * and never Filament global search (`.fi-global-search` / `.fi-input-wrp`).
  */
 body.fi-chrome-theme-soft-floating .fi-topbar .fi-chrome-top-nav,
 body[data-fi-chrome-theme='soft-floating'] .fi-topbar .fi-chrome-top-nav {
@@ -360,30 +386,61 @@ html.dark body[data-fi-chrome-theme='soft-floating'] details.fi-chrome-nav-group
 }
 
 /*
- * Soft search / inputs in topbar — canvas wash + light shadow so the field
- * still reads as a control on the flat transparent topbar.
+ * Soft Floating global search — float Filament's input WRAPPER only
+ * (surface + soft shadow + pill). Never paint canvas / shadow / pill radius on
+ * the <input>: the magnifying-glass prefix lives outside the input inside
+ * `.fi-input-wrp`, so a filled input reads as a misaligned half-overlay.
+ * Top-nav float stays on `.fi-chrome-top-nav` only — never reuse on search.
  */
-body.fi-chrome-theme-soft-floating .fi-topbar input,
-body.fi-chrome-theme-soft-floating .fi-global-search-field input,
-body[data-fi-chrome-theme='soft-floating'] .fi-topbar input,
-body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field input {
+body.fi-chrome-theme-soft-floating .fi-global-search-field .fi-input-wrp,
+body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field .fi-input-wrp {
   border-radius: 999px;
-  background-color: var(--fi-chrome-canvas);
-  color: var(--fi-chrome-text);
+  background-color: var(--fi-chrome-surface);
   border: 0;
+  /* Replace Filament ring + shadow-sm with one soft elevation. */
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
   box-shadow: var(--fi-chrome-search-shadow);
 }
 
-body.fi-chrome-theme-soft-floating .fi-topbar input::placeholder,
+body.fi-chrome-theme-soft-floating .fi-global-search-field .fi-input-wrp:focus-within,
+body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field .fi-input-wrp:focus-within {
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  box-shadow:
+    var(--fi-chrome-search-shadow),
+    0 0 0 2px color-mix(in srgb, var(--fi-chrome-accent, var(--primary-500, #5b5bf0)) 28%, transparent);
+}
+
+html.dark body.fi-chrome-theme-soft-floating .fi-global-search-field .fi-input-wrp:focus-within,
+html.dark body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field .fi-input-wrp:focus-within {
+  box-shadow:
+    var(--fi-chrome-search-shadow),
+    0 0 0 2px color-mix(in srgb, var(--fi-chrome-accent, var(--primary-500, #9b9fff)) 36%, transparent);
+}
+
+body.fi-chrome-theme-soft-floating .fi-global-search-field input,
+body.fi-chrome-theme-soft-floating .fi-global-search-field .fi-input,
+body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field input,
+body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field .fi-input {
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--fi-chrome-text);
+}
+
+body.fi-chrome-theme-soft-floating .fi-global-search-field .fi-input-wrp-prefix .fi-icon,
+body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field .fi-input-wrp-prefix .fi-icon {
+  color: var(--fi-chrome-text-muted);
+}
+
 body.fi-chrome-theme-soft-floating .fi-global-search-field input::placeholder,
-body[data-fi-chrome-theme='soft-floating'] .fi-topbar input::placeholder,
 body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field input::placeholder {
   color: #9aa0c0;
 }
 
-html.dark body.fi-chrome-theme-soft-floating .fi-topbar input::placeholder,
 html.dark body.fi-chrome-theme-soft-floating .fi-global-search-field input::placeholder,
-html.dark body[data-fi-chrome-theme='soft-floating'] .fi-topbar input::placeholder,
 html.dark body[data-fi-chrome-theme='soft-floating'] .fi-global-search-field input::placeholder {
   color: var(--fi-chrome-text-muted);
 }
