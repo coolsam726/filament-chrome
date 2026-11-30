@@ -72,13 +72,21 @@ Filament’s native depth remains **3 levels** (group → item → child). Use c
 
 ## Themes
 
-Ship with three presets; author your own by implementing `ChromeTheme`:
+Ship with four presets; author your own by implementing `ChromeTheme`:
 
 | Theme | Role |
 |-------|------|
 | `DefaultTheme` | Stock Filament + chrome nav plumbing |
 | `ShamarTheme` | Flat primary-tinted chrome, Poppins/Outfit, accent treeline |
 | `HarborTheme` | Sample alternate full chrome |
+| `ObsidianTheme` | Linear / Obsidian dark shell, Inter, translucent active nav |
+
+```php
+use Coolsam\FilamentChrome\Themes\ObsidianTheme;
+
+->theme(ObsidianTheme::make())
+// Recommend Filament dark mode so page content matches the dark chrome shell.
+```
 
 ```php
 use Coolsam\FilamentChrome\Themes\ChromeTheme;

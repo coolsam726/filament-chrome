@@ -60,14 +60,17 @@ it('styles Default theme active nav like Filament stock (wash + primary)', funct
         ->and($css)->toContain('color: var(--primary-600, #4f46e5)');
 });
 
-it('does not put Default active wash rules into Shamar or Harbor packs', function () {
+it('does not put Default active wash rules into Shamar Harbor or Obsidian packs', function () {
     $shamar = file_get_contents(__DIR__ . '/../../resources/dist/css/shamar.css');
     $harbor = file_get_contents(__DIR__ . '/../../resources/dist/css/harbor.css');
+    $obsidian = file_get_contents(__DIR__ . '/../../resources/dist/css/obsidian.css');
 
     expect($shamar)->not->toContain("data-fi-chrome-theme='default'")
         ->and($shamar)->toContain('background-color: var(--primary-500, #f1511b)')
         ->and($harbor)->not->toContain("data-fi-chrome-theme='default'")
-        ->and($harbor)->toContain('background-color: #0f6e6e');
+        ->and($harbor)->toContain('background-color: #0f6e6e')
+        ->and($obsidian)->not->toContain("data-fi-chrome-theme='default'")
+        ->and($obsidian)->toContain('background-color: rgba(255, 255, 255, 0.06)');
 });
 
 it('keeps source and dist shamar.css in sync', function () {
@@ -152,4 +155,39 @@ it('styles TOP dropdown panels for nested accordion subnav', function () {
     expect($css)->toBeString()
         ->and($css)->toContain('.fi-chrome-top-nav__dropdown-panel')
         ->and($css)->toContain('max-height: min(24rem, calc(100vh - 5rem))');
+});
+
+it('keeps source and dist obsidian.css in sync', function () {
+    $source = file_get_contents(__DIR__ . '/../../resources/css/obsidian.css');
+    $dist = file_get_contents(__DIR__ . '/../../resources/dist/css/obsidian.css');
+
+    expect($dist)->toBe($source);
+});
+
+it('ships Obsidian dark shell tokens and Linear-like active nav', function () {
+    $obsidian = file_get_contents(__DIR__ . '/../../resources/dist/css/obsidian.css');
+
+    expect($obsidian)->toBeString()
+        ->and($obsidian)->toContain('body.fi-chrome-theme-obsidian')
+        ->and($obsidian)->toContain("body[data-fi-chrome-theme='obsidian']")
+        ->and($obsidian)->toContain('--fi-chrome-canvas: #0a0a0c')
+        ->and($obsidian)->toContain('--fi-chrome-surface: #111115')
+        ->and($obsidian)->toContain('--fi-chrome-border: #1f1f26')
+        ->and($obsidian)->toContain('--fi-chrome-text: #f4f4f6')
+        ->and($obsidian)->toContain('--fi-chrome-text-muted: #8a8a98')
+        ->and($obsidian)->toContain('--sidebar-width: 240px')
+        ->and($obsidian)->toContain('--sidebar-collapsed-width: 64px')
+        ->and($obsidian)->toContain('font-family: Inter, system-ui, sans-serif')
+        ->and($obsidian)->toContain('letter-spacing: 0.08em')
+        ->and($obsidian)->toContain('font-size: 11px')
+        ->and($obsidian)->toContain('background-color: rgba(255, 255, 255, 0.06)')
+        ->and($obsidian)->toContain('border: 1px solid rgba(255, 255, 255, 0.08)')
+        ->and($obsidian)->toContain('border-radius: 6px')
+        ->and($obsidian)->toContain('border-radius: 8px')
+        ->and($obsidian)->toContain('backdrop-filter: none')
+        ->and($obsidian)->toContain('--fi-chrome-nav-tree-line: var(--fi-chrome-accent, #6366f1)')
+        // Body must not shadow :root / branding --fi-chrome-accent.
+        ->and($obsidian)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#6366f1/is')
+        // Active nav is translucent wash, not a solid primary pill.
+        ->and($obsidian)->not->toContain('background-color: var(--primary-500');
 });

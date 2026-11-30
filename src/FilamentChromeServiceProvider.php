@@ -59,6 +59,7 @@ class FilamentChromeServiceProvider extends PackageServiceProvider
             // Theme packs are always published; body.fi-chrome-theme-* scopes which rules apply.
             Css::make('filament-chrome-shamar', __DIR__ . '/../resources/dist/css/shamar.css'),
             Css::make('filament-chrome-harbor', __DIR__ . '/../resources/dist/css/harbor.css'),
+            Css::make('filament-chrome-obsidian', __DIR__ . '/../resources/dist/css/obsidian.css'),
             Js::make('filament-chrome-nav', __DIR__ . '/../resources/dist/js/chrome-nav.js'),
         ];
     }
