@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Coolsam\FilamentChrome\Enums\NavigationType;
+use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\FilamentChromePlugin;
 use Coolsam\FilamentChrome\Support\ThemePreferences;
 use Coolsam\FilamentChrome\Support\ThemePreferenceStore;
@@ -163,6 +164,60 @@ it('drops malformed stored colors', function () {
     expect($preferences->primary)->toBeNull()
         ->and($preferences->darkAccent)->toBe('#aabbcc')
         ->and(ThemePreferences::fromArray('nope')->isEmpty())->toBeTrue();
+});
+
+it('parses side nav mode and treeline overrides from stored preferences', function () {
+    $preferences = ThemePreferences::fromArray([
+        'sideNavMode' => 'static',
+        'treeline' => '0',
+    ]);
+
+    expect($preferences->sideNavMode)->toBe(SideNavMode::Static)
+        ->and($preferences->treeline)->toBeFalse()
+        ->and($preferences->toArray())->toMatchArray([
+            'sideNavMode' => 'static',
+            'treeline' => false,
+        ])
+        ->and(ThemePreferences::fromArray(['sideNavMode' => '', 'treeline' => ''])->sideNavMode)->toBeNull()
+        ->and(ThemePreferences::fromArray(['sideNavMode' => 'nope', 'treeline' => 'maybe'])->treeline)->toBeNull();
+});
+
+it('lets stored side nav mode and treeline win over plugin and theme defaults', function () {
+    $session = startThemeSwitcherSession();
+    $plugin = registeredSwitcherPlugin(
+        [DefaultTheme::class, SoftFloatingTheme::class],
+        FilamentChromePlugin::make()->sideNavMode(SideNavMode::Accordion)->treeline(true),
+    );
+
+    expect($plugin->getSideNavMode())->toBe(SideNavMode::Accordion)
+        ->and($plugin->hasTreeline())->toBeTrue();
+
+    $themeDefaultsOnly = registeredSwitcherPlugin(
+        [DefaultTheme::class],
+        null,
+        'theme-defaults',
+    );
+
+    expect($themeDefaultsOnly->getSideNavMode())->toBe(SideNavMode::Static)
+        ->and($themeDefaultsOnly->hasTreeline())->toBeFalse();
+
+    $session->put(ThemePreferenceStore::sessionKey('switcher'), [
+        'sideNavMode' => 'static',
+        'treeline' => false,
+    ]);
+
+    expect($plugin->getSideNavMode())->toBe(SideNavMode::Static)
+        ->and($plugin->hasTreeline())->toBeFalse();
+
+    $session->put(ThemePreferenceStore::sessionKey('switcher'), [
+        'theme' => 'soft-floating',
+        'sideNavMode' => 'static',
+        'treeline' => true,
+    ]);
+
+    expect($plugin->getTheme()->id())->toBe('soft-floating')
+        ->and($plugin->getSideNavMode())->toBe(SideNavMode::Static)
+        ->and($plugin->hasTreeline())->toBeTrue();
 });
 
 it('lets stored colors win over plugin and theme branding', function () {

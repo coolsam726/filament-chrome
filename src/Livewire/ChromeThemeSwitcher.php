@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Coolsam\FilamentChrome\Livewire;
 
+use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\FilamentChrome;
 use Coolsam\FilamentChrome\FilamentChromePlugin;
 use Coolsam\FilamentChrome\Support\ColorFactory;
@@ -13,6 +14,7 @@ use Coolsam\FilamentChrome\Themes\ChromeTheme;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
+use Filament\Actions\Exceptions\ActionNotResolvableException;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\Radio;
 use Filament\Schemas\Components\Section;
@@ -24,25 +26,36 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\HtmlString;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use RuntimeException;
 
 /**
- * Theme switcher aside: pick a chrome theme plus light / dark primary + accent.
+ * Theme switcher aside: pick a chrome theme, brand colors, and navigation overrides.
  *
  * Opened by the trigger button (rendered in a panel render hook) via the
- * {@see OPEN_EVENT} Livewire event; applying reloads the page so the theme
- * stylesheet, body attributes and navigation layout re-render server-side.
+ * {@see OPEN_EVENT} Livewire event. Dismissing the slide-over (X, backdrop,
+ * Escape, or Apply) persists the current form through {@see unmountAction()} →
+ * {@see applyMountedThemeSwitcherOnClose()}, then reloads so the theme stylesheet,
+ * body attributes and navigation layout re-render server-side. Reset clears
+ * stored preferences and skips that close-time apply.
  */
 class ChromeThemeSwitcher extends Component implements HasActions, HasSchemas
 {
-    use InteractsWithActions;
+    use InteractsWithActions {
+        unmountAction as protected unmountFilamentAction;
+    }
     use InteractsWithSchemas;
 
     public const NAME = 'coolsam.filament-chrome.theme-switcher';
 
     public const OPEN_EVENT = 'filament-chrome-open-theme-switcher';
+
+    /**
+     * Set after Apply / Reset so {@see unmountAction()} does not persist again.
+     */
+    protected bool $themePreferencesHandled = false;
 
     #[On(self::OPEN_EVENT)]
     public function openThemeSwitcher(): void
@@ -61,10 +74,8 @@ class ChromeThemeSwitcher extends Component implements HasActions, HasSchemas
             ->modalHeading(__('filament-chrome::theme-switcher.heading'))
             ->modalDescription(__('filament-chrome::theme-switcher.description'))
             ->modalSubmitActionLabel(__('filament-chrome::theme-switcher.apply'))
-            ->fillForm(fn (): array => [
-                ...$this->plugin()->getThemePreferences()->toArray(),
-                'theme' => $this->plugin()->getTheme()->id(),
-            ])
+            ->modalCancelAction(false)
+            ->fillForm(fn (): array => $this->formFillState())
             ->schema(fn (): array => $this->formSchema())
             ->extraModalFooterActions([
                 Action::make('resetThemeSwitcher')
@@ -74,6 +85,19 @@ class ChromeThemeSwitcher extends Component implements HasActions, HasSchemas
                     ->action(fn () => $this->resetPreferences()),
             ])
             ->action(fn (array $data) => $this->savePreferences($data));
+    }
+
+    /**
+     * Filament closes the slide-over via `$wire.unmountAction()` (X, Escape,
+     * backdrop). Persist + reload here so dismiss matches Apply without a
+     * separate submit click. Apply / Reset set {@see $themePreferencesHandled}
+     * first so this path does not double-save.
+     */
+    public function unmountAction(bool | string | null $cancelParentActions = null): void
+    {
+        $this->applyMountedThemeSwitcherOnClose();
+
+        $this->unmountFilamentAction($cancelParentActions);
     }
 
     /**
@@ -91,16 +115,22 @@ class ChromeThemeSwitcher extends Component implements HasActions, HasSchemas
                 darkPrimary: $preferences->darkPrimary,
                 accent: $preferences->accent,
                 darkAccent: $preferences->darkAccent,
+                sideNavMode: $preferences->sideNavMode,
+                treeline: $preferences->treeline,
             );
         }
 
         ThemePreferenceStore::save($this->panelId($plugin), $preferences);
+
+        $this->themePreferencesHandled = true;
 
         $this->reloadPage();
     }
 
     public function resetPreferences(): void
     {
+        $this->themePreferencesHandled = true;
+
         ThemePreferenceStore::forget($this->panelId($this->plugin()));
 
         $this->reloadPage();
@@ -110,6 +140,25 @@ class ChromeThemeSwitcher extends Component implements HasActions, HasSchemas
     public function render(): View
     {
         return view('filament-chrome::livewire.theme-switcher');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function formFillState(): array
+    {
+        $preferences = $this->plugin()->getThemePreferences();
+
+        return [
+            ...$preferences->toArray(),
+            'theme' => $this->plugin()->getTheme()->id(),
+            'sideNavMode' => $preferences->sideNavMode?->value ?? '',
+            'treeline' => match ($preferences->treeline) {
+                true => '1',
+                false => '0',
+                null => '',
+            },
+        ];
     }
 
     /**
@@ -149,7 +198,64 @@ class ChromeThemeSwitcher extends Component implements HasActions, HasSchemas
                     $this->colorPicker('darkPrimary', 'primary', $defaults['darkPrimary']),
                     $this->colorPicker('darkAccent', 'accent', $defaults['darkAccent']),
                 ]),
+            Section::make(__('filament-chrome::theme-switcher.navigation'))
+                ->description(__('filament-chrome::theme-switcher.navigation_hint'))
+                ->icon(Heroicon::OutlinedBars3BottomLeft)
+                ->compact()
+                ->schema([
+                    Radio::make('sideNavMode')
+                        ->label(__('filament-chrome::theme-switcher.side_nav_mode'))
+                        ->options([
+                            '' => __('filament-chrome::theme-switcher.follow_theme'),
+                            SideNavMode::Accordion->value => __('filament-chrome::theme-switcher.accordion'),
+                            SideNavMode::Static->value => __('filament-chrome::theme-switcher.static'),
+                        ])
+                        ->in(['', SideNavMode::Accordion->value, SideNavMode::Static->value])
+                        ->nullable(),
+                    Radio::make('treeline')
+                        ->label(__('filament-chrome::theme-switcher.treeline'))
+                        ->options([
+                            '' => __('filament-chrome::theme-switcher.follow_theme'),
+                            '1' => __('filament-chrome::theme-switcher.treeline_on'),
+                            '0' => __('filament-chrome::theme-switcher.treeline_off'),
+                        ])
+                        ->in(['', '1', '0'])
+                        ->nullable(),
+                ]),
         ];
+    }
+
+    protected function applyMountedThemeSwitcherOnClose(): void
+    {
+        if ($this->themePreferencesHandled) {
+            return;
+        }
+
+        try {
+            $action = $this->getMountedAction();
+        } catch (ActionNotResolvableException) {
+            return;
+        }
+
+        if ($action?->getName() !== 'themeSwitcher') {
+            return;
+        }
+
+        if (! $this->mountedActionHasSchema(mountedAction: $action)) {
+            return;
+        }
+
+        $schema = $this->getMountedActionSchema(mountedAction: $action);
+
+        if ($schema === null) {
+            return;
+        }
+
+        try {
+            $this->savePreferences($schema->getState());
+        } catch (ValidationException) {
+            // Discard invalid drafts on dismiss.
+        }
     }
 
     protected function colorPicker(string $name, string $labelKey, ?string $placeholder): ColorPicker

@@ -143,11 +143,13 @@ class FilamentChromePlugin implements Plugin
     }
 
     /**
-     * Resolved side-nav mode: explicit plugin config → active theme default → Accordion.
+     * Resolved side-nav mode: theme switcher override → explicit plugin config →
+     * active theme default → Accordion.
      */
     public function getSideNavMode(): SideNavMode
     {
-        return $this->sideNavMode
+        return $this->getThemePreferences()->sideNavMode
+            ?? $this->sideNavMode
             ?? $this->getTheme()->defaultSideNavMode()
             ?? SideNavMode::Accordion;
     }
@@ -174,11 +176,13 @@ class FilamentChromePlugin implements Plugin
     }
 
     /**
-     * Resolved treeline: explicit plugin → theme default → SideNavMode heuristic.
+     * Resolved treeline: theme switcher override → explicit plugin → theme default →
+     * SideNavMode heuristic.
      */
     public function hasTreeline(): bool
     {
-        return $this->treeline
+        return $this->getThemePreferences()->treeline
+            ?? $this->treeline
             ?? $this->getTheme()->defaultTreeline()
             ?? $this->getSideNavMode()->defaultTreeline();
     }

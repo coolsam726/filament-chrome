@@ -69,6 +69,8 @@ Applies to **SIDE** desktop sidebars (multi-level trees). APP / APP_INVERSE igno
 - `Accordion` (default) — exclusive open groups
 - `Static` — groups stay expanded
 
+Resolution order: theme switcher override (when enabled) → explicit `->sideNavMode()` → theme `defaultSideNavMode()` → Accordion.
+
 ```php
 ->sideNavMode(SideNavMode::Static)
 // or
@@ -87,9 +89,10 @@ Filament’s native depth remains **3 levels** (group → item → child). Use c
 
 Nested-nav rail/tick connectors are optional. Resolution order:
 
-1. Explicit `->treeline(true|false)` on the plugin
-2. Theme `defaultTreeline()` when non-null
-3. Resolved `SideNavMode` heuristic: **Accordion → on**, **Static → off**
+1. Theme switcher override (when enabled)
+2. Explicit `->treeline(true|false)` on the plugin
+3. Theme `defaultTreeline()` when non-null
+4. Resolved `SideNavMode` heuristic: **Accordion → on**, **Static → off**
 
 | Setting | Treeline |
 |---------|----------|
@@ -230,7 +233,7 @@ FilamentChromePlugin::make()
 
 ## Theme switcher
 
-Let signed-in users pick a theme and brand colors from a slide-over aside. Off by default.
+Let signed-in users pick a theme, brand colors, and navigation overrides from a slide-over aside. Off by default.
 
 ```php
 use Coolsam\FilamentChrome\Themes\MidnightGlassTheme;
@@ -264,10 +267,19 @@ another hook:
 The aside itself (a Livewire component with a Filament slide-over action) mounts at
 `BODY_END`, so themed topbars with transforms / backdrop filters cannot trap the modal.
 
-**Aside:** a radio list of the offered themes (with palette swatches) plus four optional
-color pickers: light primary + accent and dark primary + accent. Empty colors fall back to
-the plugin `->primary()` / `->accent()` / `->darkPrimary()` / `->darkAccent()`, then the theme
-tokens. **Apply** stores the choice and reloads the page; **Reset to defaults** clears it.
+**Aside:** a radio list of the offered themes (with palette swatches), four optional color
+pickers (light primary + accent and dark primary + accent), plus optional navigation
+overrides for `SideNavMode` (Accordion / Static) and treeline (show / hide). Empty colors
+and “Theme default” navigation options fall back to the plugin
+`->primary()` / `->accent()` / `->darkPrimary()` / `->darkAccent()` / `->sideNavMode()` /
+`->treeline()`, then the active theme’s tokens / `defaultSideNavMode()` /
+`defaultTreeline()`.
+
+**Apply on close:** dismissing the aside (X, backdrop click, Escape) persists the current
+form the same way **Apply** does, then reloads the page so the theme stylesheet, body
+attributes, and navigation layout re-render. **Apply** remains as an explicit apply+close.
+**Reset to defaults** clears the stored session + cookie overrides (theme, colors, side-nav
+mode, treeline) so theme / panel defaults apply again.
 
 **Default theme:** the panel’s `->theme()` when the switcher offers it, otherwise the first
 theme in the array.

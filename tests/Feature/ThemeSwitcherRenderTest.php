@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\FilamentChromePlugin;
 use Coolsam\FilamentChrome\Livewire\ChromeThemeSwitcher;
 use Coolsam\FilamentChrome\Support\ThemePreferenceStore;
@@ -100,7 +101,7 @@ it('registers stylesheets for every switcher theme on boot', function () {
         ->and($ids)->toContain('filament-chrome-custom-neumorphic');
 });
 
-it('saves the chosen theme and colors to the session and a cookie', function () {
+it('saves the chosen theme, colors and navigation overrides to the session and a cookie', function () {
     themeSwitcherPanel();
 
     Livewire::test(ChromeThemeSwitcher::class)
@@ -110,6 +111,8 @@ it('saves the chosen theme and colors to the session and a cookie', function () 
             'accent' => null,
             'darkPrimary' => '#C9A57B',
             'darkAccent' => null,
+            'sideNavMode' => SideNavMode::Static->value,
+            'treeline' => '1',
         ])
         ->assertHasNoErrors();
 
@@ -119,9 +122,41 @@ it('saves the chosen theme and colors to the session and a cookie', function () 
         'darkPrimary' => '#c9a57b',
         'accent' => null,
         'darkAccent' => null,
+        'sideNavMode' => 'static',
+        'treeline' => true,
     ])
         ->and(Cookie::hasQueued(ThemePreferenceStore::cookieName('switcher')))->toBeTrue()
-        ->and(Filament::getCurrentPanel()->getPlugin(FilamentChromePlugin::ID)->getTheme()->id())->toBe('midnight-glass');
+        ->and(Filament::getCurrentPanel()->getPlugin(FilamentChromePlugin::ID)->getTheme()->id())->toBe('midnight-glass')
+        ->and(Filament::getCurrentPanel()->getPlugin(FilamentChromePlugin::ID)->getSideNavMode())->toBe(SideNavMode::Static)
+        ->and(Filament::getCurrentPanel()->getPlugin(FilamentChromePlugin::ID)->hasTreeline())->toBeTrue();
+});
+
+it('applies the mounted form when the aside is closed without Apply', function () {
+    themeSwitcherPanel();
+
+    Livewire::test(ChromeThemeSwitcher::class)
+        ->mountAction('themeSwitcher')
+        ->fillForm([
+            'theme' => 'midnight-glass',
+            'primary' => '#112233',
+            'accent' => null,
+            'darkPrimary' => null,
+            'darkAccent' => null,
+            'sideNavMode' => SideNavMode::Accordion->value,
+            'treeline' => '0',
+        ])
+        ->unmountAction()
+        ->assertHasNoErrors();
+
+    expect(session(ThemePreferenceStore::sessionKey('switcher')))->toMatchArray([
+        'theme' => 'midnight-glass',
+        'primary' => '#112233',
+        'sideNavMode' => 'accordion',
+        'treeline' => false,
+    ])
+        ->and(Cookie::hasQueued(ThemePreferenceStore::cookieName('switcher')))->toBeTrue()
+        ->and(Filament::getCurrentPanel()->getPlugin(FilamentChromePlugin::ID)->getTheme()->id())->toBe('midnight-glass')
+        ->and(Filament::getCurrentPanel()->getPlugin(FilamentChromePlugin::ID)->hasTreeline())->toBeFalse();
 });
 
 it('opens the aside when the trigger event is dispatched', function () {
