@@ -24,9 +24,17 @@ class FilamentChromePlugin implements Plugin
 {
     public const ID = 'filament-chrome';
 
-    protected NavigationType $navigationType = NavigationType::App;
+    /**
+     * Explicit navigation type from `->navigationType()`. Null = not set by the
+     * consumer; resolve via theme default then package default (App).
+     */
+    protected ?NavigationType $navigationType = null;
 
-    protected SideNavMode $sideNavMode = SideNavMode::Accordion;
+    /**
+     * Explicit side-nav mode from `->sideNavMode()` / `->navigationAccordion()`.
+     * Null = not set; resolve via theme default then package default (Accordion).
+     */
+    protected ?SideNavMode $sideNavMode = null;
 
     protected ChromeTheme $theme;
 
@@ -64,9 +72,14 @@ class FilamentChromePlugin implements Plugin
         return $this;
     }
 
+    /**
+     * Resolved navigation type: explicit plugin config → theme default → App.
+     */
     public function getNavigationType(): NavigationType
     {
-        return $this->navigationType;
+        return $this->navigationType
+            ?? $this->theme->defaultNavigationType()
+            ?? NavigationType::App;
     }
 
     public function sideNavMode(SideNavMode | string $mode): static
@@ -76,9 +89,14 @@ class FilamentChromePlugin implements Plugin
         return $this;
     }
 
+    /**
+     * Resolved side-nav mode: explicit plugin config → theme default → Accordion.
+     */
     public function getSideNavMode(): SideNavMode
     {
-        return $this->sideNavMode;
+        return $this->sideNavMode
+            ?? $this->theme->defaultSideNavMode()
+            ?? SideNavMode::Accordion;
     }
 
     public function navigationAccordion(bool $accordion = true): static
@@ -176,13 +194,15 @@ class FilamentChromePlugin implements Plugin
 
     public function shouldSidebarOffcanvas(bool $secondaryEmpty = false): bool
     {
-        return $this->navigationType === NavigationType::Top
-            || ($this->navigationType === NavigationType::AppInverse && $secondaryEmpty);
+        $type = $this->getNavigationType();
+
+        return $type === NavigationType::Top
+            || ($type === NavigationType::AppInverse && $secondaryEmpty);
     }
 
     public function showsChromeTopNav(): bool
     {
-        return in_array($this->navigationType, [
+        return in_array($this->getNavigationType(), [
             NavigationType::App,
             NavigationType::AppInverse,
             NavigationType::Top,
@@ -199,7 +219,7 @@ class FilamentChromePlugin implements Plugin
             ->topbarLivewireComponent(ChromeTopbar::class);
 
         // TOP uses Filament's top-navigation body class; APP/INVERSE keep a sidebar column.
-        if ($this->navigationType === NavigationType::Top) {
+        if ($this->getNavigationType() === NavigationType::Top) {
             $panel->topNavigation();
         }
 
@@ -246,8 +266,8 @@ class FilamentChromePlugin implements Plugin
                 try {
                     if (filament()->auth()->check()) {
                         $layout = NavigationBridge::layout(
-                            navigationType: $this->navigationType,
-                            sideNavMode: $this->sideNavMode,
+                            navigationType: $this->getNavigationType(),
+                            sideNavMode: $this->getSideNavMode(),
                         );
                     }
                 } catch (\Throwable) {

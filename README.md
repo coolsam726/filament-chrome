@@ -136,7 +136,30 @@ CSS;
 }
 ```
 
-Theme hooks cover sidebar, topbar, brand, navigation (item/group + active), content, sidebar foot, auth, auth card, fonts, stylesheet, `base()`, and tokens.
+Theme hooks cover sidebar, topbar, brand, navigation (item/group + active), content, sidebar foot, auth, auth card, fonts, stylesheet, `base()`, tokens, and optional layout defaults (`defaultNavigationType()` / `defaultSideNavMode()`).
+
+### Theme layout defaults
+
+Themes may prefer a navigation type / side-nav mode. Resolution order:
+
+1. Explicit `->navigationType()` / `->sideNavMode()` / `->navigationAccordion()` on the plugin
+2. Theme `defaultNavigationType()` / `defaultSideNavMode()` when non-null
+3. Package defaults: `NavigationType::App` + `SideNavMode::Accordion`
+
+| Theme | `defaultNavigationType()` | `defaultSideNavMode()` |
+|-------|---------------------------|------------------------|
+| `NeoBrutalistTheme` | `Side` | `Accordion` |
+| `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme` | `null` | `null` |
+
+```php
+// Uses NeoBrutalist Side + Accordion without calling ->navigationType()
+FilamentChromePlugin::make()->theme(NeoBrutalistTheme::make());
+
+// Explicit plugin config always wins
+FilamentChromePlugin::make()
+    ->theme(NeoBrutalistTheme::make())
+    ->navigationType(NavigationType::Top);
+```
 
 ## Branding colors
 

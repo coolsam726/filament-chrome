@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Coolsam\FilamentChrome\Enums\NavigationType;
+use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\Themes\DefaultTheme;
 use Coolsam\FilamentChrome\Themes\HarborTheme;
 use Coolsam\FilamentChrome\Themes\NeoBrutalistTheme;
@@ -33,7 +35,14 @@ it('ships default shamar harbor obsidian and neo-brutalist themes', function () 
         ->and(NeoBrutalistTheme::make()->stylesheet())->toBe('neo-brutalist.css')
         ->and(NeoBrutalistTheme::make()->googleFonts())->toBe(['Inter'])
         ->and(NeoBrutalistTheme::make()->fontFamily())->toContain('Inter')
-        ->and(NeoBrutalistTheme::make()->tokens()['topbarHeight'])->toBe('4rem');
+        ->and(NeoBrutalistTheme::make()->tokens()['topbarHeight'])->toBe('4rem')
+        ->and(NeoBrutalistTheme::make()->defaultNavigationType())->toBe(NavigationType::Side)
+        ->and(NeoBrutalistTheme::make()->defaultSideNavMode())->toBe(SideNavMode::Accordion)
+        ->and(DefaultTheme::make()->defaultNavigationType())->toBeNull()
+        ->and(DefaultTheme::make()->defaultSideNavMode())->toBeNull()
+        ->and(ShamarTheme::make()->defaultNavigationType())->toBeNull()
+        ->and(HarborTheme::make()->defaultNavigationType())->toBeNull()
+        ->and(ObsidianTheme::make()->defaultNavigationType())->toBeNull();
 });
 
 it('exposes shamar brand tokens', function () {

@@ -4,12 +4,21 @@ declare(strict_types=1);
 
 namespace Coolsam\FilamentChrome\Themes;
 
+use Coolsam\FilamentChrome\Enums\NavigationType;
+use Coolsam\FilamentChrome\Enums\SideNavMode;
+
 /**
  * Panel chrome theme contract.
  *
  * Themes own nearly all visual chrome; navigation modes own layout.
  * Hooks return extra CSS classes appended onto Filament chrome slots.
  * Empty hooks leave the stock look. Layout is not replaced.
+ *
+ * Themes may optionally prefer a {@see NavigationType} / {@see SideNavMode}
+ * via {@see defaultNavigationType()} / {@see defaultSideNavMode()}. Those
+ * apply only when the plugin does **not** call `->navigationType()` /
+ * `->sideNavMode()` / `->navigationAccordion()`. Null means no preference
+ * (package defaults: App + Accordion).
  *
  * ## Light / dark `base` (JSON → theme authoring)
  *
@@ -118,4 +127,19 @@ interface ChromeTheme
      * @return ThemeTokens
      */
     public function tokens(): array;
+
+    /**
+     * Preferred navigation layout when the plugin does not set one explicitly.
+     *
+     * Return `null` to keep the package default ({@see NavigationType::App}).
+     */
+    public function defaultNavigationType(): ?NavigationType;
+
+    /**
+     * Preferred side-nav accordion/static mode when the plugin does not set one.
+     *
+     * Return `null` to keep the package default ({@see SideNavMode::Accordion}).
+     * Only meaningful for navigation types that honor SideNavMode on desktop.
+     */
+    public function defaultSideNavMode(): ?SideNavMode;
 }

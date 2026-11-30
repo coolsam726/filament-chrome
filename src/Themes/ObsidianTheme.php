@@ -22,6 +22,9 @@ use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
  *
  * CSS scopes dark tokens under `html.dark` and light under `html:not(.dark)`.
  * Plugin `->accent()` / `->primary()` win through `:root` branding + `--primary-*`.
+ *
+ * No preferred navigation layout (`defaultNavigationType` / `defaultSideNavMode`
+ * are null) — package defaults (App + Accordion) apply unless the plugin overrides.
  */
 class ObsidianTheme implements ChromeTheme
 {

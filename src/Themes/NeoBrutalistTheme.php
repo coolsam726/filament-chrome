@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Coolsam\FilamentChrome\Themes;
 
+use Coolsam\FilamentChrome\Enums\NavigationType;
+use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
 
 /**
@@ -24,6 +26,9 @@ use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
  * - canvas `#0C1018`, surface `#101418`, border/edge `#1C2030`
  * - text `#F8F8FC`, muted `#7C8090`, accent `#8B5CF6`
  * - active nav wash `#201838` + soft purple ring
+ *
+ * Default layout when the plugin does not override: {@see NavigationType::Side}
+ * + {@see SideNavMode::Accordion} (sidebar tree with exclusive open groups).
  *
  * Plugin `->primary()` / `->accent()` still win over `#5B5BF0` / `#8B5CF6` fallbacks.
  *
@@ -67,6 +72,16 @@ class NeoBrutalistTheme implements ChromeTheme
     public function stylesheet(): ?string
     {
         return 'neo-brutalist.css';
+    }
+
+    public function defaultNavigationType(): ?NavigationType
+    {
+        return NavigationType::Side;
+    }
+
+    public function defaultSideNavMode(): ?SideNavMode
+    {
+        return SideNavMode::Accordion;
     }
 
     /**

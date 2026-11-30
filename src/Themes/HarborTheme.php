@@ -8,6 +8,8 @@ use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
 
 /**
  * Sample Harbor theme (teal / terracotta) for Filament Chrome.
+ *
+ * No preferred navigation layout (null defaults) — package App + Accordion apply.
  */
 class HarborTheme implements ChromeTheme
 {
