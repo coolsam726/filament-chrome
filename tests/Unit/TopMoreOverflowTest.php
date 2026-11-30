@@ -169,13 +169,27 @@ it('scrolls the active sidebar nav item into view on load and Livewire navigate'
         ->and($js)->toContain('function requestScrollActiveIntoView')
         ->and($js)->toContain('function expandAncestorDetails')
         ->and($js)->toContain('function findActiveSidebarNavItem')
+        ->and($js)->toContain('function ensureActiveScrollClearance')
+        ->and($js)->toContain('ACTIVE_SCROLL_CLEARANCE_PX')
         ->and($js)->toContain('.fi-sidebar .fi-sidebar-nav, .fi-sidebar .fi-chrome-sidebar-nav-host')
         ->and($js)->toContain("block: 'nearest'")
         ->and($js)->toContain("block: 'center'")
+        ->and($js)->toContain('scrollBy')
         ->and($js)->toContain('userTouchedSidebarScroll')
         ->and($js)->toContain('livewire:navigated')
         ->and($js)->toContain('fi-sidebar-open')
         ->and($js)->toContain('scrollActiveNavIntoView: scrollActiveNavIntoView');
+});
+
+it('leaves scroll-margin clearance below active sidebar nav items', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('scroll-margin-bottom: 2.5rem')
+        ->and($css)->toContain('scroll-margin-top: 0.5rem')
+        ->and($css)->toMatch(
+            '/\.fi-sidebar\s+\.fi-chrome-nav-item:is\(\.fi-chrome-nav-active/s'
+        );
 });
 
 it('keeps source and dist chrome-nav.js in sync', function () {

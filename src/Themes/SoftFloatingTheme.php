@@ -15,7 +15,8 @@ use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
  * - canvas `#EEF0F7`, surface `#FFFFFF`, text `#1E2340`
  * - muted `#6B7194`, labels `#8A90B0`, accent `#5B5BF0`
  * - active nav `#ECECFE` / `#4545D8`, radius 12px
- * - sidebar + topbar float cards radius 20px, soft shadow `0 8px 30px rgba(40,50,120,.10)`
+ * - floating sidebar card radius 20px, soft shadow `0 8px 30px rgba(40,50,120,.10)`
+ * - TOP: float only the chrome nav cluster (pill), not the whole topbar
  * - cards radius 16px, soft shadow `0 6px 20px rgba(40,50,120,.07)`
  *
  * Dark twin — more vivid reading of Soft Floating collage (`html.dark`):

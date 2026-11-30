@@ -30,6 +30,8 @@
   /** User scrolled the sidebar; skip auto-scroll until the next navigation token. */
   var userTouchedSidebarScroll = false;
   var sidebarScrollBound = false;
+  /** Extra px below the active item after scrollIntoView (matches ~2.5rem CSS). */
+  var ACTIVE_SCROLL_CLEARANCE_PX = 40;
 
   function accordionRoot(el) {
     return el && el.closest ? el.closest(ACCORDION_SELECTOR) : null;
@@ -204,7 +206,28 @@
     if (!el || !scrollport) return true;
     var er = el.getBoundingClientRect();
     var cr = scrollport.getBoundingClientRect();
-    return er.top >= cr.top - 1 && er.bottom <= cr.bottom + 1;
+    // Include bottom clearance so "flush at bottom" is treated as not settled.
+    return (
+      er.top >= cr.top - 1 &&
+      er.bottom + ACTIVE_SCROLL_CLEARANCE_PX <= cr.bottom + 1
+    );
+  }
+
+  /**
+   * After scrollIntoView, nudge the scrollport so the active item keeps
+   * clearance below (CSS scroll-margin-bottom alone is not always enough
+   * with Soft Floating overflow / nested accordion open).
+   */
+  function ensureActiveScrollClearance(el, scrollport) {
+    if (!el || !scrollport || typeof scrollport.scrollBy !== 'function') {
+      return;
+    }
+    var er = el.getBoundingClientRect();
+    var cr = scrollport.getBoundingClientRect();
+    var deficit = er.bottom + ACTIVE_SCROLL_CLEARANCE_PX - cr.bottom;
+    if (deficit > 1) {
+      scrollport.scrollBy({ top: deficit, left: 0 });
+    }
   }
 
   function scrollItemIntoSidebar(el, scrollport) {
@@ -218,6 +241,7 @@
         if (!isFullyVisibleInScrollport(el, scrollport)) {
           el.scrollIntoView({ block: 'center', inline: 'nearest' });
         }
+        ensureActiveScrollClearance(el, scrollport);
       });
     });
   }

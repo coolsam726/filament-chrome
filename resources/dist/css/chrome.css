@@ -53,6 +53,18 @@
 }
 
 /*
+ * Autoscroll clearance — leave room below the active item so scrollIntoView
+ * (nearest/center) does not pin it flush at the bottom of Soft Floating /
+ * overflow sidebar scrollports.
+ */
+.fi-sidebar .fi-chrome-nav-item:is(.fi-chrome-nav-active, .is-active, .shamar-nav-active, .fi-active),
+.fi-sidebar .fi-chrome-nav-item[aria-current='page'],
+.fi-sidebar .fi-chrome-nav-item[aria-current='true'] {
+  scroll-margin-top: 0.5rem;
+  scroll-margin-bottom: 2.5rem;
+}
+
+/*
  * Default theme active nav — Filament stock look (gray wash + primary label/icon).
  * Scoped so Shamar/Harbor theme packs keep their custom active pills.
  * Blade already emits fi-chrome-nav-active; DefaultTheme also appends fi-active.

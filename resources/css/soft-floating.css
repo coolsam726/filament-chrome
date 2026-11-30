@@ -128,14 +128,13 @@ body[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
   }
 
   /*
-   * Floating topbar occupies: 0.75rem margin + --topbar-height + 0.75rem gap
-   * before the sidebar card (matches side/bottom float rhythm).
+   * Flat topbar is --topbar-height; sidebar float margin (0.75rem) sits below it.
    */
   body.fi-body-has-topbar.fi-chrome-theme-soft-floating .fi-sidebar,
   body.fi-body-has-topbar[data-fi-chrome-theme='soft-floating'] .fi-sidebar {
-    top: calc(var(--topbar-height, 4rem) + 1.5rem);
-    height: calc(100dvh - var(--topbar-height, 4rem) - 2.25rem);
-    max-height: calc(100dvh - var(--topbar-height, 4rem) - 2.25rem);
+    top: calc(var(--topbar-height, 4rem) + 0.75rem);
+    height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem);
+    max-height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem);
   }
 
   body.fi-chrome-theme-soft-floating .fi-sidebar .fi-sidebar-nav,
@@ -155,30 +154,36 @@ body[data-fi-chrome-theme='soft-floating'] .fi-sidebar.fi-sidebar-open {
 }
 
 /*
- * Floating topbar card — same surface / soft shadow / radius language as the
- * sidebar. Outer ctn stays canvas-transparent with inset padding so the bar
- * reads as a floating pill over the shell (not full-bleed flush).
+ * Flat topbar — brand, global search, and user menu sit on the normal shell.
+ * Do NOT float / inset / round the whole `.fi-topbar` / `.fi-topbar-ctn`.
  */
+body.fi-chrome-theme-soft-floating .fi-topbar,
 body.fi-chrome-theme-soft-floating .fi-topbar-ctn,
+body[data-fi-chrome-theme='soft-floating'] .fi-topbar,
 body[data-fi-chrome-theme='soft-floating'] .fi-topbar-ctn {
+  min-height: 4rem;
+  height: 4rem;
   background-color: transparent;
   color: var(--fi-chrome-text);
   border-bottom: none;
+  border-radius: 0;
   box-shadow: none;
-  padding: 0.75rem 0.75rem 0;
-  min-height: 0;
-  height: auto;
+  padding: 0;
 }
 
-body.fi-chrome-theme-soft-floating .fi-topbar,
-body[data-fi-chrome-theme='soft-floating'] .fi-topbar {
-  min-height: 4rem;
-  height: 4rem;
+/*
+ * Float ONLY the chrome top navigation cluster (track / chips / More) —
+ * surface + soft shadow + soft pill around the menu, not the full topbar.
+ */
+body.fi-chrome-theme-soft-floating .fi-topbar .fi-chrome-top-nav,
+body[data-fi-chrome-theme='soft-floating'] .fi-topbar .fi-chrome-top-nav {
+  align-self: center;
   background-color: var(--fi-chrome-surface);
-  color: var(--fi-chrome-text);
-  border-bottom: none;
-  border-radius: var(--fi-chrome-sidebar-radius);
+  border-radius: 999px;
   box-shadow: var(--fi-chrome-soft-shadow);
+  padding: 0.25rem 0.375rem;
+  min-height: 0;
+  height: auto;
 }
 
 body.fi-chrome-theme-soft-floating .fi-logo,
@@ -355,8 +360,8 @@ html.dark body[data-fi-chrome-theme='soft-floating'] details.fi-chrome-nav-group
 }
 
 /*
- * Soft search / inputs in topbar — recessed on the floating surface card
- * (canvas wash) so the field still reads as a control.
+ * Soft search / inputs in topbar — canvas wash + light shadow so the field
+ * still reads as a control on the flat transparent topbar.
  */
 body.fi-chrome-theme-soft-floating .fi-topbar input,
 body.fi-chrome-theme-soft-floating .fi-global-search-field input,

@@ -325,21 +325,24 @@ it('scopes Soft Floating light mock under html:not(.dark) and Soft Floating dark
         // Floating sidebar card must be viewport-capped sticky (not height:100% of a tall parent).
         ->and($css)->toContain('position: sticky')
         ->and($css)->toContain('top: 0.75rem')
-        // Floating topbar + gap before sidebar card.
-        ->and($css)->toContain('top: calc(var(--topbar-height, 4rem) + 1.5rem)')
+        // Flat topbar + float margin before sidebar card (not floating-topbar inset).
+        ->and($css)->toContain('top: calc(var(--topbar-height, 4rem) + 0.75rem)')
         ->and($css)->toContain('height: calc(100dvh - 1.5rem)')
         ->and($css)->toContain('max-height: calc(100dvh - 1.5rem)')
-        ->and($css)->toContain('height: calc(100dvh - var(--topbar-height, 4rem) - 2.25rem)')
+        ->and($css)->toContain('height: calc(100dvh - var(--topbar-height, 4rem) - 1.5rem)')
         ->and($css)->toContain('overflow: hidden')
         ->and($css)->toContain('overflow-y: auto')
-        // Floating topbar card (surface + soft shadow + inset ctn padding).
+        // Flat topbar; float only the chrome top-nav cluster.
         ->and($css)->toContain('.fi-topbar-ctn')
-        ->and($css)->toContain('padding: 0.75rem 0.75rem 0')
+        ->and($css)->not->toContain('padding: 0.75rem 0.75rem 0')
         ->and($css)->toMatch(
-            '/\.fi-topbar\s*\{[^}]*background-color:\s*var\(--fi-chrome-surface\)/s'
+            '/\.fi-topbar,\s*body[^{]*\.fi-topbar-ctn,\s*body[^{]*\.fi-topbar,\s*body[^{]*\.fi-topbar-ctn\s*\{[^}]*background-color:\s*transparent/s'
         )
         ->and($css)->toMatch(
-            '/\.fi-topbar\s*\{[^}]*border-radius:\s*var\(--fi-chrome-sidebar-radius\)/s'
+            '/\.fi-topbar\s+\.fi-chrome-top-nav,\s*body[^{]*\.fi-topbar\s+\.fi-chrome-top-nav\s*\{[^}]*background-color:\s*var\(--fi-chrome-surface\)/s'
+        )
+        ->and($css)->toMatch(
+            '/\.fi-topbar\s+\.fi-chrome-top-nav,\s*body[^{]*\.fi-topbar\s+\.fi-chrome-top-nav\s*\{[^}]*border-radius:\s*999px/s'
         )
         ->and($css)->not->toContain('height: calc(100% - 1.5rem)')
         ->and($css)->not->toContain('#ff4d00')
