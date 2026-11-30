@@ -7,15 +7,26 @@ Themes own the look; navigation modes own the layout.
 Filament Chrome lets you customize Filament’s panel chrome — themes control nearly every visual detail of the shell (sidebar, topbar, brand, content, auth, fonts, surfaces, and more), while navigation modes add **APP** and **APP_INVERSE** alongside Filament’s side and top layouts.
 
 > **Filament Chrome is a paid, premium Filament plugin.** A license is required to install
-> and use it in production. See [Purchase](#purchase) and [License](#license).
+> and use it in production — [buy it on Anystack](https://checkout.anystack.sh/filament-chrome).
+> See [Purchase](#purchase) and [License](#license).
 
 ## Purchase
 
-Buy a license at **TODO: purchase URL** (Filament Plugins marketplace listing /
-savannabits.com). Your order confirmation includes:
+<!-- TODO(anystack): confirm the product identifier once the product exists in the Anystack
+     dashboard. If it is not `filament-chrome`, replace every `checkout.anystack.sh/filament-chrome`
+     and `filament-chrome.composer.sh` in this file. -->
 
-- your **license key**, and
-- the **private Composer repository URL** used to install the package.
+Filament Chrome is sold through [Anystack](https://anystack.sh):
+**[Buy Filament Chrome →](https://checkout.anystack.sh/filament-chrome)**
+
+| License | Production Projects | Updates |
+|---------|---------------------|---------|
+| **Single Project** | 1 | 1 year, keep the last version released in that year forever |
+| **Unlimited Projects** | Unlimited (yours or your clients’) | 1 year, keep the last version released in that year forever |
+
+After checkout Anystack emails you a **license key**. You can view it at any time, together
+with your invoices and activations, by signing in to your
+[Anystack account](https://auth.anystack.sh) with the email you purchased with.
 
 Licensing questions: [maosa.sam@gmail.com](mailto:maosa.sam@gmail.com).
 
@@ -27,44 +38,46 @@ Licensing questions: [maosa.sam@gmail.com](mailto:maosa.sam@gmail.com).
 
 ## Installation
 
-Filament Chrome is installed with Composer from a **private** package repository (it is not
-published on public Packagist). You need the repository URL and license key from your
-purchase.
+Filament Chrome is installed with Composer from its private Anystack repository,
+`https://filament-chrome.composer.sh`. It is **not** published on public Packagist, and the
+GitHub source is not an install source.
 
 ### 1. Add the private repository
-
-Add the repository to your app’s `composer.json` (replace the URL with the one from your
-purchase — **TODO: final repository URL**):
-
-```json
-{
-    "repositories": [
-        {
-            "type": "composer",
-            "url": "https://filament-chrome.composer.sh"
-        }
-    ]
-}
-```
-
-Or from the command line:
 
 ```bash
 composer config repositories.filament-chrome composer https://filament-chrome.composer.sh
 ```
 
-### 2. Authenticate
+This adds the following to your app’s `composer.json`:
 
-Store your credentials with Composer’s HTTP basic auth. The exact username / password pair
-is shown with your license (commonly your purchase email + license key):
+```json
+{
+    "repositories": {
+        "filament-chrome": {
+            "type": "composer",
+            "url": "https://filament-chrome.composer.sh"
+        }
+    }
+}
+```
+
+### 2. Authenticate with your license key
+
+Anystack uses HTTP basic auth: the **username** is the email address you purchased with and
+the **password** is your **license key**.
 
 ```bash
-composer config http-basic.filament-chrome.composer.sh "your-email@example.com" "your-license-key"
+composer config http-basic.filament-chrome.composer.sh "you@example.com" "YOUR-LICENSE-KEY"
 ```
 
 This writes an `auth.json` next to your `composer.json`. **Never commit `auth.json`** — add
-it to `.gitignore`. Running the command with `--global` stores credentials in Composer’s
-home directory instead.
+it to `.gitignore`. Add `--global` to store the credentials in Composer’s home directory for
+every project on the machine instead.
+
+If your license requires an activation (Anystack calls it a *fingerprint*, for example your
+production domain), the password is the key followed by a colon and the fingerprint:
+`"YOUR-LICENSE-KEY:app.example.com"`. Manage activations in your
+[Anystack account](https://auth.anystack.sh).
 
 ### 3. Require the package
 
@@ -75,17 +88,19 @@ composer require coolsam/filament-chrome
 ### CI and deployments
 
 Provide the same credentials without committing them, using the `COMPOSER_AUTH`
-environment variable (GitHub Actions secret, Forge / Cloud environment, etc.):
+environment variable (GitHub Actions secret, Laravel Cloud / Forge environment, etc.):
 
 ```bash
-export COMPOSER_AUTH='{"http-basic":{"filament-chrome.composer.sh":{"username":"your-email@example.com","password":"your-license-key"}}}'
+export COMPOSER_AUTH='{"http-basic":{"filament-chrome.composer.sh":{"username":"you@example.com","password":"YOUR-LICENSE-KEY"}}}'
 composer install --no-dev --prefer-dist
 ```
 
-Bearer-token repositories (private Packagist, Satis behind a token proxy) use the same
-mechanism with `"bearer": {"host": "token"}` instead of `http-basic`.
+On Laravel Forge you can instead add the credentials under the server’s **Composer Package
+Authentication** settings (repository URL `filament-chrome.composer.sh`).
 
-Register the plugin on a panel:
+### Register the plugin
+
+Add the plugin to a panel:
 
 ```php
 use Coolsam\FilamentChrome\FilamentChromePlugin;
@@ -440,8 +455,9 @@ sold, under the [Filament Chrome Commercial License](LICENSE.md). In short:
 - You may modify the code for your own licensed Projects.
 - You may **not** redistribute, resell, sublicense, or publish the source (including in public
   repositories), share your license key, or build a competing theme / chrome product from it.
-- Updates for the period included with your purchase; versions released in that period
-  stay usable forever.
+- One year of updates through the Anystack Composer repository; when the license expires,
+  Composer access is restricted to the last version released in that year, which stays
+  usable forever. Renew on Anystack for later releases.
 
 This summary is not a substitute for [LICENSE.md](LICENSE.md), which governs. If you need
 certainty about how the terms apply to your organisation, consult your own legal counsel.
