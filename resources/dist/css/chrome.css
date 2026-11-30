@@ -8,14 +8,17 @@
   --fi-chrome-accent: var(--primary-600, #4f46e5);
 }
 
-/* Hide desktop sidebar when offcanvas is active (TOP always; APP_INVERSE when secondary empty). */
+/*
+ * Hide the desktop sidebar column when offcanvas is active: TOP always (Filament
+ * `topNavigation()` parity), APP_INVERSE only when its secondary is empty AND the
+ * sidebar carries nothing else (render hooks, tenant menu, sidebar search / user
+ * menu / notifications keep it docked — see FilamentChromePlugin::resolveSidebarOffcanvas()).
+ * Scoped to chrome bodies: `<html>` keeps the data attribute across SPA navigation.
+ */
 @media (min-width: 1024px) {
   /* Hide the Livewire wrapper (outer div) and the sidebar itself so no gutter remains. */
-  [data-fi-chrome-sidebar-offcanvas='true'] .fi-layout > div:has(> .fi-sidebar),
-  [data-fi-chrome-sidebar-offcanvas='true'] .fi-sidebar,
-  [data-fi-chrome-sidebar-offcanvas='true'] .fi-main-ctn > .fi-sidebar,
-  body[data-fi-chrome-sidebar-offcanvas='true'] .fi-layout > div:has(> .fi-sidebar),
-  body[data-fi-chrome-sidebar-offcanvas='true'] .fi-sidebar {
+  :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true'] .fi-layout > div:has(> .fi-sidebar),
+  :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true'] .fi-sidebar {
     display: none !important;
   }
 
@@ -24,13 +27,11 @@
    * Filament centers max-width content with `mx-auto`; overriding the start margin
    * left-aligns pages when APP_INVERSE has no secondary sidebar (e.g. Dashboard).
    */
-  [data-fi-chrome-sidebar-offcanvas='true'] .fi-main-ctn,
-  body[data-fi-chrome-sidebar-offcanvas='true'] .fi-main-ctn {
+  :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true'] .fi-main-ctn {
     width: 100%;
   }
 
-  [data-fi-chrome-sidebar-offcanvas='true'] .fi-main,
-  body[data-fi-chrome-sidebar-offcanvas='true'] .fi-main {
+  :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true'] .fi-main {
     margin-inline: auto;
   }
 
@@ -216,6 +217,77 @@
 
 .fi-chrome-nav-item:hover {
   background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+/*
+ * Stock Filament class parity. Chrome nav markup also carries Filament's own
+ * hooks (fi-sidebar-item, fi-sidebar-item-btn, fi-sidebar-group, fi-active,
+ * fi-topbar-item, …) so third-party plugin selectors keep matching. Filament
+ * paints those classes inside `@layer components`; these unlayered `:where()`
+ * resets beat any layered rule yet add zero specificity, so every chrome and
+ * theme-pack rule below still wins.
+ */
+:where(.fi-chrome-nav-item):where(.fi-sidebar-item, .fi-sidebar-item-btn, .fi-sidebar-group-btn, .fi-topbar-item, .fi-topbar-item-btn) {
+  flex-direction: row;
+  justify-content: flex-start;
+  background-color: transparent;
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.fi-chrome-nav-group-collapsible, .fi-chrome-nav-group, .fi-chrome-nav-tree):where(.fi-sidebar-group, .fi-sidebar-item, .fi-sidebar-group-items, .fi-sidebar-sub-group-items) {
+  display: block;
+}
+
+:where(.fi-chrome-nav-item, .fi-chrome-nav-group-label) :where(.fi-sidebar-item-label, .fi-sidebar-group-label, .fi-topbar-item-label) {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+:where(.fi-chrome-nav-item, .fi-chrome-nav-group-label) :where(.fi-chrome-nav-icon, .fi-chrome-nav-chevron) {
+  color: inherit;
+}
+
+/* NavigationItem badge (fi-sidebar-item-badge-ctn parity). */
+.fi-chrome-nav-badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.fi-chrome-nav-label + .fi-chrome-nav-badge {
+  margin-inline-start: 0;
+}
+
+/* Static-mode collapsible group header (Filament `collapsible()` / `collapsed()`). */
+.fi-chrome-nav-group-label[x-on\:click] {
+  cursor: pointer;
+}
+
+.fi-chrome-nav-group-label__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fi-chrome-nav-group-collapse-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: rotate 0.15s ease, transform 0.15s ease;
+}
+
+.fi-chrome-nav-group.fi-collapsed .fi-chrome-nav-group-collapse-btn {
+  rotate: 180deg;
 }
 
 /*
@@ -726,7 +798,7 @@ body > .fi-chrome-top-nav__more-menu {
  * (height/max-height in dvh), never `height: 100%` of the tall parent.
  */
 @media (min-width: 1024px) {
-  .fi-sidebar .fi-sidebar-nav,
+  :where(body.fi-chrome) .fi-sidebar .fi-sidebar-nav,
   .fi-sidebar .fi-chrome-sidebar-nav-host {
     overflow-x: hidden;
     overflow-y: auto;
@@ -738,44 +810,44 @@ body > .fi-chrome-top-nav__more-menu {
  * Thin sidebar scrollbar — hidden until the sidebar is hovered or focus-within.
  * Targets Filament's scroll host (`.fi-sidebar-nav`) used by every chrome mode.
  */
-.fi-sidebar .fi-sidebar-nav,
+:where(body.fi-chrome) .fi-sidebar .fi-sidebar-nav,
 .fi-sidebar .fi-chrome-sidebar-nav-host {
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
 }
 
-.fi-sidebar .fi-sidebar-nav:hover,
-.fi-sidebar .fi-sidebar-nav:focus-within,
+:where(body.fi-chrome) .fi-sidebar .fi-sidebar-nav:hover,
+:where(body.fi-chrome) .fi-sidebar .fi-sidebar-nav:focus-within,
 .fi-sidebar .fi-chrome-sidebar-nav-host:hover,
 .fi-sidebar .fi-chrome-sidebar-nav-host:focus-within,
-.fi-sidebar:hover .fi-sidebar-nav,
-.fi-sidebar:focus-within .fi-sidebar-nav {
+:where(body.fi-chrome) .fi-sidebar:hover .fi-sidebar-nav,
+:where(body.fi-chrome) .fi-sidebar:focus-within .fi-sidebar-nav {
   scrollbar-color: color-mix(in srgb, var(--gray-500, #6b7280) 55%, transparent) transparent;
 }
 
-.fi-sidebar .fi-sidebar-nav::-webkit-scrollbar,
+:where(body.fi-chrome) .fi-sidebar .fi-sidebar-nav::-webkit-scrollbar,
 .fi-sidebar .fi-chrome-sidebar-nav-host::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
-.fi-sidebar .fi-sidebar-nav::-webkit-scrollbar-track,
+:where(body.fi-chrome) .fi-sidebar .fi-sidebar-nav::-webkit-scrollbar-track,
 .fi-sidebar .fi-chrome-sidebar-nav-host::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.fi-sidebar .fi-sidebar-nav::-webkit-scrollbar-thumb,
+:where(body.fi-chrome) .fi-sidebar .fi-sidebar-nav::-webkit-scrollbar-thumb,
 .fi-sidebar .fi-chrome-sidebar-nav-host::-webkit-scrollbar-thumb {
   background: transparent;
   border-radius: 999px;
 }
 
-.fi-sidebar .fi-sidebar-nav:hover::-webkit-scrollbar-thumb,
-.fi-sidebar .fi-sidebar-nav:focus-within::-webkit-scrollbar-thumb,
+:where(body.fi-chrome) .fi-sidebar .fi-sidebar-nav:hover::-webkit-scrollbar-thumb,
+:where(body.fi-chrome) .fi-sidebar .fi-sidebar-nav:focus-within::-webkit-scrollbar-thumb,
 .fi-sidebar .fi-chrome-sidebar-nav-host:hover::-webkit-scrollbar-thumb,
 .fi-sidebar .fi-chrome-sidebar-nav-host:focus-within::-webkit-scrollbar-thumb,
-.fi-sidebar:hover .fi-sidebar-nav::-webkit-scrollbar-thumb,
-.fi-sidebar:focus-within .fi-sidebar-nav::-webkit-scrollbar-thumb {
+:where(body.fi-chrome) .fi-sidebar:hover .fi-sidebar-nav::-webkit-scrollbar-thumb,
+:where(body.fi-chrome) .fi-sidebar:focus-within .fi-sidebar-nav::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--gray-500, #6b7280) 55%, transparent);
 }
 
@@ -789,13 +861,13 @@ body > .fi-chrome-top-nav__more-menu {
  * is the overflow safety net before/without relying on transitions alone.
  */
 @media (min-width: 1024px) {
-  body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav,
-  body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-chrome-sidebar-nav-host {
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome) .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav,
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome) .fi-sidebar:not(.fi-sidebar-open) .fi-chrome-sidebar-nav-host {
     padding-inline: 0;
     scrollbar-gutter: stable both-edges;
   }
 
-  body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-chrome-sidebar-nav {
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome) .fi-sidebar:not(.fi-sidebar-open) .fi-chrome-sidebar-nav {
     align-items: center;
     width: 100%;
     max-width: 2.5rem;
@@ -808,7 +880,7 @@ body > .fi-chrome-top-nav__more-menu {
    * strategy:fixed — the panel stays under `.fi-sidebar`, so overflow still
    * clips it to a triangle sliver. Nav remains the scroll host; open the rail.
    */
-  body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) {
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome) .fi-sidebar:not(.fi-sidebar-open) {
     overflow: visible;
   }
 
@@ -817,34 +889,37 @@ body > .fi-chrome-top-nav__more-menu {
    * subtree so in-tree flyout contents never inherit centered icon tiles /
    * `display:none` labels (Filament teleport keeps the panel under `.fi-sidebar`).
    */
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-label:not(.fi-chrome-sidebar-collapsed-panel *),
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-chevron:not(.fi-chrome-sidebar-collapsed-panel *),
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
+    .fi-sidebar:not(.fi-sidebar-open)
+    .fi-chrome-nav-badge:not(.fi-chrome-sidebar-collapsed-panel *),
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-tree:not(.fi-chrome-sidebar-collapsed-panel *),
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-group-label:not(.fi-chrome-sidebar-collapsed-panel *),
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-subgroup-label:not(.fi-chrome-sidebar-collapsed-panel *),
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-group:not(.fi-chrome-sidebar-collapsed-panel *),
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     details.fi-chrome-nav-group-collapsible:not(.fi-chrome-sidebar-collapsed-panel *) {
     display: none !important;
   }
 
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-item:not(.fi-chrome-sidebar-collapsed-panel *):not(.fi-chrome-nav-collapsed-trigger),
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-collapsed-trigger {
     justify-content: center;
@@ -858,7 +933,7 @@ body > .fi-chrome-top-nav__more-menu {
   }
 
   /* Open sidebar: collapsed flyout triggers stay out of the expanded tree. */
-  body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar.fi-sidebar-open .fi-chrome-nav-collapsed-flyout {
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome) .fi-sidebar.fi-sidebar-open .fi-chrome-nav-collapsed-flyout {
     display: none !important;
   }
 }
@@ -1080,7 +1155,7 @@ html.dark
  * Themes often use 6–8% washes / opacity that look blurred on rail + flyout.
  */
 @media (hover: hover) {
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     :is(.fi-chrome-nav-item, .fi-chrome-nav-collapsed-trigger):hover {
     opacity: 1 !important;

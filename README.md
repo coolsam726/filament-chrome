@@ -217,12 +217,59 @@ FilamentChromePlugin::make()
 
 ## How chrome replaces Filament’s shell
 
-On register, the plugin swaps:
+Themes are **CSS skins** over Filament’s own layout. The plugin does not replace the
+panel layout, the page shell, or any render hooks — it swaps only the two navigation
+Livewire components:
 
 - `sidebarLivewireComponent(ChromeSidebar::class)`
 - `topbarLivewireComponent(ChromeTopbar::class)`
 
-`NavigationBridge` converts Filament `NavigationGroup` / `NavigationItem` trees into chrome `MenuItem`s, then `MenuLayout` splits them for the active mode. Assets: base `chrome.css` + theme CSS + `chrome-nav.js` (exclusive accordion, More overflow, offcanvas sync).
+Both views are copies of Filament’s stock `livewire/sidebar` / `livewire/topbar` with the
+navigation tree replaced. Every shell render hook (`SIDEBAR_START`, `SIDEBAR_NAV_START`,
+`SIDEBAR_NAV_END`, `SIDEBAR_FOOTER`, `TOPBAR_*`, `GLOBAL_SEARCH_*`, …), the tenant menu,
+global search, database notifications, and the user menu stay where Filament puts them.
+When Filament’s own top navigation is active and chrome has no items to show, the topbar
+falls back to Filament’s stock top-navigation markup.
+
+`NavigationBridge` converts Filament `NavigationGroup` / `NavigationItem` trees into chrome
+`MenuItem`s, then `MenuLayout` splits them for the active mode.
+
+### Filament navigation contract
+
+Chrome nav keeps the stock `NavigationItem` / `NavigationGroup` features:
+
+- badges (`badge()`, badge color, `badgeTooltip()`)
+- `openUrlInNewTab()` and SPA mode (`->spa()`, prefetching, `spaUrlExceptions()`) via Filament’s `generate_href_html()`
+- `extraAttributes()` on items; `extraSidebarAttributes()` / `extraTopbarAttributes()` on groups
+- `Htmlable` labels (rendered as HTML, like Filament); plain strings are escaped
+- `aria-current="page"` on the active item
+- group `collapsible()` / `collapsed()` with Filament’s persisted `filament:sidebar:collapsed_groups`
+  state in **Static** mode. In **Accordion** mode the active group opens and the rest stay closed;
+  `collapsible(false)` groups render always-expanded.
+
+Chrome markup also carries Filament’s stock class names alongside chrome classes —
+`fi-sidebar-item`, `fi-sidebar-item-btn`, `fi-sidebar-item-label`, `fi-sidebar-item-badge-ctn`,
+`fi-active`, `fi-sidebar-group`, `fi-sidebar-group-btn`, `fi-sidebar-group-label`,
+`fi-sidebar-group-items`, `data-group-label`, `fi-topbar-item`, `fi-topbar-item-btn`,
+`fi-topbar-item-label` — so plugin selectors keep matching. The DOM nesting differs from stock
+(chrome links are not wrapped in `<li>`), so child-combinator selectors such as
+`.fi-sidebar-item > .fi-sidebar-item-btn` will not match. Stock paint for those classes is
+neutralized in `chrome.css` with zero-specificity resets so themes keep control.
+
+### Assets and scope
+
+`chrome.css`, the theme packs, and `chrome-nav.js` are registered `loadedOnRequest()`:
+`php artisan filament:assets` publishes them, but only panels that register
+`FilamentChromePlugin` link them (via panel render hooks). Rules that target stock Filament
+classes are scoped to `body.fi-chrome`, so other panels — including ones reached through SPA
+navigation — are unaffected.
+
+### Offcanvas sidebar
+
+**TOP** hides the desktop sidebar column, matching Filament’s `topNavigation()`.
+**APP_INVERSE** hides it only when the active root has no children **and** the sidebar holds
+nothing else; a sidebar render hook, tenant menu, sidebar global search, or sidebar user menu /
+database notifications keeps the column docked.
 
 ## Local demo
 

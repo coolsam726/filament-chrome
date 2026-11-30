@@ -61,7 +61,7 @@
         data-fi-chrome-nav-accordion
     >
         <div class="fi-chrome-sidebar-collapsed-panel__header">
-            {{ $item->label }}
+            {{ $item->displayLabel() }}
         </div>
 
         <x-filament-chrome::nav-tree-items

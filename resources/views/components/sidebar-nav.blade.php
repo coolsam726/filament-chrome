@@ -46,18 +46,24 @@
     >
         @foreach ($roots as $root)
             <a
-                href="{{ $root->url ?: '#' }}"
+                {{ $root->hrefHtml() }}
+                @if ($root->isActive) aria-current="page" @endif
+                x-on:click="$store.sidebar.isMobile && $store.sidebar.close()"
                 @if ($sidebarCollapsible)
                     x-bind:aria-label="$store.sidebar.isOpen ? null : @js($root->label)"
                     x-data="filamentSidebarTooltip"
                     x-tooltip="getTooltip({ content: @js($root->label), allowHTML: false })"
                 @endif
-                @class([
+                @if ($root->isGroup()) data-group-label="{{ $root->groupKey }}" @endif
+                {{ $root->extraAttributeBag()->class([
                     'fi-chrome-nav-item',
+                    'fi-sidebar-item fi-sidebar-item-btn',
+                    'fi-sidebar-item-has-url' => filled($root->url),
                     $itemClass,
                     'fi-chrome-nav-active' => $root->isActive,
+                    'fi-active' => $root->isActive,
                     $itemActiveClass => $root->isActive,
-                ])
+                ]) }}
             >
                 <x-filament-chrome::nav-icon :icon="$root->icon" />
                 <span
@@ -67,8 +73,9 @@
                         x-transition:enter-start="fi-transition-enter-start"
                         x-transition:enter-end="fi-transition-enter-end"
                     @endif
-                    class="fi-chrome-nav-label truncate"
-                >{{ $root->label }}</span>
+                    class="fi-chrome-nav-label fi-sidebar-item-label truncate"
+                >{{ $root->displayLabel() }}</span>
+                <x-filament-chrome::nav-badge :item="$root" :collapsed-rail="$sidebarCollapsible" />
             </a>
         @endforeach
     </nav>

@@ -50,11 +50,13 @@ it('binds sidebar-nav and top-nav hrefs from MenuItem urls', function () {
     $tree = file_get_contents(__DIR__ . '/../../resources/views/components/nav-tree-items.blade.php');
     $top = file_get_contents(__DIR__ . '/../../resources/views/components/top-nav.blade.php');
 
+    // MenuItem::hrefHtml() wraps Filament generate_href_html() (SPA / new tab) with a `#` fallback.
     expect($sidebar)->toBeString()
-        ->and($sidebar)->toContain('href="{{ $root->url ?: \'#\' }}"')
-        ->and($tree)->toContain('href="{{ $item->url ?: \'#\' }}"')
-        ->and($tree)->toContain('href="{{ $child->url ?: \'#\' }}"')
-        ->and($top)->toContain('href="{{ $item->url ?: \'#\' }}"');
+        ->and($sidebar)->toContain('{{ $root->hrefHtml() }}')
+        ->and($tree)->toContain('{{ $item->hrefHtml() }}')
+        ->and($tree)->toContain('{{ $child->hrefHtml() }}')
+        ->and($top)->toContain('{{ $item->hrefHtml() }}')
+        ->and($sidebar . $tree . $top)->not->toContain('href="{{');
 });
 
 it('does not pass chromeShowsTopNav as Alpine hasTopNavigation for APP sidebars', function () {

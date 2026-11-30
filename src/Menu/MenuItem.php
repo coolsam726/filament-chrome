@@ -4,11 +4,31 @@ declare(strict_types=1);
 
 namespace Coolsam\FilamentChrome\Menu;
 
+use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\NavigationItem;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\HtmlString;
+use Illuminate\View\ComponentAttributeBag;
+
+use function Filament\Support\generate_href_html;
+
+/**
+ * Immutable chrome navigation node.
+ *
+ * Carries the Filament {@see NavigationItem} /
+ * {@see NavigationGroup} contract that chrome Blade needs
+ * to stay a drop-in for stock nav: badges, new-tab, extra attributes, HTML
+ * labels, and group collapsible / collapsed state.
+ */
 final class MenuItem
 {
     /**
      * @param  mixed  $icon  string|BackedEnum|Htmlable|null
      * @param  array<int, MenuItem>  $children
+     * @param  string|array<string>|null  $badgeColor
+     * @param  array<string, mixed>  $extraAttributes  Item: `getExtraAttributes()`; group: `getExtraSidebarAttributes()`.
+     * @param  array<string, mixed>|null  $extraTopbarAttributes  Group `getExtraTopbarAttributes()`; null falls back to `$extraAttributes`.
+     * @param  ?string  $groupKey  Filament group label key (`data-group-label` / collapsed-groups store). Null for non-group nodes.
      */
     public function __construct(
         public string $label,
@@ -16,6 +36,16 @@ final class MenuItem
         public mixed $icon = null,
         public bool $isActive = false,
         public array $children = [],
+        public ?string $badge = null,
+        public string | array | null $badgeColor = null,
+        public string | Htmlable | null $badgeTooltip = null,
+        public bool $shouldOpenUrlInNewTab = false,
+        public array $extraAttributes = [],
+        public ?array $extraTopbarAttributes = null,
+        public ?Htmlable $htmlLabel = null,
+        public bool $isCollapsible = true,
+        public bool $isCollapsed = false,
+        public ?string $groupKey = null,
     ) {}
 
     /**
@@ -37,6 +67,64 @@ final class MenuItem
         return $this->children !== [];
     }
 
+    public function hasBadge(): bool
+    {
+        return filled($this->badge);
+    }
+
+    /**
+     * Labeled Filament navigation group root (not an item with child items).
+     */
+    public function isGroup(): bool
+    {
+        return $this->groupKey !== null;
+    }
+
+    /**
+     * Static-mode groups toggle through Filament's `$store.sidebar` collapsed groups.
+     */
+    public function isStoreCollapsible(): bool
+    {
+        return $this->isGroup() && $this->isCollapsible;
+    }
+
+    /**
+     * Label for display: Filament `Htmlable` labels render as HTML; strings escape.
+     */
+    public function displayLabel(): string | Htmlable
+    {
+        return $this->htmlLabel ?? $this->label;
+    }
+
+    /**
+     * `href` (+ `target` / `wire:navigate`) via Filament's helper so `->spa()`,
+     * SPA prefetching, URL exceptions, and `openUrlInNewTab()` all match stock.
+     */
+    public function hrefHtml(bool $hasNestedClickEventHandler = false): Htmlable
+    {
+        if (blank($this->url)) {
+            return new HtmlString('href="#"');
+        }
+
+        return generate_href_html(
+            $this->url,
+            $this->shouldOpenUrlInNewTab,
+            hasNestedClickEventHandler: $hasNestedClickEventHandler,
+        );
+    }
+
+    /**
+     * @param  'sidebar'|'topbar'  $context
+     */
+    public function extraAttributeBag(string $context = 'sidebar'): ComponentAttributeBag
+    {
+        $attributes = $context === 'topbar'
+            ? ($this->extraTopbarAttributes ?? $this->extraAttributes)
+            : $this->extraAttributes;
+
+        return new ComponentAttributeBag($attributes);
+    }
+
     /**
      * True when this item or any descendant is active.
      */
@@ -53,6 +141,24 @@ final class MenuItem
         }
 
         return false;
+    }
+
+    /**
+     * @param  array<int, MenuItem>  $children
+     */
+    public function withChildren(array $children): self
+    {
+        return $this->copyWith(children: $children);
+    }
+
+    public function withoutChildren(): self
+    {
+        return $this->copyWith(children: []);
+    }
+
+    public function withActive(bool $isActive): self
+    {
+        return $this->copyWith(isActive: $isActive);
     }
 
     /**
@@ -86,13 +192,15 @@ final class MenuItem
         // synthetic menus and nested resource paths.
         $branchActive = $this->isActive || $selfActive || $childActive;
 
-        return new self(
-            label: $this->label,
-            url: $this->url,
-            icon: $this->icon,
+        return $this->copyWith(
             isActive: $branchActive,
             children: $children,
         );
+    }
+
+    private function copyWith(mixed ...$overrides): self
+    {
+        return new self(...[...get_object_vars($this), ...$overrides]);
     }
 
     private static function urlsMatch(string $itemUrl, string $activeUrl): bool

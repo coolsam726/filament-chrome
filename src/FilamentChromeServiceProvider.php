@@ -54,19 +54,23 @@ class FilamentChromeServiceProvider extends PackageServiceProvider
      */
     protected function getAssets(): array
     {
-        return [
-            Css::make('filament-chrome', __DIR__ . '/../resources/dist/css/chrome.css'),
-            // Theme packs are always published; body.fi-chrome-theme-* scopes which rules apply.
-            Css::make('filament-chrome-shamar', __DIR__ . '/../resources/dist/css/shamar.css'),
-            Css::make('filament-chrome-harbor', __DIR__ . '/../resources/dist/css/harbor.css'),
-            Css::make('filament-chrome-obsidian', __DIR__ . '/../resources/dist/css/obsidian.css'),
-            Css::make('filament-chrome-soft-floating', __DIR__ . '/../resources/dist/css/soft-floating.css'),
-            Css::make('filament-chrome-midnight-glass', __DIR__ . '/../resources/dist/css/midnight-glass.css'),
-            Css::make('filament-chrome-navy-sidebar', __DIR__ . '/../resources/dist/css/navy-sidebar.css'),
-            Css::make('filament-chrome-warm-forest-editorial', __DIR__ . '/../resources/dist/css/warm-forest-editorial.css'),
-            Css::make('filament-chrome-neo-brutalist', __DIR__ . '/../resources/dist/css/neo-brutalist.css'),
-            Css::make('filament-chrome-soft-neumorphic', __DIR__ . '/../resources/dist/css/soft-neumorphic.css'),
-            Js::make('filament-chrome-nav', __DIR__ . '/../resources/dist/js/chrome-nav.js'),
-        ];
+        // Loaded on request: `filament:assets` publishes every pack, but only
+        // panels that register FilamentChromePlugin link them (render hooks).
+        return array_map(
+            static fn (Asset $asset): Asset => $asset->loadedOnRequest(),
+            [
+                Css::make('filament-chrome', __DIR__ . '/../resources/dist/css/chrome.css'),
+                Css::make('filament-chrome-shamar', __DIR__ . '/../resources/dist/css/shamar.css'),
+                Css::make('filament-chrome-harbor', __DIR__ . '/../resources/dist/css/harbor.css'),
+                Css::make('filament-chrome-obsidian', __DIR__ . '/../resources/dist/css/obsidian.css'),
+                Css::make('filament-chrome-soft-floating', __DIR__ . '/../resources/dist/css/soft-floating.css'),
+                Css::make('filament-chrome-midnight-glass', __DIR__ . '/../resources/dist/css/midnight-glass.css'),
+                Css::make('filament-chrome-navy-sidebar', __DIR__ . '/../resources/dist/css/navy-sidebar.css'),
+                Css::make('filament-chrome-warm-forest-editorial', __DIR__ . '/../resources/dist/css/warm-forest-editorial.css'),
+                Css::make('filament-chrome-neo-brutalist', __DIR__ . '/../resources/dist/css/neo-brutalist.css'),
+                Css::make('filament-chrome-soft-neumorphic', __DIR__ . '/../resources/dist/css/soft-neumorphic.css'),
+                Js::make('filament-chrome-nav', __DIR__ . '/../resources/dist/js/chrome-nav.js'),
+            ],
+        );
     }
 }

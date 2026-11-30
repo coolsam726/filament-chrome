@@ -160,6 +160,47 @@
                 class="fi-sidebar-nav-groups"
             />
 
+            {{-- Filament collapsed-groups parity: seed `collapsed()` defaults and hide stored groups before Alpine boots. --}}
+            <script @if (filled($cspNonce)) nonce="{{ $cspNonce }}" @endif>
+                if (! window.Alpine?.store('sidebar')) {
+                    let collapsedGroups = JSON.parse(
+                        localStorage.getItem('filament:sidebar:collapsed_groups'),
+                    )
+
+                    if (collapsedGroups === null || collapsedGroups === 'null') {
+                        collapsedGroups = @js(
+                            collect($navigation)
+                                ->filter(fn (\Filament\Navigation\NavigationGroup $group): bool => $group->isCollapsed())
+                                ->map(fn (\Filament\Navigation\NavigationGroup $group): ?string => ($label = $group->getLabel()) instanceof \Illuminate\Contracts\Support\Htmlable ? $label->toHtml() : $label)
+                                ->values()
+                                ->all()
+                        )
+
+                        localStorage.setItem(
+                            'filament:sidebar:collapsed_groups',
+                            JSON.stringify(collapsedGroups),
+                        )
+                    }
+
+                    document.currentScript
+                        .closest('nav')
+                        .querySelectorAll('[data-fi-chrome-collapsible-group]')
+                        .forEach((group) => {
+                            if (! collapsedGroups.includes(group.dataset.groupLabel)) {
+                                return
+                            }
+
+                            const items = group.querySelector('[data-fi-chrome-group-items]')
+
+                            if (items) {
+                                items.style.display = 'none'
+                            }
+
+                            group.classList.add('fi-collapsed')
+                        })
+                }
+            </script>
+
             <div
                 hidden
                 data-fi-chrome-bootstrap

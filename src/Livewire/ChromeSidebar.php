@@ -24,7 +24,7 @@ class ChromeSidebar extends FilamentSidebar
             'chromeLayout' => $layout,
             'chromeTheme' => $plugin?->getTheme(),
             'chromeShowsTopNav' => $plugin?->showsChromeTopNav() ?? false,
-            'sidebarOffcanvas' => $layout->sidebarOffcanvas,
+            'sidebarOffcanvas' => $plugin?->resolveSidebarOffcanvas($layout) ?? $layout->sidebarOffcanvas,
         ]);
     }
 

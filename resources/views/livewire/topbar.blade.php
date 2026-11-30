@@ -145,6 +145,7 @@
                     class="fi-topbar-nav-groups"
                 />
             @elseif ($hasNavigation && $hasTopNavigation)
+                {{-- Stock Filament top navigation (kept in sync with filament/filament livewire/topbar.blade.php). --}}
                 @php
                     $navigation = filament()->getNavigation();
                 @endphp
@@ -173,32 +174,90 @@
                                     </x-filament-panels::topbar.item>
                                 </x-slot>
 
-                                <x-filament::dropdown.list>
-                                    @foreach ($group->getItems() as $item)
-                                        @php
-                                            $isItemActive = $item->isActive();
-                                            $itemUrl = $item->getUrl();
-                                            $itemIcon = $isItemActive ? ($item->getActiveIcon() ?? $item->getIcon()) : $item->getIcon();
-                                        @endphp
+                                @php
+                                    $lists = [];
 
-                                        <x-filament::dropdown.list.item
-                                            :color="$isItemActive ? 'primary' : 'gray'"
-                                            :href="$itemUrl"
-                                            :icon="$itemIcon"
-                                            tag="a"
-                                            :aria-current="$isItemActive ? 'page' : null"
-                                        >
-                                            {{ $item->getLabel() }}
-                                        </x-filament::dropdown.list.item>
-                                    @endforeach
-                                </x-filament::dropdown.list>
+                                    foreach ($group->getItems() as $item) {
+                                        if ($childItems = $item->getChildItems()) {
+                                            $lists[] = [
+                                                $item,
+                                                ...$childItems,
+                                            ];
+                                            $lists[] = [];
+
+                                            continue;
+                                        }
+
+                                        if (empty($lists)) {
+                                            $lists[] = [$item];
+
+                                            continue;
+                                        }
+
+                                        $lists[count($lists) - 1][] = $item;
+                                    }
+
+                                    if (empty($lists[count($lists) - 1])) {
+                                        array_pop($lists);
+                                    }
+                                @endphp
+
+                                @foreach ($lists as $list)
+                                    <x-filament::dropdown.list>
+                                        @foreach ($list as $item)
+                                            @php
+                                                $isItemActive = $item->isActive();
+                                                $itemBadge = $item->getBadge();
+                                                $itemBadgeColor = $item->getBadgeColor($itemBadge);
+                                                $itemBadgeTooltip = $item->getBadgeTooltip($itemBadge);
+                                                $itemUrl = $item->getUrl();
+                                                $itemIcon = $isItemActive ? ($item->getActiveIcon() ?? $item->getIcon()) : $item->getIcon();
+                                                $shouldItemOpenUrlInNewTab = $item->shouldOpenUrlInNewTab();
+                                                $itemExtraAttributes = $item->getExtraAttributeBag();
+                                            @endphp
+
+                                            <x-filament::dropdown.list.item
+                                                :badge="$itemBadge"
+                                                :badge-color="$itemBadgeColor"
+                                                :badge-tooltip="$itemBadgeTooltip"
+                                                :color="$isItemActive ? 'primary' : 'gray'"
+                                                :href="$itemUrl"
+                                                :icon="$itemIcon"
+                                                tag="a"
+                                                :target="$shouldItemOpenUrlInNewTab ? '_blank' : null"
+                                                :aria-current="$isItemActive ? 'page' : null"
+                                                :attributes="\Filament\Support\prepare_inherited_attributes($itemExtraAttributes)"
+                                            >
+                                                {{ $item->getLabel() }}
+                                            </x-filament::dropdown.list.item>
+                                        @endforeach
+                                    </x-filament::dropdown.list>
+                                @endforeach
                             </x-filament::dropdown>
                         @else
                             @foreach ($group->getItems() as $item)
+                                @php
+                                    $isItemActive = $item->isActive();
+                                    $itemActiveIcon = $item->getActiveIcon();
+                                    $itemBadge = $item->getBadge();
+                                    $itemBadgeColor = $item->getBadgeColor($itemBadge);
+                                    $itemBadgeTooltip = $item->getBadgeTooltip($itemBadge);
+                                    $itemIcon = $item->getIcon();
+                                    $shouldItemOpenUrlInNewTab = $item->shouldOpenUrlInNewTab();
+                                    $itemUrl = $item->getUrl();
+                                    $itemExtraAttributes = $item->getExtraAttributeBag();
+                                @endphp
+
                                 <x-filament-panels::topbar.item
-                                    :active="$item->isActive()"
-                                    :icon="$item->getIcon()"
-                                    :url="$item->getUrl()"
+                                    :active="$isItemActive"
+                                    :active-icon="$itemActiveIcon"
+                                    :badge="$itemBadge"
+                                    :badge-color="$itemBadgeColor"
+                                    :badge-tooltip="$itemBadgeTooltip"
+                                    :icon="$itemIcon"
+                                    :should-open-url-in-new-tab="$shouldItemOpenUrlInNewTab"
+                                    :url="$itemUrl"
+                                    :attributes="\Filament\Support\prepare_inherited_attributes($itemExtraAttributes)"
                                 >
                                     {{ $item->getLabel() }}
                                 </x-filament-panels::topbar.item>

@@ -8,21 +8,28 @@ use Coolsam\FilamentChrome\Enums\NavigationType;
 use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\Livewire\ChromeSidebar;
 use Coolsam\FilamentChrome\Livewire\ChromeTopbar;
+use Coolsam\FilamentChrome\Menu\MenuLayout;
 use Coolsam\FilamentChrome\Menu\NavigationBridge;
 use Coolsam\FilamentChrome\Support\BrandingCss;
 use Coolsam\FilamentChrome\Support\ColorFactory;
 use Coolsam\FilamentChrome\Themes\ChromeTheme;
 use Coolsam\FilamentChrome\Themes\DefaultTheme;
 use Filament\Contracts\Plugin;
+use Filament\Enums\DatabaseNotificationsPosition;
+use Filament\Enums\GlobalSearchPosition;
+use Filament\Enums\UserMenuPosition;
 use Filament\Panel;
 use Filament\Support\Assets\Css;
 use Filament\Support\Assets\Js;
 use Filament\Support\Facades\FilamentAsset;
+use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
 
 class FilamentChromePlugin implements Plugin
 {
     public const ID = 'filament-chrome';
+
+    public const ASSET_PACKAGE = 'coolsam/filament-chrome';
 
     /**
      * Explicit navigation type from `->navigationType()`. Null = not set by the
@@ -227,7 +234,65 @@ class FilamentChromePlugin implements Plugin
         $type = $this->getNavigationType();
 
         return $type === NavigationType::Top
-            || ($type === NavigationType::AppInverse && $secondaryEmpty);
+            || ($type === NavigationType::AppInverse && $secondaryEmpty && ! $this->sidebarHasPersistentContent());
+    }
+
+    /**
+     * Effective desktop offcanvas for a resolved layout.
+     *
+     * TOP mirrors Filament `topNavigation()` (sidebar hidden on desktop). An
+     * APP_INVERSE empty secondary only reclaims the column when nothing else
+     * lives there — sidebar render hooks, tenant menu, sidebar global search,
+     * or a sidebar user / database-notifications footer keep it docked.
+     */
+    public function resolveSidebarOffcanvas(MenuLayout $layout): bool
+    {
+        if (! $layout->sidebarOffcanvas) {
+            return false;
+        }
+
+        return $layout->navigationType !== NavigationType::AppInverse
+            || ! $this->sidebarHasPersistentContent();
+    }
+
+    /**
+     * Whether the sidebar column renders content besides chrome navigation.
+     */
+    public function sidebarHasPersistentContent(): bool
+    {
+        try {
+            foreach ([
+                PanelsRenderHook::SIDEBAR_START,
+                PanelsRenderHook::SIDEBAR_NAV_START,
+                PanelsRenderHook::SIDEBAR_NAV_END,
+                PanelsRenderHook::SIDEBAR_FOOTER,
+            ] as $hook) {
+                if (FilamentView::hasRenderHook($hook)) {
+                    return true;
+                }
+            }
+
+            if (filament()->getCurrentPanel() === null) {
+                return false;
+            }
+
+            if (filament()->hasTenancy() && filament()->hasTenantMenu()) {
+                return true;
+            }
+
+            if (filament()->isGlobalSearchEnabled() && filament()->getGlobalSearchPosition() === GlobalSearchPosition::Sidebar) {
+                return true;
+            }
+
+            if (! filament()->auth()->check()) {
+                return false;
+            }
+
+            return (filament()->hasDatabaseNotifications() && filament()->getDatabaseNotificationsPosition() === DatabaseNotificationsPosition::Sidebar)
+                || (filament()->hasUserMenu() && filament()->getUserMenuPosition() === UserMenuPosition::Sidebar);
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     public function showsChromeTopNav(): bool
@@ -277,6 +342,18 @@ class FilamentChromePlugin implements Plugin
             $panel->font($fontFamily);
         }
 
+        // Chrome assets are registered `loadedOnRequest()` (published, never
+        // auto-linked), so only panels that use this plugin load them.
+        $panel->renderHook(
+            PanelsRenderHook::STYLES_BEFORE,
+            fn (): string => $this->renderAssetHtml(FilamentAsset::getStyles([self::ASSET_PACKAGE]), 'filament-chrome'),
+        );
+
+        $panel->renderHook(
+            PanelsRenderHook::SCRIPTS_BEFORE,
+            fn (): string => $this->renderAssetHtml(FilamentAsset::getScripts([self::ASSET_PACKAGE]), 'filament-chrome-nav'),
+        );
+
         $panel->renderHook(
             PanelsRenderHook::STYLES_AFTER,
             fn (): string => view('filament-chrome::hooks.styles', [
@@ -307,6 +384,9 @@ class FilamentChromePlugin implements Plugin
                 return view('filament-chrome::hooks.body-attributes', [
                     'plugin' => $this,
                     'layout' => $layout,
+                    'offcanvas' => $layout !== null
+                        ? $this->resolveSidebarOffcanvas($layout)
+                        : $this->shouldSidebarOffcanvas(),
                 ])->render();
             },
         );
@@ -314,23 +394,42 @@ class FilamentChromePlugin implements Plugin
 
     public function boot(Panel $panel): void
     {
-        $assets = [
-            Css::make('filament-chrome', __DIR__ . '/../resources/dist/css/chrome.css'),
-            Js::make('filament-chrome-nav', __DIR__ . '/../resources/dist/js/chrome-nav.js'),
-        ];
-
         $stylesheet = $this->theme->stylesheet();
 
-        if (filled($stylesheet) && ! str_starts_with((string) $stylesheet, 'http') && ! str_contains((string) $stylesheet, '/')) {
-            $path = __DIR__ . '/../resources/dist/css/' . $stylesheet;
+        if (blank($stylesheet) || str_starts_with((string) $stylesheet, 'http') || str_contains((string) $stylesheet, '/')) {
+            return;
+        }
 
-            if (is_file($path)) {
-                // Match ServiceProvider pack IDs (`filament-chrome-{theme}`) so
-                // `php artisan filament:assets` publishes a file the <link> can hit.
-                $assets[] = Css::make('filament-chrome-' . $this->theme->id(), $path);
+        $id = 'filament-chrome-' . $this->theme->id();
+
+        foreach (FilamentAsset::getStyles([self::ASSET_PACKAGE]) as $style) {
+            if ($style->getId() === $id) {
+                return;
             }
         }
 
-        FilamentAsset::register($assets, 'coolsam/filament-chrome');
+        $path = __DIR__ . '/../resources/dist/css/' . $stylesheet;
+
+        if (is_file($path)) {
+            // Custom theme ids reusing a bundled pack: the STYLES_AFTER hook links
+            // `filament-chrome-{theme}` explicitly, so keep it on-request too.
+            FilamentAsset::register([
+                Css::make($id, $path)->loadedOnRequest(),
+            ], self::ASSET_PACKAGE);
+        }
+    }
+
+    /**
+     * @param  array<Css|Js>  $assets
+     */
+    protected function renderAssetHtml(array $assets, string $id): string
+    {
+        foreach ($assets as $asset) {
+            if ($asset->getId() === $id) {
+                return $asset->getHtml()->toHtml();
+            }
+        }
+
+        return '';
     }
 }

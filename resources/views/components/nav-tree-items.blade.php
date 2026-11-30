@@ -18,7 +18,9 @@
             <details
                 @class([
                     'fi-chrome-nav-group-collapsible',
+                    'fi-sidebar-item',
                     'fi-chrome-nav-group-active' => $item->isActiveBranch(),
+                    'fi-sidebar-item-has-active-child-items' => $item->isActiveBranch(),
                 ])
                 @if ($sidebarCollapsible)
                     x-show="$store.sidebar.isOpen"
@@ -30,6 +32,7 @@
             >
                 <summary @class([
                     'fi-chrome-nav-item',
+                    'fi-sidebar-item-btn',
                     $itemClass,
                     'fi-chrome-nav-active' => $item->isActiveBranch(),
                     $groupActiveClass => $item->isActiveBranch(),
@@ -37,13 +40,13 @@
                     @if ($showIcons && $item->icon)
                         <x-filament-chrome::nav-icon :icon="$item->icon" :fallback="false" />
                     @endif
-                    <span class="fi-chrome-nav-label truncate flex-1">{{ $item->label }}</span>
+                    <span class="fi-chrome-nav-label fi-sidebar-item-label truncate flex-1">{{ $item->displayLabel() }}</span>
                     <x-filament::icon
                         icon="heroicon-o-chevron-down"
                         class="fi-chrome-nav-chevron"
                     />
                 </summary>
-                <div @class(['fi-chrome-nav-tree', 'fi-chrome-nav-tree--active' => $item->isActiveBranch()])>
+                <div @class(['fi-chrome-nav-tree', 'fi-sidebar-sub-group-items', 'fi-chrome-nav-tree--active' => $item->isActiveBranch()])>
                     <x-filament-chrome::nav-tree-items
                         :items="$item->children"
                         :item-class="$itemClass"
@@ -75,10 +78,10 @@
                     x-transition:enter-start="fi-transition-enter-start"
                     x-transition:enter-end="fi-transition-enter-end"
                 >
-                    <p class="fi-chrome-nav-subgroup-label">{{ $item->label }}</p>
+                    <p class="fi-chrome-nav-subgroup-label">{{ $item->displayLabel() }}</p>
                     @foreach ($item->children as $child)
                         @if ($child->hasChildren())
-                            <p class="fi-chrome-nav-subgroup-label">{{ $child->label }}</p>
+                            <p class="fi-chrome-nav-subgroup-label">{{ $child->displayLabel() }}</p>
                             <x-filament-chrome::nav-tree-items
                                 :items="$child->children"
                                 :item-class="$itemClass"
@@ -90,15 +93,21 @@
                             />
                         @else
                             <a
-                                href="{{ $child->url ?: '#' }}"
-                                @class([
+                                {{ $child->hrefHtml() }}
+                                @if ($child->isActive) aria-current="page" @endif
+                                x-on:click="$store.sidebar.isMobile && $store.sidebar.close()"
+                                {{ $child->extraAttributeBag()->class([
                                     'fi-chrome-nav-item',
+                                    'fi-sidebar-item fi-sidebar-item-btn',
+                                    'fi-sidebar-item-has-url' => filled($child->url),
                                     $itemClass,
                                     'fi-chrome-nav-active' => $child->isActive,
+                                    'fi-active' => $child->isActive,
                                     $itemActiveClass => $child->isActive,
-                                ])
+                                ]) }}
                             >
-                                <span class="fi-chrome-nav-label truncate">{{ $child->label }}</span>
+                                <span class="fi-chrome-nav-label fi-sidebar-item-label truncate">{{ $child->displayLabel() }}</span>
+                                <x-filament-chrome::nav-badge :item="$child" />
                             </a>
                         @endif
                     @endforeach
@@ -112,10 +121,10 @@
                     :use-accordion="false"
                 />
             @else
-                <p class="fi-chrome-nav-subgroup-label">{{ $item->label }}</p>
+                <p class="fi-chrome-nav-subgroup-label">{{ $item->displayLabel() }}</p>
                 @foreach ($item->children as $child)
                     @if ($child->hasChildren())
-                        <p class="fi-chrome-nav-subgroup-label">{{ $child->label }}</p>
+                        <p class="fi-chrome-nav-subgroup-label">{{ $child->displayLabel() }}</p>
                         <x-filament-chrome::nav-tree-items
                             :items="$child->children"
                             :item-class="$itemClass"
@@ -127,15 +136,21 @@
                         />
                     @else
                         <a
-                            href="{{ $child->url ?: '#' }}"
-                            @class([
+                            {{ $child->hrefHtml() }}
+                            @if ($child->isActive) aria-current="page" @endif
+                            x-on:click="$store.sidebar.isMobile && $store.sidebar.close()"
+                            {{ $child->extraAttributeBag()->class([
                                 'fi-chrome-nav-item',
+                                'fi-sidebar-item fi-sidebar-item-btn',
+                                'fi-sidebar-item-has-url' => filled($child->url),
                                 $itemClass,
                                 'fi-chrome-nav-active' => $child->isActive,
+                                'fi-active' => $child->isActive,
                                 $itemActiveClass => $child->isActive,
-                            ])
+                            ]) }}
                         >
-                            <span class="fi-chrome-nav-label truncate">{{ $child->label }}</span>
+                            <span class="fi-chrome-nav-label fi-sidebar-item-label truncate">{{ $child->displayLabel() }}</span>
+                            <x-filament-chrome::nav-badge :item="$child" />
                         </a>
                     @endif
                 @endforeach
@@ -143,18 +158,23 @@
         @endif
     @else
         <a
-            href="{{ $item->url ?: '#' }}"
+            {{ $item->hrefHtml() }}
+            @if ($item->isActive) aria-current="page" @endif
+            x-on:click="$store.sidebar.isMobile && $store.sidebar.close()"
             @if ($sidebarCollapsible)
                 x-bind:aria-label="$store.sidebar.isOpen ? null : @js($item->label)"
                 x-data="filamentSidebarTooltip"
                 x-tooltip="getTooltip({ content: @js($item->label), allowHTML: false })"
             @endif
-            @class([
+            {{ $item->extraAttributeBag()->class([
                 'fi-chrome-nav-item',
+                'fi-sidebar-item fi-sidebar-item-btn',
+                'fi-sidebar-item-has-url' => filled($item->url),
                 $itemClass,
                 'fi-chrome-nav-active' => $item->isActive,
+                'fi-active' => $item->isActive,
                 $itemActiveClass => $item->isActive,
-            ])
+            ]) }}
         >
             @if ($showIcons && $item->icon)
                 <x-filament-chrome::nav-icon :icon="$item->icon" :fallback="false" />
@@ -166,8 +186,9 @@
                     x-transition:enter-start="fi-transition-enter-start"
                     x-transition:enter-end="fi-transition-enter-end"
                 @endif
-                class="fi-chrome-nav-label truncate"
-            >{{ $item->label }}</span>
+                class="fi-chrome-nav-label fi-sidebar-item-label truncate"
+            >{{ $item->displayLabel() }}</span>
+            <x-filament-chrome::nav-badge :item="$item" :collapsed-rail="$sidebarCollapsible" />
         </a>
     @endif
 @endforeach

@@ -40,7 +40,14 @@
             @if ($item->hasChildren())
                 {{-- Active/theme classes only on the trigger chip — not the wrapper —
                      so Shamar asymmetric radius is not boxed by a square shaded parent. --}}
-                <div class="fi-chrome-top-nav__item fi-chrome-top-nav__dropdown">
+                <div
+                    {{ ($item->isGroup() ? $item->extraAttributeBag('topbar') : new \Illuminate\View\ComponentAttributeBag)->class([
+                        'fi-chrome-top-nav__item fi-chrome-top-nav__dropdown',
+                        'fi-topbar-item',
+                        'fi-active' => $item->isActive,
+                    ]) }}
+                    @if ($item->isGroup()) data-group-label="{{ $item->groupKey }}" @endif
+                >
                     {{-- Accordion source for More overflow (Filament dropdown teleports; cloneNode is empty).
                          Same nested <details> tree as TOP dropdown panels — SideNavMode must not force static groups. --}}
                     <template data-fi-chrome-more-source>
@@ -61,7 +68,7 @@
                                     @if ($showIcons)
                                         <x-filament-chrome::nav-icon :icon="$item->icon" />
                                     @endif
-                                    <span class="fi-chrome-nav-label truncate flex-1">{{ $item->label }}</span>
+                                    <span class="fi-chrome-nav-label truncate flex-1">{{ $item->displayLabel() }}</span>
                                     <x-filament::icon
                                         icon="heroicon-o-chevron-down"
                                         class="fi-chrome-nav-chevron"
@@ -87,6 +94,7 @@
                                 type="button"
                                 @class([
                                     'fi-chrome-nav-item fi-chrome-top-nav__trigger',
+                                    'fi-topbar-item-btn',
                                     $itemClass,
                                     'fi-chrome-nav-active' => $item->isActive,
                                     'is-active' => $item->isActive,
@@ -96,10 +104,10 @@
                                 @if ($showIcons)
                                     <x-filament-chrome::nav-icon :icon="$item->icon" />
                                 @endif
-                                <span class="truncate">{{ $item->label }}</span>
+                                <span class="fi-topbar-item-label truncate">{{ $item->displayLabel() }}</span>
                                 <x-filament::icon
                                     icon="heroicon-o-chevron-down"
-                                    class="fi-chrome-nav-chevron h-3 w-3 shrink-0 opacity-60"
+                                    class="fi-chrome-nav-chevron fi-topbar-group-toggle-icon h-3 w-3 shrink-0 opacity-60"
                                 />
                             </button>
                         </x-slot>
@@ -123,30 +131,36 @@
                 </div>
             @else
                 <a
-                    href="{{ $item->url ?: '#' }}"
-                    @class([
+                    {{ $item->hrefHtml() }}
+                    @if ($item->isActive) aria-current="page" @endif
+                    {{ $item->extraAttributeBag('topbar')->class([
                         'fi-chrome-top-nav__item fi-chrome-nav-item',
+                        'fi-topbar-item fi-topbar-item-btn',
                         $itemClass,
                         'fi-chrome-nav-active' => $item->isActive,
                         'is-active' => $item->isActive,
+                        'fi-active' => $item->isActive,
                         $itemActiveClass => $item->isActive,
-                    ])
+                    ]) }}
                 >
                     <template data-fi-chrome-more-source>
                         <a
-                            href="{{ $item->url ?: '#' }}"
+                            {{ $item->hrefHtml() }}
+                            @if ($item->isActive) aria-current="page" @endif
                             @class([
                                 'fi-chrome-top-nav__more-item fi-chrome-nav-item',
                                 'fi-chrome-nav-active' => $item->isActive,
                             ])
                         >
-                            <span class="truncate">{{ $item->label }}</span>
+                            <span class="truncate">{{ $item->displayLabel() }}</span>
+                            <x-filament-chrome::nav-badge :item="$item" context="topbar" />
                         </a>
                     </template>
                     @if ($showIcons)
                         <x-filament-chrome::nav-icon :icon="$item->icon" />
                     @endif
-                    <span class="truncate">{{ $item->label }}</span>
+                    <span class="fi-topbar-item-label truncate">{{ $item->displayLabel() }}</span>
+                    <x-filament-chrome::nav-badge :item="$item" context="topbar" />
                 </a>
             @endif
         @endforeach

@@ -43,7 +43,8 @@ final class NavigationBridge
                 continue;
             }
 
-            $label = self::stringifyLabel($group->getLabel());
+            $rawLabel = $group->getLabel();
+            $label = self::stringifyLabel($rawLabel);
             $items = self::listOf($group->getItems());
 
             if ($label !== null && $label !== '') {
@@ -64,6 +65,12 @@ final class NavigationBridge
                     icon: self::resolveGroupIcon($group->getIcon(), $children),
                     isActive: $group->isActive(),
                     children: $children,
+                    extraAttributes: $group->getExtraSidebarAttributes(),
+                    extraTopbarAttributes: $group->getExtraTopbarAttributes(),
+                    htmlLabel: $rawLabel instanceof Htmlable ? $rawLabel : null,
+                    isCollapsible: self::isGroupCollapsible($group),
+                    isCollapsed: $group->isCollapsed(),
+                    groupKey: self::groupKey($rawLabel),
                 );
 
                 continue;
@@ -125,15 +132,23 @@ final class NavigationBridge
         // Branch-active includes descendants; the synthetic leaf (if any) uses
         // self-active only so Variants/Archived do not paint the Products leaf.
         $selfActive = $item->isActive();
+        $rawLabel = $item->getLabel();
+        $badge = $item->getBadge();
 
         return new MenuItem(
-            label: self::stringifyLabel($item->getLabel()) ?? '',
+            label: self::stringifyLabel($rawLabel) ?? '',
             url: $url,
             icon: $selfActive
                 ? ($item->getActiveIcon() ?? $item->getIcon())
                 : $item->getIcon(),
             isActive: $selfActive || $item->hasActiveChildItems(),
             children: $children,
+            badge: $badge,
+            badgeColor: $item->getBadgeColor($badge),
+            badgeTooltip: $item->getBadgeTooltip($badge),
+            shouldOpenUrlInNewTab: $item->shouldOpenUrlInNewTab(),
+            extraAttributes: $item->getExtraAttributes(),
+            htmlLabel: $rawLabel instanceof Htmlable ? $rawLabel : null,
         );
     }
 
@@ -160,22 +175,24 @@ final class NavigationBridge
                     $item->isActive && ! self::anyChildActive($children)
                 );
 
+                // The leaf is the clickable destination, so it carries the
+                // link contract (badge, new tab, extra attributes, HTML label).
                 array_unshift($children, new MenuItem(
                     label: $item->label,
                     url: $item->url,
                     icon: null,
                     isActive: $selfActive,
                     children: [],
+                    badge: $item->badge,
+                    badgeColor: $item->badgeColor,
+                    badgeTooltip: $item->badgeTooltip,
+                    shouldOpenUrlInNewTab: $item->shouldOpenUrlInNewTab,
+                    extraAttributes: $item->extraAttributes,
+                    htmlLabel: $item->htmlLabel,
                 ));
             }
 
-            $normalized[] = new MenuItem(
-                label: $item->label,
-                url: $item->url,
-                icon: $item->icon,
-                isActive: $item->isActive,
-                children: $children,
-            );
+            $normalized[] = $item->withChildren($children);
         }
 
         return $normalized;
@@ -260,10 +277,35 @@ final class NavigationBridge
         }
 
         if ($label instanceof Htmlable) {
-            return trim(strip_tags($label->toHtml()));
+            return trim(html_entity_decode(strip_tags($label->toHtml()), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         }
 
         return is_string($label) ? $label : (string) $label;
+    }
+
+    /**
+     * Unset `collapsible()` defers to the current panel; default true outside one.
+     */
+    private static function isGroupCollapsible(NavigationGroup $group): bool
+    {
+        try {
+            return $group->isCollapsible();
+        } catch (\Throwable) {
+            return true;
+        }
+    }
+
+    /**
+     * Same key Filament stores in `filament:sidebar:collapsed_groups` and
+     * emits as `data-group-label` (raw label HTML for Htmlable labels).
+     */
+    private static function groupKey(mixed $label): ?string
+    {
+        if ($label instanceof Htmlable) {
+            return $label->toHtml();
+        }
+
+        return filled($label) ? (string) $label : null;
     }
 
     /**
