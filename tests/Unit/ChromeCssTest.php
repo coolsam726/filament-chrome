@@ -153,3 +153,21 @@ it('styles TOP dropdown panels for nested accordion subnav', function () {
         ->and($css)->toContain('.fi-chrome-top-nav__dropdown-panel')
         ->and($css)->toContain('max-height: min(24rem, calc(100vh - 5rem))');
 });
+
+it('draws horizontal treeline branches for nested accordion group rows', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        // Leaf ticks remain.
+        ->and($css)->toContain('.fi-chrome-nav-tree > .fi-chrome-nav-item::before')
+        // L2+ group rows: summary sits inside details, not as a direct tree child.
+        ->and($css)->toContain(
+            '.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before'
+        )
+        ->and($css)->toContain(
+            '.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::before'
+        )
+        // Vertical rail still paints on every direct tree child (details + links).
+        ->and($css)->toContain('.fi-chrome-nav-tree > *::after')
+        ->and($css)->toContain('border-top: 1px solid var(--fi-chrome-nav-tree-line)');
+});

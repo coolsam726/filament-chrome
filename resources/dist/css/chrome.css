@@ -188,11 +188,18 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   --fi-chrome-nav-tree-line: var(--fi-chrome-accent, var(--primary-600, #4f46e5));
 }
 
-.fi-chrome-nav-tree > .fi-chrome-nav-item {
+.fi-chrome-nav-tree > .fi-chrome-nav-item,
+.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item {
   position: relative;
 }
 
-.fi-chrome-nav-tree > .fi-chrome-nav-item::before {
+/*
+ * Horizontal tick into each row. Leaf links are direct children; nested
+ * accordion groups (L2+) put .fi-chrome-nav-item on summary inside details —
+ * both need the branch from the parent vertical rail.
+ */
+.fi-chrome-nav-tree > .fi-chrome-nav-item::before,
+.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before {
   content: '';
   position: absolute;
   left: -0.75rem;
@@ -222,7 +229,8 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   height: calc(50% + 1px);
 }
 
-.fi-chrome-nav-tree > .fi-chrome-nav-item:last-child::before {
+.fi-chrome-nav-tree > .fi-chrome-nav-item:last-child::before,
+.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::before {
   left: calc(-0.75rem - 1px);
   top: 50%;
   width: calc(0.5rem + 1px);
