@@ -436,6 +436,35 @@ database notifications keeps the column docked.
 
 See sibling app [`filament-chrome-demo`](../filament-chrome-demo) (Composer path repo + smoke tests).
 
+## Releasing
+
+Maintainers only. Versions come from git tags (`composer.json` has no `version` field), and
+customers receive releases through Privato, never public Packagist.
+
+1. Move the `## Unreleased` notes in `CHANGELOG.md` under `## [1.0.0] - YYYY-MM-DD` and merge to `main`.
+2. Tag the merged commit and push the tag:
+
+   ```bash
+   git checkout main && git pull
+   git tag -a v1.0.0 -m "v1.0.0"
+   git push origin v1.0.0
+   ```
+
+   Or run **Actions → Release → Run workflow** on `main` with a `bump` (patch / minor /
+   major) or an explicit `version`; `dry_run` runs the checks without tagging.
+3. `.github/workflows/release.yml` validates `composer.json`, checks the tag is on `main`,
+   runs the full test matrix, then publishes the GitHub release with that version's
+   `CHANGELOG.md` section (`-beta.1` style versions become pre-releases).
+4. Privato's GitHub webhook syncs the published release into
+   `https://savannabits.privato.pub/composer` within 1–2 minutes. If it does not appear, open the
+   package in Privato → **Releases** → **Sync releases**. With the `PRIVATO_USERNAME` /
+   `PRIVATO_LICENSE_KEY` repository secrets set (the perpetual license from the package's
+   Privato **Overview** tab), the workflow waits until the version is installable.
+
+Privato cannot yank a synced release, so do not publish releases from the GitHub UI — they
+skip the test gate. The repository must stay **private**, with the Privato GitHub App granted
+access to it.
+
 ## License
 
 Filament Chrome is **commercial software** © Sam Maosa (Savannabits). It is licensed, not

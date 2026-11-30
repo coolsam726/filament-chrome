@@ -18,8 +18,12 @@ All notable changes to `filament-chrome` will be documented in this file.
   `COMPOSER_AUTH` for CI. License terms name Privato as the distribution platform and
   restrict expired licenses to releases published during the update period.
   `composer.json` homepage / support point to the docs site instead of the GitHub repository.
-- Tagged releases (`*.*.*`) publish a GitHub release via `.github/workflows/release.yml`,
-  which Privato syncs into the registry through its GitHub webhook.
+- Release pipeline: pushing a `v1.2.3` / `1.2.3` tag on `main` (or running the **Release**
+  workflow with a semver bump) validates `composer.json`, runs the full test matrix, then
+  publishes a GitHub release with the version's `CHANGELOG.md` notes, which Privato syncs
+  into the registry through its GitHub webhook; an optional job waits until the version is
+  installable from Privato. Design moodboards (`docs/`) are no longer shipped in the dist
+  archive.
 
 ### Added
 - Navigation shorthands: `navigationTypeSide()`, `navigationTypeTop()`, `navigationTypeApp()`, `navigationTypeAppInverse()`, `sideNavModeAccordion()`, `sideNavModeStatic()`
