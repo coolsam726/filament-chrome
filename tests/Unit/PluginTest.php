@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Coolsam\FilamentChrome\Enums\NavigationType;
 use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\FilamentChromePlugin;
+use Coolsam\FilamentChrome\Themes\DefaultTheme;
 use Coolsam\FilamentChrome\Themes\MidnightGlassTheme;
 use Coolsam\FilamentChrome\Themes\NavySidebarTheme;
 use Coolsam\FilamentChrome\Themes\ShamarTheme;
@@ -47,8 +48,13 @@ it('leaves branding css empty without dark overrides', function () {
     expect($plugin->brandingDarkCss())->toBe('');
 });
 
-it('defaults to APP navigation', function () {
-    expect(FilamentChromePlugin::make()->getNavigationType())->toBe(NavigationType::App);
+it('defaults to SIDE navigation with Static side-nav mode via DefaultTheme', function () {
+    $plugin = FilamentChromePlugin::make();
+
+    expect($plugin->getTheme())->toBeInstanceOf(DefaultTheme::class)
+        ->and($plugin->getNavigationType())->toBe(NavigationType::Side)
+        ->and($plugin->getSideNavMode())->toBe(SideNavMode::Static)
+        ->and($plugin->hasTreeline())->toBeFalse();
 });
 
 it('applies soft-floating theme navigation defaults when plugin does not override', function () {
