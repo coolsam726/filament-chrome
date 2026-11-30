@@ -6,6 +6,7 @@ namespace Coolsam\FilamentChrome;
 
 use Filament\Facades\Filament;
 use Filament\Panel;
+use LogicException;
 use RuntimeException;
 
 /**
@@ -56,7 +57,7 @@ final class FilamentChrome
     {
         try {
             return self::current($panel);
-        } catch (RuntimeException) {
+        } catch (RuntimeException | LogicException) {
             return null;
         }
     }

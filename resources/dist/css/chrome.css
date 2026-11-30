@@ -8,14 +8,17 @@
   --fi-chrome-accent: var(--primary-600, #4f46e5);
 }
 
-/* Hide desktop sidebar when offcanvas is active (TOP always; APP_INVERSE when secondary empty). */
+/*
+ * Hide the desktop sidebar column when offcanvas is active: TOP always (Filament
+ * `topNavigation()` parity), APP_INVERSE only when its secondary is empty AND the
+ * sidebar carries nothing else (render hooks, tenant menu, sidebar search / user
+ * menu / notifications keep it docked — see FilamentChromePlugin::resolveSidebarOffcanvas()).
+ * Scoped to chrome bodies: `<html>` keeps the data attribute across SPA navigation.
+ */
 @media (min-width: 1024px) {
   /* Hide the Livewire wrapper (outer div) and the sidebar itself so no gutter remains. */
-  [data-fi-chrome-sidebar-offcanvas='true'] .fi-layout > div:has(> .fi-sidebar),
-  [data-fi-chrome-sidebar-offcanvas='true'] .fi-sidebar,
-  [data-fi-chrome-sidebar-offcanvas='true'] .fi-main-ctn > .fi-sidebar,
-  body[data-fi-chrome-sidebar-offcanvas='true'] .fi-layout > div:has(> .fi-sidebar),
-  body[data-fi-chrome-sidebar-offcanvas='true'] .fi-sidebar {
+  :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true'] .fi-layout > div:has(> .fi-sidebar),
+  :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true'] .fi-sidebar {
     display: none !important;
   }
 
@@ -24,14 +27,62 @@
    * Filament centers max-width content with `mx-auto`; overriding the start margin
    * left-aligns pages when APP_INVERSE has no secondary sidebar (e.g. Dashboard).
    */
-  [data-fi-chrome-sidebar-offcanvas='true'] .fi-main-ctn,
-  body[data-fi-chrome-sidebar-offcanvas='true'] .fi-main-ctn {
+  :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true'] .fi-main-ctn {
     width: 100%;
   }
 
-  [data-fi-chrome-sidebar-offcanvas='true'] .fi-main,
-  body[data-fi-chrome-sidebar-offcanvas='true'] .fi-main {
+  :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true'] .fi-main {
     margin-inline: auto;
+  }
+
+  /*
+   * No docked sidebar (TOP / APP_INVERSE empty secondary): hide Filament's
+   * desktop collapse/expand chevrons in `.fi-topbar-start`. The control still
+   * lives in the markup (Alpine + Livewire), but there is nothing to collapse.
+   * Mobile hamburger (`.fi-topbar-open-sidebar-btn`) stays for the drawer.
+   */
+  :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true']
+    .fi-topbar-collapse-sidebar-btn-ctn {
+    display: none !important;
+  }
+
+  /*
+   * Offcanvas brand sits on the light topbar/canvas, not a dark rail.
+   * Themes paint `.fi-topbar-start .fi-logo` with sidebar-heading (cream/white
+   * for Warm Forest / Navy) even when the continuous rail is absent — force
+   * workspace/topbar ink (same idea as collapsed parked-brand contrast below).
+   */
+  :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true']
+    .fi-topbar-start
+    > a:has(.fi-logo),
+  :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true']
+    .fi-topbar-start
+    > a:has(.fi-logo)
+    .fi-logo,
+  :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true']
+    .fi-topbar-start
+    > .fi-logo {
+    color: var(--fi-chrome-text, var(--gray-950, #030712)) !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  html.dark
+    :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true']
+    .fi-topbar-start
+    > a:has(.fi-logo),
+  html.dark
+    :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true']
+    .fi-topbar-start
+    > a:has(.fi-logo)
+    .fi-logo,
+  html.dark
+    :where(body.fi-chrome)[data-fi-chrome-sidebar-offcanvas='true']
+    .fi-topbar-start
+    > .fi-logo {
+    color: var(--fi-chrome-text, var(--gray-100, #f3f4f6)) !important;
+    -webkit-text-fill-color: currentColor !important;
   }
 
   /*
@@ -219,6 +270,88 @@
 }
 
 /*
+ * Stock Filament class parity. Chrome nav markup carries Filament's own hooks
+ * in stock nesting (`li.fi-sidebar-item > a.fi-sidebar-item-btn`, group wrappers,
+ * topbar items) so third-party plugin selectors — including child combinators —
+ * keep matching. Filament paints those classes inside `@layer components`; these
+ * unlayered `:where()` resets beat any layered rule yet add zero specificity,
+ * so every chrome and theme-pack rule below still wins.
+ */
+:where(.fi-chrome-nav-item):where(.fi-sidebar-item-btn, .fi-sidebar-group-btn, .fi-topbar-item-btn) {
+  flex-direction: row;
+  justify-content: flex-start;
+  background-color: transparent;
+  outline: revert;
+  outline-offset: revert;
+}
+
+/*
+ * Neutralize Filament layout on chrome-owned wrappers. Do NOT reset
+ * `.fi-chrome-nav-tree` / `*.fi-sidebar-*-items` here — those need flex + gap
+ * for nested row spacing and treeline rail bridging after the <li> wrap.
+ */
+:where(
+  .fi-chrome-nav-group-collapsible,
+  .fi-chrome-nav-group,
+  li.fi-sidebar-item,
+  li.fi-sidebar-group,
+  li.fi-topbar-item
+):where(.fi-sidebar-group, .fi-sidebar-item, .fi-topbar-item) {
+  display: block;
+}
+
+:where(.fi-chrome-nav-item, .fi-chrome-nav-group-label) :where(.fi-sidebar-item-label, .fi-sidebar-group-label, .fi-topbar-item-label) {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+:where(.fi-chrome-nav-item, .fi-chrome-nav-group-label) :where(.fi-chrome-nav-icon, .fi-chrome-nav-chevron) {
+  color: inherit;
+}
+
+/* NavigationItem badge (fi-sidebar-item-badge-ctn parity). */
+.fi-chrome-nav-badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.fi-chrome-nav-label + .fi-chrome-nav-badge {
+  margin-inline-start: 0;
+}
+
+/* Static-mode collapsible group header (Filament `collapsible()` / `collapsed()`). */
+.fi-chrome-nav-group-label[x-on\:click] {
+  cursor: pointer;
+}
+
+.fi-chrome-nav-group-label__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fi-chrome-nav-group-collapse-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: rotate 0.15s ease, transform 0.15s ease;
+}
+
+.fi-chrome-nav-group.fi-collapsed .fi-chrome-nav-group-collapse-btn {
+  rotate: 180deg;
+}
+
+/*
  * Autoscroll clearance — leave room below the active item so scrollIntoView
  * (nearest/center) does not pin it flush at the bottom of Soft Floating /
  * overflow sidebar scrollports.
@@ -301,6 +434,27 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
 }
 
 /*
+ * Stock-like list shells. `display: contents` lets L1 <li> rows participate in
+ * the parent nav / panel flex gap without an extra wrapper box.
+ */
+.fi-chrome-nav-list,
+.fi-chrome-nav-tree,
+.fi-chrome-top-nav__items {
+  list-style: none;
+}
+
+.fi-chrome-nav-list {
+  margin: 0;
+  padding: 0;
+}
+
+.fi-chrome-sidebar-nav > .fi-chrome-nav-list,
+.fi-chrome-top-nav__dropdown-panel > .fi-chrome-nav-list,
+.fi-chrome-sidebar-collapsed-panel > .fi-chrome-nav-list {
+  display: contents;
+}
+
+/*
  * Filament's `.fi-sidebar-nav-groups` applies gap-y-7 (~1.75rem) between stock
  * groups. Chrome reuses that class on the nav root, so override to compact L1
  * density (Shamar/Savannabits). Prefer flex gap over sibling margins so theme
@@ -356,20 +510,26 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
  */
 .fi-chrome-nav-tree {
   position: relative;
+  display: flex;
+  flex-direction: column;
   /*
-   * Themes may set flex/grid gap for breathing room. Treeline ::after rails
-   * extend by this amount so the vertical line stays continuous through gaps.
+   * Own flex + gap so nested <li> rows space like pre-wrap direct children.
+   * Themes (Soft Floating / Soft Neumorphic) may raise --fi-chrome-nav-tree-row-gap.
+   * Treeline ::after rails extend by this amount so the vertical line stays continuous.
    */
-  --fi-chrome-nav-tree-row-gap: 0px;
+  --fi-chrome-nav-tree-row-gap: 0.125rem;
+  gap: var(--fi-chrome-nav-tree-row-gap);
+  row-gap: var(--fi-chrome-nav-tree-row-gap);
   margin-inline-start: 0.5rem;
   padding-inline-start: 0.25rem;
-  padding-bottom: 0.5rem;
+  /* Keep after-group air tighter than pre-li 0.5rem so L1 rhythm stays even. */
+  padding-bottom: 0.25rem;
   margin-top: 0.375rem;
   padding-top: 0.125rem;
 }
 
-.fi-chrome-nav-tree > .fi-chrome-nav-item,
-.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item {
+.fi-chrome-nav-tree > li > .fi-chrome-nav-item,
+.fi-chrome-nav-tree > li > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item {
   position: relative;
   /* Reserve a transparent border so theme active rings (box-shadow) stay layout-neutral. */
   box-sizing: border-box;
@@ -407,16 +567,16 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
 }
 
 /*
- * Horizontal tick into each row. Leaf links are direct children; nested
+ * Horizontal tick into each row. Leaves are `li > a.fi-chrome-nav-item`; nested
  * accordion groups (L2+) put .fi-chrome-nav-item on summary inside details —
  * both need the branch from the parent vertical rail.
  * Use a background stroke (not border-top) so ticks share the same paint path as the rail.
  * Tick is centered on the row midline: top 50% + margin-top of −½ line-width.
  */
-[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-item::before,
-[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before,
-.fi-chrome-nav--treeline .fi-chrome-nav-tree > .fi-chrome-nav-item::before,
-.fi-chrome-nav--treeline .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before {
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > li > .fi-chrome-nav-item::before,
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > li > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > li > .fi-chrome-nav-item::before,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > li > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before {
   content: '';
   position: absolute;
   inset-inline-start: var(--fi-chrome-nav-tree-rail-x);
@@ -450,9 +610,10 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
  * (midline + ½ line-width). Using + full line-width overshoots below the tick
  * and reads as a short T / stem tail. Perfect 90° L shares the corner square.
  *
- * Last accordion group: details::after's 50% includes nested open trees, so the
- * outer rail would bleed through L3. Suppress details::after and paint the stub
- * on the summary row instead — expanding children must not extend the parent rail.
+ * Last accordion group: the list-item ::after's 50% includes nested open trees,
+ * so the outer rail would bleed through L3. Suppress the li rail and paint the
+ * stub on the summary row instead — expanding children must not extend the
+ * parent rail.
  */
 [data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > :last-child::after,
 .fi-chrome-nav--treeline .fi-chrome-nav-tree > :last-child::after {
@@ -460,13 +621,13 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   height: calc(50% + (var(--fi-chrome-nav-tree-line-width) / 2));
 }
 
-[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child::after,
-.fi-chrome-nav--treeline .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child::after {
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > li:last-child:has(> .fi-chrome-nav-group-collapsible)::after,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > li:last-child:has(> .fi-chrome-nav-group-collapsible)::after {
   content: none;
 }
 
-[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::after,
-.fi-chrome-nav--treeline .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::after {
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > li:last-child > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::after,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > li:last-child > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::after {
   content: '';
   position: absolute;
   inset-inline-start: var(--fi-chrome-nav-tree-rail-x);
@@ -477,10 +638,10 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
   pointer-events: none;
 }
 
-[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-item:last-child::before,
-[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::before,
-.fi-chrome-nav--treeline .fi-chrome-nav-tree > .fi-chrome-nav-item:last-child::before,
-.fi-chrome-nav--treeline .fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::before {
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > li:last-child > .fi-chrome-nav-item::before,
+[data-fi-chrome-treeline='true'] .fi-chrome-nav-tree > li:last-child > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > li:last-child > .fi-chrome-nav-item::before,
+.fi-chrome-nav--treeline .fi-chrome-nav-tree > li:last-child > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before {
   inset-inline-start: var(--fi-chrome-nav-tree-rail-x);
   top: 50%;
   width: var(--fi-chrome-nav-tree-tick-width);
@@ -502,11 +663,13 @@ html.dark :is(body.fi-chrome-theme-default, body[data-fi-chrome-theme='default']
 /* Sole nested group: first-child top nudge applies to the summary stub. */
 [data-fi-chrome-treeline='true'] .fi-chrome-nav-group-collapsible
   > .fi-chrome-nav-tree
-  > .fi-chrome-nav-group-collapsible:first-child:last-child
+  > li:first-child:last-child
+  > .fi-chrome-nav-group-collapsible
   > summary.fi-chrome-nav-item::after,
 .fi-chrome-nav--treeline .fi-chrome-nav-group-collapsible
   > .fi-chrome-nav-tree
-  > .fi-chrome-nav-group-collapsible:first-child:last-child
+  > li:first-child:last-child
+  > .fi-chrome-nav-group-collapsible
   > summary.fi-chrome-nav-item::after {
   top: -0.125rem;
   height: calc(50% + 0.125rem + (var(--fi-chrome-nav-tree-line-width) / 2));
@@ -726,7 +889,7 @@ body > .fi-chrome-top-nav__more-menu {
  * (height/max-height in dvh), never `height: 100%` of the tall parent.
  */
 @media (min-width: 1024px) {
-  .fi-sidebar .fi-sidebar-nav,
+  :where(body.fi-chrome) .fi-sidebar .fi-sidebar-nav,
   .fi-sidebar .fi-chrome-sidebar-nav-host {
     overflow-x: hidden;
     overflow-y: auto;
@@ -738,44 +901,44 @@ body > .fi-chrome-top-nav__more-menu {
  * Thin sidebar scrollbar — hidden until the sidebar is hovered or focus-within.
  * Targets Filament's scroll host (`.fi-sidebar-nav`) used by every chrome mode.
  */
-.fi-sidebar .fi-sidebar-nav,
+:where(body.fi-chrome) .fi-sidebar .fi-sidebar-nav,
 .fi-sidebar .fi-chrome-sidebar-nav-host {
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
 }
 
-.fi-sidebar .fi-sidebar-nav:hover,
-.fi-sidebar .fi-sidebar-nav:focus-within,
+:where(body.fi-chrome) .fi-sidebar .fi-sidebar-nav:hover,
+:where(body.fi-chrome) .fi-sidebar .fi-sidebar-nav:focus-within,
 .fi-sidebar .fi-chrome-sidebar-nav-host:hover,
 .fi-sidebar .fi-chrome-sidebar-nav-host:focus-within,
-.fi-sidebar:hover .fi-sidebar-nav,
-.fi-sidebar:focus-within .fi-sidebar-nav {
+:where(body.fi-chrome) .fi-sidebar:hover .fi-sidebar-nav,
+:where(body.fi-chrome) .fi-sidebar:focus-within .fi-sidebar-nav {
   scrollbar-color: color-mix(in srgb, var(--gray-500, #6b7280) 55%, transparent) transparent;
 }
 
-.fi-sidebar .fi-sidebar-nav::-webkit-scrollbar,
+:where(body.fi-chrome) .fi-sidebar .fi-sidebar-nav::-webkit-scrollbar,
 .fi-sidebar .fi-chrome-sidebar-nav-host::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
-.fi-sidebar .fi-sidebar-nav::-webkit-scrollbar-track,
+:where(body.fi-chrome) .fi-sidebar .fi-sidebar-nav::-webkit-scrollbar-track,
 .fi-sidebar .fi-chrome-sidebar-nav-host::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.fi-sidebar .fi-sidebar-nav::-webkit-scrollbar-thumb,
+:where(body.fi-chrome) .fi-sidebar .fi-sidebar-nav::-webkit-scrollbar-thumb,
 .fi-sidebar .fi-chrome-sidebar-nav-host::-webkit-scrollbar-thumb {
   background: transparent;
   border-radius: 999px;
 }
 
-.fi-sidebar .fi-sidebar-nav:hover::-webkit-scrollbar-thumb,
-.fi-sidebar .fi-sidebar-nav:focus-within::-webkit-scrollbar-thumb,
+:where(body.fi-chrome) .fi-sidebar .fi-sidebar-nav:hover::-webkit-scrollbar-thumb,
+:where(body.fi-chrome) .fi-sidebar .fi-sidebar-nav:focus-within::-webkit-scrollbar-thumb,
 .fi-sidebar .fi-chrome-sidebar-nav-host:hover::-webkit-scrollbar-thumb,
 .fi-sidebar .fi-chrome-sidebar-nav-host:focus-within::-webkit-scrollbar-thumb,
-.fi-sidebar:hover .fi-sidebar-nav::-webkit-scrollbar-thumb,
-.fi-sidebar:focus-within .fi-sidebar-nav::-webkit-scrollbar-thumb {
+:where(body.fi-chrome) .fi-sidebar:hover .fi-sidebar-nav::-webkit-scrollbar-thumb,
+:where(body.fi-chrome) .fi-sidebar:focus-within .fi-sidebar-nav::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--gray-500, #6b7280) 55%, transparent);
 }
 
@@ -789,13 +952,13 @@ body > .fi-chrome-top-nav__more-menu {
  * is the overflow safety net before/without relying on transitions alone.
  */
 @media (min-width: 1024px) {
-  body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav,
-  body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-chrome-sidebar-nav-host {
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome) .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav,
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome) .fi-sidebar:not(.fi-sidebar-open) .fi-chrome-sidebar-nav-host {
     padding-inline: 0;
     scrollbar-gutter: stable both-edges;
   }
 
-  body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-chrome-sidebar-nav {
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome) .fi-sidebar:not(.fi-sidebar-open) .fi-chrome-sidebar-nav {
     align-items: center;
     width: 100%;
     max-width: 2.5rem;
@@ -808,7 +971,7 @@ body > .fi-chrome-top-nav__more-menu {
    * strategy:fixed — the panel stays under `.fi-sidebar`, so overflow still
    * clips it to a triangle sliver. Nav remains the scroll host; open the rail.
    */
-  body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) {
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome) .fi-sidebar:not(.fi-sidebar-open) {
     overflow: visible;
   }
 
@@ -817,34 +980,37 @@ body > .fi-chrome-top-nav__more-menu {
    * subtree so in-tree flyout contents never inherit centered icon tiles /
    * `display:none` labels (Filament teleport keeps the panel under `.fi-sidebar`).
    */
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-label:not(.fi-chrome-sidebar-collapsed-panel *),
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-chevron:not(.fi-chrome-sidebar-collapsed-panel *),
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
+    .fi-sidebar:not(.fi-sidebar-open)
+    .fi-chrome-nav-badge:not(.fi-chrome-sidebar-collapsed-panel *),
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-tree:not(.fi-chrome-sidebar-collapsed-panel *),
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-group-label:not(.fi-chrome-sidebar-collapsed-panel *),
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-subgroup-label:not(.fi-chrome-sidebar-collapsed-panel *),
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-group:not(.fi-chrome-sidebar-collapsed-panel *),
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     details.fi-chrome-nav-group-collapsible:not(.fi-chrome-sidebar-collapsed-panel *) {
     display: none !important;
   }
 
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-item:not(.fi-chrome-sidebar-collapsed-panel *):not(.fi-chrome-nav-collapsed-trigger),
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     .fi-chrome-nav-collapsed-trigger {
     justify-content: center;
@@ -858,7 +1024,7 @@ body > .fi-chrome-top-nav__more-menu {
   }
 
   /* Open sidebar: collapsed flyout triggers stay out of the expanded tree. */
-  body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar.fi-sidebar-open .fi-chrome-nav-collapsed-flyout {
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome) .fi-sidebar.fi-sidebar-open .fi-chrome-nav-collapsed-flyout {
     display: none !important;
   }
 }
@@ -1080,7 +1246,7 @@ html.dark
  * Themes often use 6–8% washes / opacity that look blurred on rail + flyout.
  */
 @media (hover: hover) {
-  body.fi-body-has-sidebar-collapsible-on-desktop
+  body.fi-body-has-sidebar-collapsible-on-desktop:where(.fi-chrome)
     .fi-sidebar:not(.fi-sidebar-open)
     :is(.fi-chrome-nav-item, .fi-chrome-nav-collapsed-trigger):hover {
     opacity: 1 !important;

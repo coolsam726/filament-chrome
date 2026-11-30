@@ -37,7 +37,13 @@ it('hides offcanvas sidebar without breaking fi-main mx-auto centering', functio
         // Zeroing only the start margin left-aligns Filament max-width content.
         ->and($css)->not->toContain('margin-inline-start: 0 !important')
         ->and($css)->toContain('.fi-main-ctn')
-        ->and($css)->toContain('width: 100%');
+        ->and($css)->toContain('width: 100%')
+        // No docked sidebar → hide desktop collapse chevrons (keep mobile hamburger).
+        ->and($css)->toContain('.fi-topbar-collapse-sidebar-btn-ctn')
+        // Offcanvas brand uses workspace ink (themes still paint sidebar-heading).
+        ->and($css)->toContain("data-fi-chrome-sidebar-offcanvas='true']")
+        ->and($css)->toContain('> a:has(.fi-logo)')
+        ->and($css)->toContain('color: var(--fi-chrome-text, var(--gray-950, #030712)) !important');
 });
 
 it('sizes desktop topbar-start to sidebar width for SIDE APP and APP_INVERSE', function () {
@@ -289,16 +295,16 @@ it('draws horizontal treeline branches for nested accordion group rows', functio
         // Treeline visuals gated by data attribute / body class.
         ->and($css)->toContain("[data-fi-chrome-treeline='true']")
         ->and($css)->toContain('.fi-chrome-nav--treeline')
-        // Leaf ticks remain (scoped).
-        ->and($css)->toContain('.fi-chrome-nav-tree > .fi-chrome-nav-item::before')
-        // L2+ group rows: summary sits inside details, not as a direct tree child.
+        // Leaf ticks: list-item wraps the link (stock <li> nesting).
+        ->and($css)->toContain('.fi-chrome-nav-tree > li > .fi-chrome-nav-item::before')
+        // L2+ group rows: summary sits inside details under the list item.
         ->and($css)->toContain(
-            '.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before'
+            '.fi-chrome-nav-tree > li > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before'
         )
         ->and($css)->toContain(
-            '.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::before'
+            '.fi-chrome-nav-tree > li:last-child > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::before'
         )
-        // Vertical rail still paints on every direct tree child (details + links).
+        // Vertical rail still paints on every direct tree child (list items).
         ->and($css)->toContain('.fi-chrome-nav-tree > *::after')
         // Ticks use a 1px background (same paint path as the rail), not border-top.
         ->and($css)->toContain('background: var(--fi-chrome-nav-tree-line)');
@@ -308,8 +314,12 @@ it('bridges treeline vertical rails through flex row-gap between nav items', fun
     $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
 
     expect($css)->toBeString()
-        ->and($css)->toContain('--fi-chrome-nav-tree-row-gap: 0px')
-        // Soft Floating (and others) set the gap var; rails extend by max(0.125rem, gap).
+        // Base chrome owns flex + a compact default gap so <li> nesting still breathes.
+        ->and($css)->toContain('--fi-chrome-nav-tree-row-gap: 0.125rem')
+        ->and($css)->toMatch(
+            '/\.fi-chrome-nav-tree\s*\{[^}]*display:\s*flex;[^}]*flex-direction:\s*column;[^}]*gap:\s*var\(--fi-chrome-nav-tree-row-gap\)/s'
+        )
+        // Soft Floating (and others) may raise the gap var; rails extend by max(0.125rem, gap).
         ->and($css)->toContain('bottom: calc(-1 * max(0.125rem, var(--fi-chrome-nav-tree-row-gap, 0px)))')
         // Must not rely on a fixed -0.125rem alone (breaks when themes add airy gap).
         ->and($css)->not->toMatch(
@@ -317,20 +327,32 @@ it('bridges treeline vertical rails through flex row-gap between nav items', fun
         );
 });
 
+it('lets L1 list items participate in sidebar flex gap via display contents', function () {
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($css)->toBeString()
+        ->and($css)->toContain('.fi-chrome-sidebar-nav > .fi-chrome-nav-list')
+        ->and($css)->toContain('display: contents')
+        // Coexistence must not force display:block on nested trees (kills flex gap).
+        ->and($css)->not->toMatch(
+            '/:where\([^)]*\.fi-chrome-nav-tree[^)]*\):where\([^)]*fi-sidebar-(?:group|sub-group)-items[^)]*\)\s*\{[^}]*display:\s*block/s'
+        );
+});
+
 it('caps the outer vertical rail at the last L2 summary when nested L3 is open', function () {
     $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
 
     expect($css)->toBeString()
-        // Last accordion group must not use details::after (50% of open nested content).
-        ->and($css)->toContain('.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child::after')
+        // Last accordion group must not use the list-item ::after (50% of open nested content).
+        ->and($css)->toContain('.fi-chrome-nav-tree > li:last-child:has(> .fi-chrome-nav-group-collapsible)::after')
         ->and($css)->toContain('content: none')
         // Stub is painted on the summary row so height tracks the L2 branch only.
         ->and($css)->toContain(
-            '.fi-chrome-nav-tree > .fi-chrome-nav-group-collapsible:last-child > summary.fi-chrome-nav-item::after'
+            '.fi-chrome-nav-tree > li:last-child > .fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item::after'
         )
         // Sole nested group keeps the first-child top nudge on the summary stub.
         ->and($css)->toContain(
-            '.fi-chrome-nav-group-collapsible:first-child:last-child'
+            'li:first-child:last-child'
         )
         ->and($css)->toContain('height: calc(50% + 0.125rem + (var(--fi-chrome-nav-tree-line-width) / 2))');
 });

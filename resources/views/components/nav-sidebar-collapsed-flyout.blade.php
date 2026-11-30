@@ -61,17 +61,19 @@
         data-fi-chrome-nav-accordion
     >
         <div class="fi-chrome-sidebar-collapsed-panel__header">
-            {{ $item->label }}
+            {{ $item->displayLabel() }}
         </div>
 
-        <x-filament-chrome::nav-tree-items
-            :items="$item->children"
-            :item-class="$itemClass"
-            :item-active-class="$itemActiveClass"
-            :group-active-class="$groupActiveClass"
-            :use-accordion="true"
-            :show-icons="true"
-            :collapsed-rail="false"
-        />
+        <ul class="fi-chrome-nav-list">
+            <x-filament-chrome::nav-tree-items
+                :items="$item->children"
+                :item-class="$itemClass"
+                :item-active-class="$itemActiveClass"
+                :group-active-class="$groupActiveClass"
+                :use-accordion="true"
+                :show-icons="true"
+                :collapsed-rail="false"
+            />
+        </ul>
     </div>
 </x-filament::dropdown>

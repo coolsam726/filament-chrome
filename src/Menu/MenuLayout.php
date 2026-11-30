@@ -70,13 +70,7 @@ final class MenuLayout
 
         // L1 only on roots for APP sidebar.
         $l1Roots = array_map(
-            static fn (MenuItem $root): MenuItem => new MenuItem(
-                label: $root->label,
-                url: $root->url,
-                icon: $root->icon,
-                isActive: $root->isActive,
-                children: [],
-            ),
+            static fn (MenuItem $root): MenuItem => $root->withoutChildren(),
             $roots,
         );
 
@@ -100,13 +94,7 @@ final class MenuLayout
         $secondary = $activeRoot?->children ?? [];
 
         $l1Roots = array_map(
-            static fn (MenuItem $root): MenuItem => new MenuItem(
-                label: $root->label,
-                url: $root->url,
-                icon: $root->icon,
-                isActive: $root->isActive,
-                children: [],
-            ),
+            static fn (MenuItem $root): MenuItem => $root->withoutChildren(),
             $roots,
         );
 

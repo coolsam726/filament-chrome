@@ -12,7 +12,12 @@ use Coolsam\FilamentChrome\Enums\SideNavMode;
  *
  * Themes own nearly all visual chrome; navigation modes own layout.
  * Hooks return extra CSS classes appended onto Filament chrome slots.
- * Empty hooks leave the stock look. Layout is not replaced.
+ * Empty hooks leave the stock look.
+ *
+ * Themes are CSS skins: they never replace Filament's panel layout or render
+ * hooks. The plugin itself swaps only the sidebar / topbar Livewire components
+ * to render the chrome navigation tree; the surrounding shell (render hooks,
+ * tenant menu, global search, notifications, user menu) stays stock.
  *
  * Themes may optionally prefer a {@see NavigationType} / {@see SideNavMode}
  * via {@see defaultNavigationType()} / {@see defaultSideNavMode()}. Those

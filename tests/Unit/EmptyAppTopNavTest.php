@@ -86,3 +86,18 @@ it('keeps APP_INVERSE L1 roots in top even when secondary is empty', function ()
 
     expect($livewire)->toContain('NavigationType::AppInverse, NavigationType::Top => $layout->menuRoots');
 });
+
+it('skips topbar collapse chevrons when chrome sidebar is offcanvas', function () {
+    $topbar = file_get_contents(__DIR__ . '/../../resources/views/livewire/topbar.blade.php');
+    $livewire = file_get_contents(__DIR__ . '/../../src/Livewire/ChromeTopbar.php');
+
+    expect($livewire)->toContain("'chromeSidebarOffcanvas'")
+        ->and($livewire)->toContain('resolveSidebarOffcanvas($layout)');
+
+    expect($topbar)->toContain('chromeSidebarOffcanvas')
+        ->and($topbar)->toContain('fi-topbar-collapse-sidebar-btn-ctn')
+        // Collapse block is gated off when offcanvas (empty APP_INVERSE secondary / TOP).
+        ->and($topbar)->toMatch(
+            '/@if\s*\(\s*\(\!\s*\(\s*\$chromeSidebarOffcanvas\s*\?\?\s*false\s*\)\s*\)\s*&&/'
+        );
+});

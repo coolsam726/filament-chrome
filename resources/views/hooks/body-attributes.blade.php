@@ -7,7 +7,7 @@
     $themeBase = $plugin->getTheme()->base();
     $sideNavMode = $plugin->getSideNavMode()->value;
     $treeline = $plugin->hasTreeline() ? 'true' : 'false';
-    $offcanvas = ($layout?->sidebarOffcanvas ?? $plugin->shouldSidebarOffcanvas()) ? 'true' : 'false';
+    $offcanvas = ($offcanvas ?? $layout?->sidebarOffcanvas ?? $plugin->shouldSidebarOffcanvas()) ? 'true' : 'false';
     $sidebarClasses = $plugin->getTheme()->sidebar();
     $topbarClasses = $plugin->getTheme()->topbar();
     $brandClasses = $plugin->getTheme()->brand();
