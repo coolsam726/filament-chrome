@@ -80,7 +80,7 @@ Ship with five presets; author your own by implementing `ChromeTheme`:
 | `ShamarTheme` | `both` | Flat primary-tinted chrome, Poppins/Outfit, accent treeline |
 | `HarborTheme` | `both` | Sample alternate full chrome |
 | `ObsidianTheme` | `dark` | Linear / Obsidian (JSON=dark) + invented light twin |
-| `NeoBrutalistTheme` | `light` | Hard borders/shadows, JetBrains Mono (JSON=light) + invented dark twin |
+| `NeoBrutalistTheme` | `light` | Soft Floating / Soft UI (periwinkle mock) + purple-charcoal dark twin |
 
 ### Light / dark `base` (JSON → theme)
 
@@ -100,7 +100,7 @@ use Coolsam\FilamentChrome\Themes\NeoBrutalistTheme;
 
 ->theme(ObsidianTheme::make())      // dark JSON + light twin
 // or
-->theme(NeoBrutalistTheme::make())  // light JSON + dark twin; pairs well with NavigationType::Top
+->theme(NeoBrutalistTheme::make())  // soft floating light mock + purple charcoal dark
 ```
 
 ```php

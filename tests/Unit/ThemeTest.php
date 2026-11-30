@@ -31,8 +31,9 @@ it('ships default shamar harbor obsidian and neo-brutalist themes', function () 
         ->and(NeoBrutalistTheme::make()->id())->toBe('neo-brutalist')
         ->and(NeoBrutalistTheme::make()->base())->toBe('light')
         ->and(NeoBrutalistTheme::make()->stylesheet())->toBe('neo-brutalist.css')
-        ->and(NeoBrutalistTheme::make()->googleFonts())->toBe(['JetBrains Mono'])
-        ->and(NeoBrutalistTheme::make()->tokens()['topbarHeight'])->toBe('64px');
+        ->and(NeoBrutalistTheme::make()->googleFonts())->toBe(['Inter'])
+        ->and(NeoBrutalistTheme::make()->fontFamily())->toContain('Inter')
+        ->and(NeoBrutalistTheme::make()->tokens()['topbarHeight'])->toBe('4rem');
 });
 
 it('exposes shamar brand tokens', function () {
@@ -56,9 +57,12 @@ it('exposes obsidian brand tokens', function () {
 it('exposes neo-brutalist brand tokens', function () {
     $tokens = NeoBrutalistTheme::make()->tokens();
 
-    expect($tokens['primary'])->toBe('#FF4D00')
-        ->and($tokens['accent'])->toBe('#FF4D00')
-        ->and($tokens['surface'])->toBe('#F4F4F0')
-        ->and($tokens['bodyBackground'])->toBe('#FFFFFF')
-        ->and($tokens['radius'])->toBe('0px');
+    expect($tokens['primary'])->toBe('#5B5BF0')
+        ->and($tokens['accent'])->toBe('#5B5BF0')
+        ->and($tokens['surface'])->toBe('#FFFFFF')
+        ->and($tokens['bodyBackground'])->toBe('#EEF0F7')
+        ->and($tokens['heading'])->toBe('#1E2340')
+        ->and($tokens['radius'])->toBe('16px')
+        ->and($tokens['darkPrimary'])->toBe('#8B5CF6')
+        ->and($tokens['darkSurface'])->toBe('#101418');
 });

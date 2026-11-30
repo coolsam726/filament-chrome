@@ -1,70 +1,72 @@
 /**
- * Neo-Brutalist — hard borders, hard shadows, mono type.
+ * NeoBrutalistTheme — Soft Floating / Soft UI chrome (screenshot + light HTML mock).
  * Scoped to body.fi-chrome-theme-neo-brutalist / data-fi-chrome-theme=neo-brutalist.
  *
- * base: light — JSON tokens under html:not(.dark). Dark twin invented below
- * (near-black canvas, light stroke, same #FF4D00 accent). See NeoBrutalistTheme.
+ * Despite the class name, this is NOT hard neo-brutal (no orange accent, no hard
+ * offset shadows, no 0 radius, no monospace UI font). Light tokens come from the
+ * authoritative HTML mock; dark from the purple-charcoal reference screenshot.
  *
  * Do NOT hardcode --fi-chrome-accent on the body — branding / plugin->accent() win.
- * Fallback #FF4D00 lives on property usages.
+ * Fallback #5B5BF0 (light) / #8B5CF6 (dark) lives on property usages.
  */
 
+/* Shared non-color chrome (both modes) */
 body.fi-chrome-theme-neo-brutalist,
 body[data-fi-chrome-theme='neo-brutalist'] {
-  --fi-chrome-radius: 0px;
-  --fi-chrome-nav-radius: 2px;
-  --fi-chrome-border-width: 1.5px;
+  --fi-chrome-radius: 16px;
+  --fi-chrome-nav-radius: 12px;
+  --fi-chrome-sidebar-radius: 20px;
+  --fi-chrome-border-width: 0px;
   --sidebar-width: 16rem;
-  --sidebar-collapsed-width: 4rem;
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sidebar-collapsed-width: 4.5rem;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* —— Light (JSON) —— */
+/* —— Light (HTML mock) —— */
 html:not(.dark) body.fi-chrome-theme-neo-brutalist,
 html:not(.dark) body[data-fi-chrome-theme='neo-brutalist'] {
-  --fi-chrome-canvas: #ffffff;
-  --fi-chrome-surface: #f4f4f0;
-  --fi-chrome-stroke: #111111;
-  --fi-chrome-border: var(--fi-chrome-stroke);
-  --fi-chrome-text: #111111;
+  --fi-chrome-canvas: #eef0f7;
+  --fi-chrome-surface: #ffffff;
+  --fi-chrome-stroke: transparent;
+  --fi-chrome-border: transparent;
+  --fi-chrome-text: #1e2340;
   --fi-chrome-text-inverted: #ffffff;
-  --fi-chrome-text-muted: color-mix(in srgb, var(--fi-chrome-text) 65%, transparent);
-  --fi-chrome-badge: #d9f99d;
-  --fi-chrome-hard-shadow: 3px 3px 0px #111111;
+  --fi-chrome-text-muted: #6b7194;
+  --fi-chrome-text-label: #8a90b0;
+  --fi-chrome-nav-inactive: #6b7194;
+  --fi-chrome-nav-active-bg: #ececfe;
+  --fi-chrome-nav-active-text: #4545d8;
+  --fi-chrome-soft-shadow: 0 8px 30px rgba(40, 50, 120, 0.1);
+  --fi-chrome-card-shadow: 0 6px 20px rgba(40, 50, 120, 0.07);
+  --fi-chrome-search-shadow: 0 2px 10px rgba(40, 50, 120, 0.06);
   --fi-chrome-shell-bg: var(--fi-chrome-canvas);
   color: var(--fi-chrome-text);
   background-color: var(--fi-chrome-shell-bg);
 }
 
-/* —— Dark twin (invented) —— */
+/* —— Dark (purple charcoal screenshot) —— */
 html.dark body.fi-chrome-theme-neo-brutalist,
 html.dark body[data-fi-chrome-theme='neo-brutalist'] {
-  --fi-chrome-canvas: #0a0a0a;
-  --fi-chrome-surface: #161616;
-  --fi-chrome-stroke: #f4f4f0;
-  --fi-chrome-border: var(--fi-chrome-stroke);
-  --fi-chrome-text: #f4f4f0;
-  --fi-chrome-text-inverted: #0a0a0a;
-  --fi-chrome-text-muted: color-mix(in srgb, var(--fi-chrome-text) 65%, transparent);
-  --fi-chrome-badge: #3f6212;
-  --fi-chrome-hard-shadow: 3px 3px 0px #f4f4f0;
+  --fi-chrome-canvas: #0c1018;
+  --fi-chrome-surface: #101418;
+  --fi-chrome-stroke: #1c2030;
+  --fi-chrome-border: #1c2030;
+  --fi-chrome-text: #f8f8fc;
+  --fi-chrome-text-inverted: #0c1018;
+  --fi-chrome-text-muted: #7c8090;
+  --fi-chrome-text-label: #7c8090;
+  --fi-chrome-nav-inactive: #7c8090;
+  --fi-chrome-nav-active-bg: #201838;
+  --fi-chrome-nav-active-text: #ffffff;
+  --fi-chrome-soft-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  --fi-chrome-card-shadow: inset 0 0 0 1px #1c2030;
+  --fi-chrome-search-shadow: inset 0 0 0 1px #1c2030;
   --fi-chrome-shell-bg: var(--fi-chrome-canvas);
   color: var(--fi-chrome-text);
   background-color: var(--fi-chrome-shell-bg);
 }
 
-body.fi-chrome-theme-neo-brutalist .fi-topbar,
-body.fi-chrome-theme-neo-brutalist .fi-topbar-ctn,
-body[data-fi-chrome-theme='neo-brutalist'] .fi-topbar,
-body[data-fi-chrome-theme='neo-brutalist'] .fi-topbar-ctn {
-  min-height: 64px;
-  height: 64px;
-  background-color: var(--fi-chrome-surface);
-  color: var(--fi-chrome-text);
-  border-bottom: var(--fi-chrome-border-width) solid var(--fi-chrome-stroke);
-  box-shadow: var(--fi-chrome-hard-shadow);
-}
-
+/* Shell canvas */
 body.fi-chrome-theme-neo-brutalist .fi-layout,
 body.fi-chrome-theme-neo-brutalist .fi-main,
 body.fi-chrome-theme-neo-brutalist .fi-main-ctn,
@@ -72,8 +74,14 @@ body[data-fi-chrome-theme='neo-brutalist'] .fi-layout,
 body[data-fi-chrome-theme='neo-brutalist'] .fi-main,
 body[data-fi-chrome-theme='neo-brutalist'] .fi-main-ctn {
   background-color: var(--fi-chrome-canvas);
+  box-shadow: none;
+  backdrop-filter: none;
 }
 
+/*
+ * Floating sidebar card — soft shadow + large radius (light mock).
+ * Dark uses surface fill + subtle edge instead of a heavy drop shadow.
+ */
 body.fi-chrome-theme-neo-brutalist .fi-sidebar,
 body.fi-chrome-theme-neo-brutalist .fi-sidebar-header,
 body.fi-chrome-theme-neo-brutalist .fi-sidebar-header-ctn,
@@ -82,124 +90,262 @@ body[data-fi-chrome-theme='neo-brutalist'] .fi-sidebar-header,
 body[data-fi-chrome-theme='neo-brutalist'] .fi-sidebar-header-ctn {
   background-color: var(--fi-chrome-surface);
   color: var(--fi-chrome-text);
-  border-inline-end: var(--fi-chrome-border-width) solid var(--fi-chrome-stroke);
+  border-inline-end: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+html:not(.dark) body.fi-chrome-theme-neo-brutalist .fi-sidebar,
+html:not(.dark) body[data-fi-chrome-theme='neo-brutalist'] .fi-sidebar {
+  border-radius: var(--fi-chrome-sidebar-radius);
+  margin: 0.75rem 0 0.75rem 0.75rem;
+  box-shadow: var(--fi-chrome-soft-shadow);
+  height: calc(100% - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+}
+
+html.dark body.fi-chrome-theme-neo-brutalist .fi-sidebar,
+html.dark body[data-fi-chrome-theme='neo-brutalist'] .fi-sidebar {
+  border-radius: var(--fi-chrome-sidebar-radius);
+  margin: 0.75rem 0 0.75rem 0.75rem;
+  box-shadow: var(--fi-chrome-card-shadow), var(--fi-chrome-soft-shadow);
+  height: calc(100% - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-sidebar.fi-sidebar-open,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-sidebar.fi-sidebar-open {
+  box-shadow: var(--fi-chrome-soft-shadow);
+}
+
+/* Topbar — soft, borderless; search-friendly */
+body.fi-chrome-theme-neo-brutalist .fi-topbar,
+body.fi-chrome-theme-neo-brutalist .fi-topbar-ctn,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-topbar,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-topbar-ctn {
+  min-height: 4rem;
+  height: 4rem;
+  background-color: transparent;
+  color: var(--fi-chrome-text);
+  border-bottom: none;
   box-shadow: none;
 }
 
 body.fi-chrome-theme-neo-brutalist .fi-logo,
 body[data-fi-chrome-theme='neo-brutalist'] .fi-logo {
   color: var(--fi-chrome-text);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
-  text-transform: uppercase;
 }
 
 body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-group-label,
 body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-subgroup-label,
 body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-group-label,
 body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-subgroup-label {
-  font-weight: 800;
+  font-size: 0.6875rem;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--fi-chrome-text-muted);
+  color: var(--fi-chrome-text-label);
   opacity: 1;
 }
 
+/* Nav items — soft inactive */
 body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-item,
 body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-item {
   border-radius: var(--fi-chrome-nav-radius);
+  color: var(--fi-chrome-nav-inactive);
+  font-weight: 500;
+  box-shadow: none;
+  border: 0;
+}
+
+html:not(.dark) body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-item:hover,
+html:not(.dark) body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-item:hover {
+  background: color-mix(in srgb, var(--fi-chrome-accent, var(--primary-500, #5b5bf0)) 8%, transparent);
   color: var(--fi-chrome-text);
-  /* Inset ring (not layout border) so treeline ::after hosts stay pixel-aligned. */
-  box-shadow: inset 0 0 0 var(--fi-chrome-border-width) transparent;
 }
 
-body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-item:hover,
-body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-item:hover {
-  background: color-mix(in srgb, var(--fi-chrome-accent, var(--primary-500, #ff4d00)) 12%, transparent);
-  box-shadow: inset 0 0 0 var(--fi-chrome-border-width) var(--fi-chrome-stroke);
+html.dark body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-item:hover,
+html.dark body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-item:hover {
+  background: rgba(139, 92, 246, 0.12);
+  color: var(--fi-chrome-text);
 }
 
-/* Chunky active nav — stroke fill, inverted text */
-body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
-body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-item.is-active:not(summary),
-body.fi-chrome-theme-neo-brutalist .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
-body.fi-chrome-theme-neo-brutalist .fi-topbar .fi-chrome-nav-item.is-active,
-body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
-body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-item.is-active:not(summary),
-body[data-fi-chrome-theme='neo-brutalist'] .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
-body[data-fi-chrome-theme='neo-brutalist'] .fi-topbar .fi-chrome-nav-item.is-active {
-  background-color: var(--fi-chrome-stroke);
-  color: var(--fi-chrome-text-inverted);
+/*
+ * Active leaf — lavender wash (light) / muted purple wash + ring (dark).
+ * Prefer box-shadow rings over layout borders so treeline rail X stays stable.
+ */
+html:not(.dark) body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+html:not(.dark) body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-item.is-active:not(summary),
+html:not(.dark) body.fi-chrome-theme-neo-brutalist .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+html:not(.dark) body.fi-chrome-theme-neo-brutalist .fi-topbar .fi-chrome-nav-item.is-active,
+html:not(.dark) body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+html:not(.dark) body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-item.is-active:not(summary),
+html:not(.dark) body[data-fi-chrome-theme='neo-brutalist'] .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+html:not(.dark) body[data-fi-chrome-theme='neo-brutalist'] .fi-topbar .fi-chrome-nav-item.is-active {
+  background-color: var(--fi-chrome-nav-active-bg);
+  color: var(--fi-chrome-nav-active-text);
   border-radius: var(--fi-chrome-nav-radius);
-  box-shadow:
-    inset 0 0 0 var(--fi-chrome-border-width) var(--fi-chrome-stroke),
-    var(--fi-chrome-hard-shadow);
+  font-weight: 500;
+  box-shadow: none;
+  border: 0;
 }
 
-body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
+html.dark body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+html.dark body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-item.is-active:not(summary),
+html.dark body.fi-chrome-theme-neo-brutalist .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+html.dark body.fi-chrome-theme-neo-brutalist .fi-topbar .fi-chrome-nav-item.is-active,
+html.dark body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary),
+html.dark body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-item.is-active:not(summary),
+html.dark body[data-fi-chrome-theme='neo-brutalist'] .fi-topbar .fi-chrome-nav-item.fi-chrome-nav-active,
+html.dark body[data-fi-chrome-theme='neo-brutalist'] .fi-topbar .fi-chrome-nav-item.is-active {
+  background-color: var(--fi-chrome-nav-active-bg);
+  color: var(--fi-chrome-nav-active-text);
+  border-radius: var(--fi-chrome-nav-radius);
+  font-weight: 500;
+  /* Subtle purple edge like the dark screenshot */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fi-chrome-accent, var(--primary-500, #8b5cf6)) 45%, transparent);
+  border: 0;
+}
+
+html:not(.dark) body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
   :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
-body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-item.is-active:not(summary)
+html:not(.dark) body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-item.is-active:not(summary)
   :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
-body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
+html:not(.dark) body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
   :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
-body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-item.is-active:not(summary)
+html:not(.dark) body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-item.is-active:not(summary)
   :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
-  color: var(--fi-chrome-text-inverted);
+  color: var(--fi-chrome-nav-active-text);
 }
 
+html.dark body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html.dark body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-item.is-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html.dark body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-item.fi-chrome-nav-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html.dark body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-item.is-active:not(summary)
+  :is(.fi-chrome-nav-label, .fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+  color: #ffffff;
+}
+
+/* Active parent / group header: no pill — accent icon + treeline */
 body.fi-chrome-theme-neo-brutalist details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item.fi-chrome-nav-active,
 body[data-fi-chrome-theme='neo-brutalist'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-item.fi-chrome-nav-active {
   background: transparent;
   color: var(--fi-chrome-text);
   box-shadow: none;
-  border-color: transparent;
+  border: 0;
 }
 
-body.fi-chrome-theme-neo-brutalist details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
+html:not(.dark) body.fi-chrome-theme-neo-brutalist details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
   :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
-body[data-fi-chrome-theme='neo-brutalist'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
+html:not(.dark) body[data-fi-chrome-theme='neo-brutalist'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
   :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
-  color: var(--fi-chrome-accent, var(--primary-500, #ff4d00));
+  color: var(--fi-chrome-accent, var(--primary-500, #5b5bf0));
 }
 
-body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-tree--active,
-body.fi-chrome-theme-neo-brutalist details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree,
-body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-tree--active,
-body[data-fi-chrome-theme='neo-brutalist'] details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree {
-  --fi-chrome-nav-tree-line: var(--fi-chrome-accent, #ff4d00);
+html.dark body.fi-chrome-theme-neo-brutalist details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
+  :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon),
+html.dark body[data-fi-chrome-theme='neo-brutalist'] details.fi-chrome-nav-group-collapsible > summary.fi-chrome-nav-active
+  :is(.fi-chrome-nav-icon, .fi-chrome-nav-icon-wrap, .fi-icon) {
+  color: var(--fi-chrome-accent, var(--primary-500, #8b5cf6));
 }
 
+body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-tree,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-tree {
+  --fi-chrome-nav-tree-line: color-mix(in srgb, var(--fi-chrome-text-muted) 45%, transparent);
+}
+
+html:not(.dark) body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-tree--active,
+html:not(.dark) body.fi-chrome-theme-neo-brutalist details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree,
+html:not(.dark) body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-tree--active,
+html:not(.dark) body[data-fi-chrome-theme='neo-brutalist'] details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree {
+  --fi-chrome-nav-tree-line: var(--fi-chrome-accent, #5b5bf0);
+}
+
+html.dark body.fi-chrome-theme-neo-brutalist .fi-chrome-nav-tree--active,
+html.dark body.fi-chrome-theme-neo-brutalist details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree,
+html.dark body[data-fi-chrome-theme='neo-brutalist'] .fi-chrome-nav-tree--active,
+html.dark body[data-fi-chrome-theme='neo-brutalist'] details.fi-chrome-nav-group-collapsible:has(> summary.fi-chrome-nav-active) > .fi-chrome-nav-tree {
+  --fi-chrome-nav-tree-line: var(--fi-chrome-accent, #8b5cf6);
+}
+
+/* Soft search / inputs in topbar */
+body.fi-chrome-theme-neo-brutalist .fi-topbar input,
+body.fi-chrome-theme-neo-brutalist .fi-global-search-field input,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-topbar input,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-global-search-field input {
+  border-radius: 999px;
+  background-color: var(--fi-chrome-surface);
+  color: var(--fi-chrome-text);
+  border: 0;
+  box-shadow: var(--fi-chrome-search-shadow);
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-topbar input::placeholder,
+body.fi-chrome-theme-neo-brutalist .fi-global-search-field input::placeholder,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-topbar input::placeholder,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-global-search-field input::placeholder {
+  color: #9aa0c0;
+}
+
+html.dark body.fi-chrome-theme-neo-brutalist .fi-topbar input::placeholder,
+html.dark body.fi-chrome-theme-neo-brutalist .fi-global-search-field input::placeholder,
+html.dark body[data-fi-chrome-theme='neo-brutalist'] .fi-topbar input::placeholder,
+html.dark body[data-fi-chrome-theme='neo-brutalist'] .fi-global-search-field input::placeholder {
+  color: var(--fi-chrome-text-muted);
+}
+
+/* Soft buttons */
 body.fi-chrome-theme-neo-brutalist .fi-btn,
 body.fi-chrome-theme-neo-brutalist button.fi-btn,
 body[data-fi-chrome-theme='neo-brutalist'] .fi-btn,
 body[data-fi-chrome-theme='neo-brutalist'] button.fi-btn {
-  border-radius: var(--fi-chrome-radius);
-  border: var(--fi-chrome-border-width) solid var(--fi-chrome-stroke);
-  box-shadow: var(--fi-chrome-hard-shadow);
-  font-weight: 800;
+  border-radius: 999px;
+  border: 0;
+  font-weight: 600;
+  box-shadow: var(--fi-chrome-search-shadow);
 }
 
+/* Soft floating cards / sections */
 body.fi-chrome-theme-neo-brutalist .fi-section,
 body.fi-chrome-theme-neo-brutalist .fi-wi-stats-overview-stat,
 body.fi-chrome-theme-neo-brutalist .fi-ta-ctn,
 body.fi-chrome-theme-neo-brutalist .fi-simple-page,
-body.fi-chrome-theme-neo-brutalist .fi-sc-from,
 body[data-fi-chrome-theme='neo-brutalist'] .fi-section,
 body[data-fi-chrome-theme='neo-brutalist'] .fi-wi-stats-overview-stat,
 body[data-fi-chrome-theme='neo-brutalist'] .fi-ta-ctn,
 body[data-fi-chrome-theme='neo-brutalist'] .fi-simple-page {
   border-radius: var(--fi-chrome-radius);
-  border: var(--fi-chrome-border-width) solid var(--fi-chrome-stroke);
-  box-shadow: var(--fi-chrome-hard-shadow);
+  border: 0;
   background-color: var(--fi-chrome-surface);
+  box-shadow: var(--fi-chrome-card-shadow);
+}
+
+body.fi-chrome-theme-neo-brutalist .fi-wi-stats-overview-stat-label,
+body[data-fi-chrome-theme='neo-brutalist'] .fi-wi-stats-overview-stat-label {
+  color: var(--fi-chrome-text-label);
 }
 
 body.fi-chrome-theme-neo-brutalist .fi-badge,
 body[data-fi-chrome-theme='neo-brutalist'] .fi-badge {
-  border-radius: var(--fi-chrome-radius);
-  border: var(--fi-chrome-border-width) solid var(--fi-chrome-stroke);
-  background-color: var(--fi-chrome-badge);
-  color: var(--fi-chrome-text);
-  font-weight: 800;
+  border-radius: 999px;
+  border: 0;
+  font-weight: 600;
   box-shadow: none;
+}
+
+html:not(.dark) body.fi-chrome-theme-neo-brutalist .fi-badge,
+html:not(.dark) body[data-fi-chrome-theme='neo-brutalist'] .fi-badge {
+  background-color: var(--fi-chrome-nav-active-bg);
+  color: var(--fi-chrome-nav-active-text);
+}
+
+html.dark body.fi-chrome-theme-neo-brutalist .fi-badge,
+html.dark body[data-fi-chrome-theme='neo-brutalist'] .fi-badge {
+  background-color: var(--fi-chrome-nav-active-bg);
+  color: #ffffff;
 }

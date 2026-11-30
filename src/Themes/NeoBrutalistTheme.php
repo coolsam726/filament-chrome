@@ -7,24 +7,27 @@ namespace Coolsam\FilamentChrome\Themes;
 use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
 
 /**
- * Neo-Brutalist — hard borders, hard offset shadows, mono type, chunky active nav.
+ * Soft Floating / Soft UI chrome (class name kept for API stability).
  *
- * JSON / spec `"base": "light"` — provided tokens describe **light mode only**:
- * - canvas `#FFFFFF`, paper `#F4F4F0`, stroke `#111111`
- * - text `#111111` / inverted `#FFFFFF`, accent `#FF4D00`, badge `#D9F99D`
- * - hard shadow `3px 3px 0 #111111`, 1.5px stroke borders, 0 radius cards/buttons
- * - nav active: stroke fill + inverted text; nav radius 2px
+ * Despite the historical "neo-brutalist" id, this theme matches the soft
+ * periwinkle dashboard mock — not hard orange neo-brutal (no #FF4D00, no hard
+ * offset shadows, no 0 radius, no JetBrains Mono).
  *
- * Invented **dark twin** (same neo-brutal grammar, inverted stroke):
- * - canvas `#0A0A0A`, paper `#161616`, stroke `#F4F4F0`
- * - text `#F4F4F0` / inverted `#0A0A0A`, accent `#FF4D00` (kept punchy)
- * - badge `#3F6212` (muted acid green that still pops on near-black)
- * - hard shadow `3px 3px 0 #F4F4F0`
+ * Spec `"base": "light"` — light tokens from the HTML mock under `html:not(.dark)`:
+ * - canvas `#EEF0F7`, surface `#FFFFFF`, text `#1E2340`
+ * - muted `#6B7194`, labels `#8A90B0`, accent `#5B5BF0`
+ * - active nav `#ECECFE` / `#4545D8`, radius 12px
+ * - sidebar float card radius 20px, soft shadow `0 8px 30px rgba(40,50,120,.10)`
+ * - cards radius 16px, soft shadow `0 6px 20px rgba(40,50,120,.07)`
  *
- * Pairs well with `NavigationType::Top` for QA (JSON `structure: top_nav` is a
- * suggestion only — nav mode stays on the plugin, not this class).
+ * Dark twin from the purple-charcoal reference screenshot (`html.dark`):
+ * - canvas `#0C1018`, surface `#101418`, border/edge `#1C2030`
+ * - text `#F8F8FC`, muted `#7C8090`, accent `#8B5CF6`
+ * - active nav wash `#201838` + soft purple ring
  *
- * Plugin `->primary()` / `->accent()` still win over `#FF4D00` fallbacks.
+ * Plugin `->primary()` / `->accent()` still win over `#5B5BF0` / `#8B5CF6` fallbacks.
+ *
+ * Reference: `docs/moodboards/neo-brutalist-light-mock.html`
  */
 class NeoBrutalistTheme implements ChromeTheme
 {
@@ -53,12 +56,12 @@ class NeoBrutalistTheme implements ChromeTheme
      */
     public function googleFonts(): array
     {
-        return ['JetBrains Mono'];
+        return ['Inter'];
     }
 
     public function fontFamily(): ?string
     {
-        return '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+        return 'Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
     }
 
     public function stylesheet(): ?string
@@ -72,18 +75,18 @@ class NeoBrutalistTheme implements ChromeTheme
     public function tokens(): array
     {
         return [
-            'primary' => '#FF4D00',
-            'accent' => '#FF4D00',
-            'surface' => '#F4F4F0',
-            'heading' => '#111111',
-            'font' => '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-            'radius' => '0px',
+            'primary' => '#5B5BF0',
+            'accent' => '#5B5BF0',
+            'surface' => '#FFFFFF',
+            'heading' => '#1E2340',
+            'font' => 'Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+            'radius' => '16px',
             'sidebarWidth' => '16rem',
-            'topbarHeight' => '64px',
-            'bodyBackground' => '#FFFFFF',
-            'darkPrimary' => '#FF4D00',
-            'darkSurface' => '#161616',
-            'darkHeading' => '#F4F4F0',
+            'topbarHeight' => '4rem',
+            'bodyBackground' => '#EEF0F7',
+            'darkPrimary' => '#8B5CF6',
+            'darkSurface' => '#101418',
+            'darkHeading' => '#F8F8FC',
         ];
     }
 }

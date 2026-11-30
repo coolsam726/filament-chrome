@@ -73,7 +73,7 @@ it('does not put Default active wash rules into theme packs', function () {
         ->and($obsidian)->not->toContain("data-fi-chrome-theme='default'")
         ->and($obsidian)->toContain('background-color: rgba(255, 255, 255, 0.06)')
         ->and($neo)->not->toContain("data-fi-chrome-theme='default'")
-        ->and($neo)->toContain('background-color: var(--fi-chrome-stroke)');
+        ->and($neo)->toContain('background-color: var(--fi-chrome-nav-active-bg)');
 });
 
 it('keeps source and dist shamar.css in sync', function () {
@@ -249,23 +249,34 @@ it('keeps source and dist neo-brutalist.css in sync', function () {
     expect($dist)->toBe($source);
 });
 
-it('scopes Neo-Brutalist light JSON under html:not(.dark) and ships a dark twin', function () {
+it('scopes Neo-Brutalist soft floating light mock under html:not(.dark) and purple charcoal dark twin', function () {
     $css = file_get_contents(__DIR__ . '/../../resources/dist/css/neo-brutalist.css');
 
     expect($css)->toBeString()
         ->and($css)->toContain('body.fi-chrome-theme-neo-brutalist')
         ->and($css)->toContain("body[data-fi-chrome-theme='neo-brutalist']")
         ->and($css)->toContain('html:not(.dark) body.fi-chrome-theme-neo-brutalist')
-        ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-canvas:\s*#ffffff/s')
-        ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-surface:\s*#f4f4f0/s')
-        ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-stroke:\s*#111111/s')
+        ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-canvas:\s*#eef0f7/s')
+        ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-surface:\s*#ffffff/s')
+        ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-text:\s*#1e2340/s')
+        ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-nav-active-bg:\s*#ececfe/s')
+        ->and($css)->toMatch('/html:not\(\.dark\)[^{]*\{[^}]*--fi-chrome-nav-active-text:\s*#4545d8/s')
+        ->and($css)->toContain('--fi-chrome-soft-shadow: 0 8px 30px rgba(40, 50, 120, 0.1)')
+        ->and($css)->toContain('--fi-chrome-card-shadow: 0 6px 20px rgba(40, 50, 120, 0.07)')
+        ->and($css)->toContain('--fi-chrome-radius: 16px')
+        ->and($css)->toContain('--fi-chrome-nav-radius: 12px')
+        ->and($css)->toContain('--fi-chrome-sidebar-radius: 20px')
         ->and($css)->toContain('html.dark body.fi-chrome-theme-neo-brutalist')
-        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-canvas:\s*#0a0a0a/s')
-        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-stroke:\s*#f4f4f0/s')
-        ->and($css)->toContain('--fi-chrome-hard-shadow: 3px 3px 0px #111111')
-        ->and($css)->toContain('--fi-chrome-hard-shadow: 3px 3px 0px #f4f4f0')
-        ->and($css)->toContain('background-color: var(--fi-chrome-stroke)')
-        ->and($css)->toContain('color: var(--fi-chrome-text-inverted)')
-        ->and($css)->toContain('min-height: 64px')
-        ->and($css)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#ff4d00/is');
+        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-canvas:\s*#0c1018/s')
+        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-surface:\s*#101418/s')
+        ->and($css)->toMatch('/html\.dark[^{]*\{[^}]*--fi-chrome-nav-active-bg:\s*#201838/s')
+        ->and($css)->toContain('background-color: var(--fi-chrome-nav-active-bg)')
+        ->and($css)->toContain('color: var(--fi-chrome-nav-active-text)')
+        ->and($css)->toContain('min-height: 4rem')
+        ->and($css)->toContain('font-family: Inter')
+        ->and($css)->not->toContain('#ff4d00')
+        ->and($css)->not->toContain('#FF4D00')
+        ->and($css)->not->toContain('JetBrains Mono')
+        ->and($css)->not->toContain('--fi-chrome-hard-shadow')
+        ->and($css)->not->toMatch('/body[^{]*\{[^}]*--fi-chrome-accent:\s*#5b5bf0/is');
 });

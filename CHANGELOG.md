@@ -9,7 +9,7 @@ All notable changes to `filament-chrome` will be documented in this file.
 - Themes: `DefaultTheme`, `ShamarTheme`, `HarborTheme`, `ObsidianTheme`, `NeoBrutalistTheme`
 - `ChromeTheme::base()` (`dark`|`light`|`both`) for JSON→theme light/dark authoring
 - Obsidian: JSON dark tokens under `html.dark` + invented Linear light twin
-- Neo-Brutalist: JSON light tokens under `html:not(.dark)` + invented dark twin
+- Neo-Brutalist: Soft Floating light mock (`#EEF0F7` / `#5B5BF0`) under `html:not(.dark)` + purple-charcoal dark twin from screenshot (not hard orange neo-brutal)
 - Navigation types: Side, Top, App, AppInverse with `SideNavMode` Accordion|Static
 - `MenuLayout` pure PHP splitter and Blade sidebar-nav component
 - Base `chrome.css` / `chrome-nav.js` (treeline, exclusive accordion, top More overflow)
