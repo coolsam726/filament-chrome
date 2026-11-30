@@ -62,9 +62,12 @@ it('forces TOP subnav accordion regardless of SideNavMode', function () {
         ->and($top)->toContain('data-fi-chrome-nav-accordion')
         ->and($top)->toContain(':use-accordion="true"')
         ->and($top)->toContain('nav-tree-items')
-        // Static disabled subgroup labels must not remain in TOP dropdowns.
+        // Static disabled subgroup labels must not remain in TOP dropdowns or More.
         ->and($top)->not->toContain('dropdown.list.item disabled')
-        ->and($top)->not->toContain('uppercase tracking-wide opacity-60');
+        ->and($top)->not->toContain('uppercase tracking-wide opacity-60')
+        ->and($top)->not->toContain('fi-chrome-top-nav__more-group-label')
+        // More overflow uses the same forced accordion path.
+        ->and($top)->toMatch('/data-fi-chrome-more-menu[^>]*data-fi-chrome-nav-accordion/s');
 });
 
 it('collapses only sibling details so nested accordion can stay open', function () {

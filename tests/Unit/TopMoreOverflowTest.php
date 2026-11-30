@@ -116,6 +116,36 @@ it('renders More control and overflow source templates in top-nav markup', funct
         ->and($blade)->not->toMatch('/fi-chrome-top-nav__dropdown[^\n]*fi-chrome-nav-active/');
 });
 
+it('builds More overflow groups as nested accordion not static subgroup labels', function () {
+    $blade = file_get_contents(__DIR__ . '/../../resources/views/components/top-nav.blade.php');
+    $js = file_get_contents(__DIR__ . '/../../resources/dist/js/chrome-nav.js');
+    $css = file_get_contents(__DIR__ . '/../../resources/dist/css/chrome.css');
+
+    expect($blade)->toBeString()
+        // More menu hosts the same accordion root as TOP dropdown panels.
+        ->and($blade)->toMatch('/data-fi-chrome-more-menu[^>]*data-fi-chrome-nav-accordion/s')
+        ->and($blade)->toContain('data-fi-chrome-top-subnav="accordion"')
+        // Overflow group source uses details/summary + recursive nav-tree-items.
+        ->and($blade)->toContain('data-fi-chrome-more-source')
+        ->and($blade)->toContain('fi-chrome-nav-group-collapsible')
+        ->and($blade)->toContain('<details')
+        ->and($blade)->toContain('<summary')
+        ->and($blade)->toContain(':use-accordion="true"')
+        ->and($blade)->toContain('nav-tree-items')
+        // Static More subgroup headings must not remain.
+        ->and($blade)->not->toContain('fi-chrome-top-nav__more-group-label')
+        ->and($blade)->not->toContain('fi-chrome-nav-subgroup-label');
+
+    expect($js)->toBeString()
+        // Fresh clones need armAccordion while MutationObserver is quieted.
+        ->and($js)->toContain('Fresh clones need exclusive-accordion listeners')
+        ->and($js)->toMatch('/lastOverflowSig\.set\(nav, sig\);[\s\S]*?armAccordion\(\);/');
+
+    expect($css)->toBeString()
+        ->and($css)->not->toContain('.fi-chrome-top-nav__more-group-label')
+        ->and($css)->toContain('.fi-chrome-top-nav__more-menu .fi-chrome-nav-group-collapsible');
+});
+
 it('keeps source and dist chrome-nav.js in sync', function () {
     $source = file_get_contents(__DIR__ . '/../../resources/js/chrome-nav.js');
     $dist = file_get_contents(__DIR__ . '/../../resources/dist/js/chrome-nav.js');
