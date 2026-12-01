@@ -17,31 +17,15 @@ Demo: _coming soon_ — `https://example.com/filament-chrome-demo`
 
 ## Screenshots
 
-![Light and dark](docs/images/light-dark-split.png)
+![Soft Floating · App · product View](docs/images/hero.png)
 
-_Shamar · App Inverse — light & dark_
+_Soft Floating · App navigation — product View_
 
-![Sidebar navigation](docs/images/sidebar.png)
-
-_Side nav — accordion + treeline_
-
-| | |
-|:---:|:---:|
-| ![Warm Forest](docs/images/theme-warm-forest.png) | ![Soft Neumorphic](docs/images/theme-soft-neumorphic.png) |
-| Warm Forest Editorial | Soft Neumorphic |
-| ![Soft Floating](docs/images/theme-soft-floating.png) | ![Navy Sidebar](docs/images/theme-navy-sidebar.png) |
-| Soft Floating | Navy Sidebar |
-| ![Neo Brutalist](docs/images/theme-neo-brutalist.png) | ![Shamar](docs/images/theme-shamar.png) |
-| Neo Brutalist | Shamar (flat) |
-| ![Obsidian](docs/images/theme-obsidian.png) | ![Filament default](docs/images/theme-default.png) |
-| Obsidian | Filament default |
-
-| | |
-|:---:|:---:|
-| ![Theme list](docs/images/theme-switcher-themes.png) | ![Brand colors](docs/images/theme-switcher-colors.png) |
-| Theme switcher — themes | Light / dark primary & accent |
-| ![Navigation options](docs/images/theme-switcher-navigation.png) | |
-| Navigation type · side nav · treeline | |
+Theme gallery, light/dark split, navigation crops, and theme-switcher screenshots live in the
+[documentation](https://filament.savannabits.com/filament-chrome)
+([Themes](https://filament.savannabits.com/filament-chrome/themes/),
+[Theme switcher](https://filament.savannabits.com/filament-chrome/theme-switcher/),
+[Navigation](https://filament.savannabits.com/filament-chrome/navigation/)).
 
 ## Installation
 
