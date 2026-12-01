@@ -1,431 +1,56 @@
 # Filament Chrome
 
-**Make Filament’s chrome yours.**
-
-Themes own the look; navigation modes own the layout.
-
-Filament Chrome lets you customize Filament’s panel chrome — themes control nearly every visual detail of the shell (sidebar, topbar, brand, content, auth, fonts, surfaces, and more), while navigation modes add **APP** and **APP_INVERSE** alongside Filament’s side and top layouts.
+Customize Filament’s panel chrome: themes own the look; navigation modes own the layout.
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/coolsam/filament-chrome.svg?style=flat-square)](https://packagist.org/packages/coolsam/filament-chrome)
 [![Tests](https://img.shields.io/github/actions/workflow/status/coolsam726/filament-chrome/run-tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/coolsam726/filament-chrome/actions/workflows/run-tests.yml)
 [![License: MIT](https://img.shields.io/packagist/l/coolsam/filament-chrome.svg?style=flat-square)](LICENSE.md)
 
-Filament Chrome is free and open source under the [MIT license](LICENSE.md). Documentation lives at
-[filament.savannabits.com/filament-chrome](https://filament.savannabits.com/filament-chrome/).
+## Documentation
 
-## Requirements
+Full docs: [filament.savannabits.com/filament-chrome](https://filament.savannabits.com/filament-chrome)
 
-- PHP **8.2–8.5** (Laravel 13 needs PHP 8.3+)
-- Filament **v4** or **v5**
-- Laravel **11** / **12** / **13** (via Filament)
+## Demo
+
+<!-- TODO: replace with live demo URL -->
+Demo: _coming soon_ — `https://example.com/filament-chrome-demo`
+
+## Screenshots
+
+![Light and dark](docs/images/light-dark-split.png)
+
+_Shamar · App Inverse — light & dark_
+
+![Sidebar navigation](docs/images/sidebar.png)
+
+_Side nav — accordion + treeline_
+
+| | |
+|:---:|:---:|
+| ![Warm Forest](docs/images/theme-warm-forest.png) | ![Soft Neumorphic](docs/images/theme-soft-neumorphic.png) |
+| Warm Forest Editorial | Soft Neumorphic |
+| ![Soft Floating](docs/images/theme-soft-floating.png) | ![Navy Sidebar](docs/images/theme-navy-sidebar.png) |
+| Soft Floating | Navy Sidebar |
+| ![Neo Brutalist](docs/images/theme-neo-brutalist.png) | ![Shamar](docs/images/theme-shamar.png) |
+| Neo Brutalist | Shamar (flat) |
+| ![Obsidian](docs/images/theme-obsidian.png) | ![Filament default](docs/images/theme-default.png) |
+| Obsidian | Filament default |
+
+| | |
+|:---:|:---:|
+| ![Theme list](docs/images/theme-switcher-themes.png) | ![Brand colors](docs/images/theme-switcher-colors.png) |
+| Theme switcher — themes | Light / dark primary & accent |
+| ![Navigation options](docs/images/theme-switcher-navigation.png) | |
+| Navigation type · side nav · treeline | |
 
 ## Installation
-
-Install from [Packagist](https://packagist.org/packages/coolsam/filament-chrome) with Composer:
 
 ```bash
 composer require coolsam/filament-chrome
 ```
 
-No extra Composer repository, credentials, or license key are needed. Then publish the assets:
-
-```bash
-php artisan filament:assets
-```
-
-### Register the plugin
-
-Add the plugin to a panel:
-
-```php
-use Coolsam\FilamentChrome\FilamentChromePlugin;
-use Coolsam\FilamentChrome\Enums\NavigationType;
-use Coolsam\FilamentChrome\Enums\SideNavMode;
-use Coolsam\FilamentChrome\Themes\ShamarTheme;
-use Filament\Panel;
-
-public function panel(Panel $panel): Panel
-{
-    return $panel
-        // ...
-        ->plugin(
-            FilamentChromePlugin::make()
-                ->navigationType(NavigationType::App)
-                ->sideNavMode(SideNavMode::Accordion)
-                ->theme(ShamarTheme::make())
-                ->primary('#F1511B')
-                ->darkPrimary('#C9A57B') // optional .dark override only
-                ->accent('#286291')
-                ->darkAccent('#8FCBD6')  // optional; omit → Filament default dark logic
-        );
-}
-```
-
-## Navigation modes
-
-| Mode | Level 1 | Levels 2–3 |
-|------|---------|------------|
-| `NavigationType::Side` | Sidebar | Sidebar |
-| `NavigationType::Top` | Top bar | Top bar (desktop sidebar offcanvas) |
-| `NavigationType::App` | Sidebar | Top bar (active L1 children) |
-| `NavigationType::AppInverse` | Top bar | Sidebar (active L1 children; offcanvas when none) |
-
-Each case has a fluent shorthand that sets the same state as passing the enum:
-
-| Helper | Equivalent |
-|--------|------------|
-| `->navigationTypeSide()` | `->navigationType(NavigationType::Side)` |
-| `->navigationTypeTop()` | `->navigationType(NavigationType::Top)` |
-| `->navigationTypeApp()` | `->navigationType(NavigationType::App)` |
-| `->navigationTypeAppInverse()` | `->navigationType(NavigationType::AppInverse)` |
-
-Resolution order: theme switcher override (when enabled) → explicit `->navigationType()` → theme `defaultNavigationType()` → App.
-
-### `SideNavMode`
-
-Applies to **SIDE** desktop sidebars (multi-level trees). APP / APP_INVERSE ignore this on desktop — inverse secondary is always a flat list:
-
-- `Accordion` (default) — exclusive open groups
-- `Static` — groups stay expanded
-
-Resolution order: theme switcher override (when enabled) → explicit `->sideNavMode()` → theme `defaultSideNavMode()` → Accordion.
-
-```php
-->sideNavMode(SideNavMode::Static)
-// or
-->sideNavModeStatic()
-// or
-->navigationAccordion(false)
-
-->sideNavModeAccordion() // same as ->sideNavMode(SideNavMode::Accordion)
-```
-
-Mobile always uses an accordion drawer regardless.
-
-Filament’s native depth remains **3 levels** (group → item → child). Use clusters / page sub-navigation for deeper IA.
-
-### Treeline
-
-Nested-nav rail/tick connectors are optional. Resolution order:
-
-1. Theme switcher override (when enabled)
-2. Explicit `->treeline(true|false)` on the plugin
-3. Theme `defaultTreeline()` when non-null
-4. Resolved `SideNavMode` heuristic: **Accordion → on**, **Static → off**
-
-| Setting | Treeline |
-|---------|----------|
-| `SideNavMode::Accordion` (default) | shown |
-| `SideNavMode::Static` | hidden |
-| `->treeline(true)` / `->treeline(false)` | forced on/off (wins) |
-
-```php
-->sideNavMode(SideNavMode::Static) // treeline off by default
-->treeline(true)                   // force connectors back on
-```
-
-TOP dropdown / More nested trees follow the same resolved flag (gated via `data-fi-chrome-treeline` / `.fi-chrome-nav--treeline`).
-
-## Themes
-
-Ship with ten presets; author your own by implementing `ChromeTheme`:
-
-| Theme | `base()` | Role |
-|-------|----------|------|
-| `DefaultTheme` | `both` | Stock Filament + chrome nav plumbing |
-| `ShamarTheme` | `both` | Flat primary-tinted chrome, Poppins/Outfit, accent treeline |
-| `HarborTheme` | `both` | Sample alternate full chrome |
-| `ObsidianTheme` | `dark` | Linear / Obsidian (JSON=dark) + invented light twin |
-| `SoftFloatingTheme` | `light` | Soft Floating / Soft UI (periwinkle light mock + Soft Floating dark panel) |
-| `SoftNeumorphicTheme` | `both` | Soft Neumorphic float shell (dual/inset shadows; blue mock light + dark) |
-| `MidnightGlassTheme` | `both` | Midnight Glass docked shell (violet mock light + dark; hairline / glass) |
-| `NeoBrutalistTheme` | `both` | Neo Brutalist docked shell (yellow rail + hard borders/shadows; pink mock) |
-| `NavySidebarTheme` | `both` | Navy sidebar + light workspace (blue mock light + dark twin; continuous navy rail) |
-| `WarmForestEditorialTheme` | `both` | Warm Forest Editorial docked shell (forest rail + cream workspace; serif) |
-
-### Light / dark `base` (JSON → theme)
-
-JSON theme specs should set `"base": "dark" | "light"`. That is the Filament mode the
-provided canvas/surface/border/text tokens describe — **not** permission to paint those
-colors in the other mode.
-
-1. Map JSON `base` to `ChromeTheme::base()` (`'dark'`, `'light'`, or `'both'`).
-2. Scope those tokens with Filament’s `html.dark` / `html:not(.dark)` selectors.
-3. Invent a coherent twin for the opposite mode (don’t leave unthemed chrome).
-4. Dual flat shells (Shamar/Harbor) use `base(): 'both'` and style both modes on purpose.
-5. Plugin `->primary()` / `->accent()` still win over theme fallbacks.
-
-```php
-use Coolsam\FilamentChrome\Themes\MidnightGlassTheme;
-use Coolsam\FilamentChrome\Themes\NavySidebarTheme;
-use Coolsam\FilamentChrome\Themes\NeoBrutalistTheme;
-use Coolsam\FilamentChrome\Themes\ObsidianTheme;
-use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
-use Coolsam\FilamentChrome\Themes\SoftNeumorphicTheme;
-use Coolsam\FilamentChrome\Themes\WarmForestEditorialTheme;
-
-->theme(ObsidianTheme::make())         // dark JSON + light twin
-// or
-->theme(SoftFloatingTheme::make())     // soft floating light mock + Soft Floating dark
-// or
-->theme(SoftNeumorphicTheme::make())   // Soft Neumorphic (float + dual/inset shadows)
-// or
-->theme(MidnightGlassTheme::make())    // Midnight Glass light + dark (docked hairline skin)
-// or
-->theme(NeoBrutalistTheme::make())     // Neo Brutalist (yellow rail + hard shadows)
-// or
-->theme(NavySidebarTheme::make())      // Navy sidebar + light workspace (light + dark)
-// or
-->theme(WarmForestEditorialTheme::make()) // Warm Forest Editorial (forest rail + cream)
-```
-
-```php
-use Coolsam\FilamentChrome\Themes\ChromeTheme;
-use Coolsam\FilamentChrome\Themes\Concerns\HasChromeThemeHooks;
-
-class MidnightTheme implements ChromeTheme
-{
-    use HasChromeThemeHooks;
-
-    public static function make(): static
-    {
-        return new static;
-    }
-
-    public function id(): string
-    {
-        return 'midnight';
-    }
-
-    public function base(): string
-    {
-        return 'dark'; // JSON base: dark → tokens under html.dark; invent light twin in CSS
-    }
-
-    public function extraCss(): string
-    {
-        return <<<'CSS'
-html.dark body.fi-chrome-theme-midnight .fi-sidebar { background: #0b1220; }
-html:not(.dark) body.fi-chrome-theme-midnight .fi-sidebar { background: #f4f6fb; }
-CSS;
-    }
-}
-```
-
-Theme hooks cover sidebar, topbar, brand, navigation (item/group + active), content, sidebar foot, auth, auth card, fonts, stylesheet, `base()`, tokens, and optional layout defaults (`defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()`).
-
-### Theme layout defaults
-
-Themes may prefer a navigation type / side-nav mode / treeline. Resolution order:
-
-1. Theme switcher override (when enabled)
-2. Explicit `->navigationType()` / `->sideNavMode()` / `->navigationAccordion()` / `->treeline()` on the plugin
-3. Theme `defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()` when non-null
-4. Package defaults: `NavigationType::App` + `SideNavMode::Accordion` (+ Accordion treeline heuristic)
-
-| Theme | `defaultNavigationType()` | `defaultSideNavMode()` | `defaultTreeline()` |
-|-------|---------------------------|------------------------|---------------------|
-| `SoftFloatingTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
-| `SoftNeumorphicTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
-| `MidnightGlassTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
-| `NeoBrutalistTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
-| `NavySidebarTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
-| `WarmForestEditorialTheme` | `Side` | `Accordion` | `null` (→ Accordion on) |
-| `DefaultTheme` | `Side` | `Static` | `null` (→ Static off) |
-| `ShamarTheme` | `AppInverse` | `null` | `null` |
-| `HarborTheme`, `ObsidianTheme` | `null` | `null` | `null` |
-
-```php
-// Uses SoftFloating Side + Accordion without calling ->navigationType()
-FilamentChromePlugin::make()->theme(SoftFloatingTheme::make());
-
-// Explicit plugin config always wins
-FilamentChromePlugin::make()
-    ->theme(SoftFloatingTheme::make())
-    ->navigationType(NavigationType::Top);
-```
-
-## Branding colors
-
-- `primary()` / `accent()` — brand colors (wired through Filament’s color path where applicable)
-- `darkPrimary()` / `darkAccent()` / `darkGray()` — **only if set**, inject `.dark` CSS overrides
-- If dark colors are omitted, **Filament’s default dark logic** applies (no shade derivation)
-
-## Theme switcher
-
-Let signed-in users pick a theme, brand colors, and navigation overrides from a slide-over aside. Off by default.
-
-```php
-use Coolsam\FilamentChrome\Themes\MidnightGlassTheme;
-use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
-use Coolsam\FilamentChrome\Themes\SoftNeumorphicTheme;
-
-FilamentChromePlugin::make()
-    ->theme(SoftFloatingTheme::make())
-    ->themeSwitcher([
-        SoftFloatingTheme::class,                          // label: "Soft Floating"
-        MidnightGlassTheme::class => 'Midnight Glass',     // custom label (string or Htmlable)
-        SoftNeumorphicTheme::make(),                       // instance (customised themes)
-    ]);
-
-->themeSwitcher()      // every bundled theme (ThemeSwitcher::BUNDLED_THEMES)
-->themeSwitcher(false) // disable (default)
-```
-
-The array may mix three shapes: a class string (the label is the title-cased theme
-`id()`, so `soft-floating` becomes `Soft Floating`), a class-keyed map of labels, or a
-theme instance. An `Htmlable` label is shown as its text content.
-
-**Trigger:** a swatch icon button rendered at `PanelsRenderHook::GLOBAL_SEARCH_AFTER`
-(inside the topbar end cluster, before notifications / the user menu). To move it, pass
-another hook:
-
-```php
-->themeSwitcherRenderHook(PanelsRenderHook::USER_MENU_BEFORE)
-```
-
-The aside itself (a Livewire component with a Filament slide-over action) mounts at
-`BODY_END`, so themed topbars with transforms / backdrop filters cannot trap the modal.
-
-**Aside:** a radio list of the offered themes (with palette swatches), four optional color
-pickers (light primary + accent and dark primary + accent), plus optional navigation
-overrides for `NavigationType` (Side / Top / App / App Inverse), `SideNavMode`
-(Accordion / Static), and treeline (show / hide). Empty colors and “Theme default”
-navigation options fall back to the plugin
-`->primary()` / `->accent()` / `->darkPrimary()` / `->darkAccent()` /
-`->navigationType()` / `->sideNavMode()` / `->treeline()`, then the active theme’s
-tokens / `defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()`.
-
-**Apply on close:** dismissing the aside (X, backdrop click, Escape) persists the current
-form the same way **Apply** does, then reloads the page so the theme stylesheet, body
-attributes, and navigation layout re-render. **Apply** remains as an explicit apply+close.
-**Reset to defaults** clears the stored session + cookie overrides (theme, colors,
-navigation type, side-nav mode, treeline) so theme / panel defaults apply again.
-
-**Default theme:** the panel’s `->theme()` when the switcher offers it, otherwise the first
-theme in the array.
-
-**Persistence:** per panel, in the session (`filament-chrome.theme-switcher.{panel}`) and a
-one-year cookie (`filament_chrome_theme_{panel}`, encrypted by the panel’s `EncryptCookies`
-middleware) that restores the choice after the session expires. Unknown theme ids and
-malformed colors are ignored.
-
-**What switches:** the active theme drives the body `data-fi-chrome-theme` / class, the
-theme stylesheet (every offered theme’s pack is registered, only the active one is linked),
-Google fonts / font family, theme classes, and the theme’s layout defaults
-(`defaultNavigationType()` / `defaultSideNavMode()` / `defaultTreeline()`). Theme switcher
-navigation overrides win over explicit plugin config. Colors are applied as `--primary-*`
-(`:root`) and `.dark`
-`--primary-*` / `--accent-*` overrides after Filament’s own color variables, the same path
-`->darkPrimary()` / `->darkAccent()` already use.
-
-## How chrome replaces Filament’s shell
-
-Themes are **CSS skins** over Filament’s own layout. The plugin does not replace the
-panel layout, the page shell, or any render hooks — it swaps only the two navigation
-Livewire components:
-
-- `sidebarLivewireComponent(ChromeSidebar::class)`
-- `topbarLivewireComponent(ChromeTopbar::class)`
-
-Both views are copies of Filament’s stock `livewire/sidebar` / `livewire/topbar` with the
-navigation tree replaced. Every shell render hook (`SIDEBAR_START`, `SIDEBAR_NAV_START`,
-`SIDEBAR_NAV_END`, `SIDEBAR_FOOTER`, `TOPBAR_*`, `GLOBAL_SEARCH_*`, …), the tenant menu,
-global search, database notifications, and the user menu stay where Filament puts them.
-When Filament’s own top navigation is active and chrome has no items to show, the topbar
-falls back to Filament’s stock top-navigation markup.
-
-`NavigationBridge` converts Filament `NavigationGroup` / `NavigationItem` trees into chrome
-`MenuItem`s, then `MenuLayout` splits them for the active mode.
-
-### Filament navigation contract
-
-Chrome nav keeps the stock `NavigationItem` / `NavigationGroup` features:
-
-- badges (`badge()`, badge color, `badgeTooltip()`)
-- `openUrlInNewTab()` and SPA mode (`->spa()`, prefetching, `spaUrlExceptions()`) via Filament’s `generate_href_html()`
-- `extraAttributes()` on items; `extraSidebarAttributes()` / `extraTopbarAttributes()` on groups
-- `Htmlable` labels (rendered as HTML, like Filament); plain strings are escaped
-- `aria-current="page"` on the active item
-- group `collapsible()` / `collapsed()` with Filament’s persisted `filament:sidebar:collapsed_groups`
-  state in **Static** mode. In **Accordion** mode the active group opens and the rest stay closed;
-  `collapsible(false)` groups render always-expanded.
-
-Chrome markup also carries Filament’s stock class names alongside chrome classes —
-`fi-sidebar-item`, `fi-sidebar-item-btn`, `fi-sidebar-item-label`, `fi-sidebar-item-badge-ctn`,
-`fi-active`, `fi-sidebar-group`, `fi-sidebar-group-btn`, `fi-sidebar-group-label`,
-`fi-sidebar-group-items`, `data-group-label`, `fi-topbar-item`, `fi-topbar-item-btn`,
-`fi-topbar-item-label` — in stock-like `<ul>` / `<li>` nesting so plugin selectors keep
-matching, including child combinators such as `.fi-sidebar-item > .fi-sidebar-item-btn`.
-Stock paint for those classes is neutralized in `chrome.css` with zero-specificity resets
-so themes keep control.
-
-### Assets and scope
-
-`chrome.css`, the theme packs, and `chrome-nav.js` are registered `loadedOnRequest()`:
-`php artisan filament:assets` publishes them, but only panels that register
-`FilamentChromePlugin` link them (via panel render hooks). Rules that target stock Filament
-classes are scoped to `body.fi-chrome`, so other panels — including ones reached through SPA
-navigation — are unaffected.
-
-### Offcanvas sidebar
-
-**TOP** hides the desktop sidebar column, matching Filament’s `topNavigation()`.
-**APP_INVERSE** hides it only when the active root has no children **and** the sidebar holds
-nothing else; a sidebar render hook, tenant menu, sidebar global search, or sidebar user menu /
-database notifications keeps the column docked.
-
-## Local demo
-
-See sibling app [`filament-chrome-demo`](../filament-chrome-demo) (Composer path repo + smoke tests).
-
-## Contributing
-
-Issues and pull requests are welcome on [GitHub](https://github.com/coolsam726/filament-chrome).
-Run `composer test` (Pest), `composer analyse` (PHPStan), and `composer format` (Pint) before
-opening a pull request.
-
-## Releasing
-
-Maintainers only. Versions come from git tags (`composer.json` has no `version` field), and
-[Packagist](https://packagist.org/packages/coolsam/filament-chrome) picks up new tags through
-its GitHub webhook.
-
-1. Move the `## Unreleased` notes in `CHANGELOG.md` under `## [1.0.0] - YYYY-MM-DD` and merge to `main`.
-2. Tag the merged commit and push the tag:
-
-   ```bash
-   git checkout main && git pull
-   git tag -a v1.0.0 -m "v1.0.0"
-   git push origin v1.0.0
-   ```
-
-   Or run **Actions → Release → Run workflow** on `main` with a `bump` (patch / minor /
-   major) or an explicit `version`; `dry_run` runs the checks without tagging.
-3. `.github/workflows/release.yml` validates `composer.json`, checks the tag is on `main`,
-   runs the full test matrix, then publishes the GitHub release with that version's
-   `CHANGELOG.md` section (`-beta.1` style versions become pre-releases).
-4. Packagist's GitHub webhook imports the tag within a minute or two; the workflow then waits
-   until the version is listed on Packagist. If it is missing, click **Update** on the
-   Packagist package page.
-
-A pushed tag reaches Packagist even if the test matrix fails, so prefer the **Run workflow**
-path (which only creates the tag after tests pass) or run `composer test` before tagging.
-
-### Packagist setup
-
-`coolsam/filament-chrome` is already registered on Packagist. To recreate the integration:
-
-1. Sign in to [packagist.org](https://packagist.org) as the maintainer and submit
-   `https://github.com/coolsam726/filament-chrome`.
-2. Keep the GitHub webhook active: either log in to Packagist with GitHub (Packagist installs
-   the hook automatically), or add a repository webhook to
-   `https://packagist.org/api/github?username=PACKAGIST_USERNAME` with content type
-   `application/json`, the Packagist API token from your profile as the secret, and the
-   **push** event.
-3. Push the first tag as described above; Packagist lists it as the first stable version.
+Then follow the [documentation](https://filament.savannabits.com/filament-chrome) for panel setup, themes, and navigation modes.
 
 ## License
 
-Filament Chrome is open-source software licensed under the [MIT license](LICENSE.md)
-© Sam Maosa (Savannabits).
+MIT. See [LICENSE.md](LICENSE.md).
