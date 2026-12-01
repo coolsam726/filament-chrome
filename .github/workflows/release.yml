@@ -1,8 +1,8 @@
 name: Release
 
-# Privato syncs published GitHub releases into the coolsam.privato.pub Composer registry
-# through the webhook it installs on this repository, and it cannot yank a release once
-# synced. The GitHub release is therefore only published after the full test matrix passes.
+# Packagist imports every pushed tag through its GitHub webhook, before any test runs.
+# A manual dispatch therefore only creates the tag (with the GitHub release) after the full
+# test matrix passes; a pushed tag gets its GitHub release once the same matrix passes.
 
 on:
   push:
@@ -21,7 +21,7 @@ on:
         type: string
         required: false
       draft:
-        description: Create a draft release (Privato syncs it once you publish it)
+        description: Create a draft release (the tag, and so the Packagist version, is created when you publish it)
         type: boolean
         default: false
       dry_run:
@@ -38,7 +38,7 @@ permissions:
 
 env:
   PACKAGE: coolsam/filament-chrome
-  PRIVATO_REGISTRY: https://coolsam.privato.pub/composer
+  PACKAGIST_METADATA: https://repo.packagist.org/p2/coolsam/filament-chrome.json
 
 jobs:
   prepare:
@@ -66,7 +66,7 @@ jobs:
         run: |
           composer validate --strict --no-check-lock
           if jq -e 'has("version")' composer.json > /dev/null; then
-            echo "::error file=composer.json::Remove the \"version\" field; Composer and Privato read versions from git tags."
+            echo "::error file=composer.json::Remove the \"version\" field; Composer and Packagist read versions from git tags."
             exit 1
           fi
 
@@ -215,51 +215,34 @@ jobs:
           {
             echo "## Released $TAG"
             if [ "$DRAFT" = "true" ]; then
-              echo "Draft release created. Publish it on GitHub; Privato syncs it within 1–2 minutes of publishing."
+              echo "Draft release created. Publish it on GitHub to create the tag; Packagist imports it within 1–2 minutes."
             else
-              echo "Privato's GitHub webhook syncs this release into \`$PRIVATO_REGISTRY\` within 1–2 minutes."
-              echo "If it does not appear, open the package in Privato → **Releases** → **Sync releases**."
+              echo "Packagist's GitHub webhook imports this tag into https://packagist.org/packages/$PACKAGE within 1–2 minutes."
+              echo "If it does not appear, click **Update** on the Packagist package page."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-  privato:
-    name: Verify Privato sync
+  packagist:
+    name: Verify Packagist
     needs: [prepare, publish]
     if: ${{ !inputs.dry_run && !inputs.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      PRIVATO_USERNAME: ${{ secrets.PRIVATO_USERNAME }}
-      PRIVATO_LICENSE_KEY: ${{ secrets.PRIVATO_LICENSE_KEY }}
       VERSION: ${{ needs.prepare.outputs.version }}
     steps:
-      - name: Wait for the version in the Privato registry
+      - name: Wait for the version on Packagist
         run: |
-          if [ -z "$PRIVATO_USERNAME" ] || [ -z "$PRIVATO_LICENSE_KEY" ]; then
-            echo "::notice::PRIVATO_USERNAME / PRIVATO_LICENSE_KEY secrets are not set; skipping registry verification."
-            exit 0
-          fi
-
-          auth="$PRIVATO_USERNAME:$PRIVATO_LICENSE_KEY"
-          origin=$(echo "$PRIVATO_REGISTRY" | grep -oE '^https://[^/]+')
-
-          metadata_url=$(curl -fsS -u "$auth" "$PRIVATO_REGISTRY/packages.json" | jq -r '."metadata-url" // empty')
-          case "$metadata_url" in
-            "") url="$PRIVATO_REGISTRY/packages.json" ;;
-            http*) url="${metadata_url//%package%/$PACKAGE}" ;;
-            /*) url="$origin${metadata_url//%package%/$PACKAGE}" ;;
-            *) url="$PRIVATO_REGISTRY/${metadata_url//%package%/$PACKAGE}" ;;
-          esac
-          echo "Polling $url for $PACKAGE $VERSION"
+          echo "Polling $PACKAGIST_METADATA for $PACKAGE $VERSION"
 
           for attempt in $(seq 1 30); do
-            if curl -fsS -u "$auth" "$url" \
-              | jq -e --arg v "$VERSION" '[.. | objects | .version? // empty | strings | ltrimstr("v")] | index($v) != null' > /dev/null; then
-              echo "$PACKAGE $VERSION is available from Privato."
+            if curl -fsS "$PACKAGIST_METADATA?attempt=$attempt" \
+              | jq -e --arg p "$PACKAGE" --arg v "$VERSION" '[.packages[$p][]?.version | ltrimstr("v")] | index($v) != null' > /dev/null; then
+              echo "$PACKAGE $VERSION is available on Packagist."
               exit 0
             fi
             sleep 20
           done
 
-          echo "::error::$PACKAGE $VERSION did not appear in $PRIVATO_REGISTRY after 10 minutes. In Privato open the package → Releases → Sync releases."
+          echo "::error::$PACKAGE $VERSION did not appear on Packagist after 10 minutes. Check the Packagist webhook under Settings → Webhooks, or click Update on https://packagist.org/packages/$PACKAGE."
           exit 1

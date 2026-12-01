@@ -4,26 +4,19 @@ All notable changes to `filament-chrome` will be documented in this file.
 
 ## Unreleased
 
-### Changed — licensing
-- **Filament Chrome is now a paid, commercial plugin.** The MIT license is replaced by the
-  [Filament Chrome Commercial License](LICENSE.md) (Single Project / Unlimited Projects tiers;
-  no redistribution, resale, or public publication of the source). `composer.json` `license` is
-  now `proprietary`.
-- Installation now goes through a private Composer repository with license-key auth; see the
-  README **Purchase** and **Installation** sections.
-- Sold and distributed through [Privato](https://privato.pub): package page and Stripe
-  checkout at `https://coolsam.privato.pub/portal/filament-chrome/checkout`, private Composer
-  registry at `https://coolsam.privato.pub/composer` (username = purchase email,
-  password = license key), customer portal at `https://coolsam.privato.pub/portal`,
-  `COMPOSER_AUTH` for CI. License terms name Privato as the distribution platform and
-  restrict expired licenses to releases published during the update period.
-  `composer.json` homepage / support point to the docs site instead of the GitHub repository.
+### Changed — licensing and distribution
+- **Filament Chrome stays free and open source under the [MIT license](LICENSE.md)**
+  © Sam Maosa (Savannabits). The short-lived commercial license and Privato private-registry
+  distribution are withdrawn before any release; `composer.json` `license` is `MIT` again.
+- Installed from public [Packagist](https://packagist.org/packages/coolsam/filament-chrome)
+  with `composer require coolsam/filament-chrome`; no extra repository, credentials, or
+  license key. `composer.json` support links point to the GitHub issues and source, with the
+  docs site as homepage.
 - Release pipeline: pushing a `v1.2.3` / `1.2.3` tag on `main` (or running the **Release**
   workflow with a semver bump) validates `composer.json`, runs the full test matrix, then
-  publishes a GitHub release with the version's `CHANGELOG.md` notes, which Privato syncs
-  into the registry through its GitHub webhook; an optional job waits until the version is
-  installable from Privato. Design moodboards (`docs/`) are no longer shipped in the dist
-  archive.
+  publishes a GitHub release with the version's `CHANGELOG.md` notes; Packagist imports the
+  tag through its GitHub webhook and a final job waits until the version is listed on
+  Packagist. Design moodboards (`docs/`) are no longer shipped in the dist archive.
 
 ### Added
 - Navigation shorthands: `navigationTypeSide()`, `navigationTypeTop()`, `navigationTypeApp()`, `navigationTypeAppInverse()`, `sideNavModeAccordion()`, `sideNavModeStatic()`
