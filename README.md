@@ -17,19 +17,31 @@ Demo: _coming soon_ — `https://example.com/filament-chrome-demo`
 
 ## Screenshots
 
-<!-- Drop images into docs/images/ using the filenames below. -->
+![Light and dark](docs/images/light-dark-split.png)
+
+_Shamar · App Inverse — light & dark_
 
 ![Sidebar navigation](docs/images/sidebar.png)
 
-_Screenshot: sidebar / APP navigation_
+_Side nav — accordion + treeline_
 
-![Built-in themes](docs/images/themes.png)
+| | |
+|:---:|:---:|
+| ![Warm Forest](docs/images/theme-warm-forest.png) | ![Soft Neumorphic](docs/images/theme-soft-neumorphic.png) |
+| Warm Forest Editorial | Soft Neumorphic |
+| ![Soft Floating](docs/images/theme-soft-floating.png) | ![Navy Sidebar](docs/images/theme-navy-sidebar.png) |
+| Soft Floating | Navy Sidebar |
+| ![Neo Brutalist](docs/images/theme-neo-brutalist.png) | ![Shamar](docs/images/theme-shamar.png) |
+| Neo Brutalist | Shamar (flat) |
+| ![Obsidian](docs/images/theme-obsidian.png) | ![Filament default](docs/images/theme-default.png) |
+| Obsidian | Filament default |
 
-_Screenshot: themes_
-
-![Theme switcher](docs/images/theme-switcher.png)
-
-_Screenshot: theme switcher_
+| | |
+|:---:|:---:|
+| ![Theme list](docs/images/theme-switcher-themes.png) | ![Brand colors](docs/images/theme-switcher-colors.png) |
+| Theme switcher — themes | Light / dark primary & accent |
+| ![Navigation options](docs/images/theme-switcher-navigation.png) | |
+| Navigation type · side nav · treeline | |
 
 ## Installation
 
