@@ -2,9 +2,11 @@
 
 Customize Filament’s panel chrome: themes own the look; navigation modes own the layout.
 
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/coolsam/filament-chrome.svg?style=flat-square)](https://packagist.org/packages/coolsam/filament-chrome)
-[![Tests](https://img.shields.io/github/actions/workflow/status/coolsam726/filament-chrome/run-tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/coolsam726/filament-chrome/actions/workflows/run-tests.yml)
-[![License: MIT](https://img.shields.io/packagist/l/coolsam/filament-chrome.svg?style=flat-square)](LICENSE.md)
+[![Packagist Version](https://img.shields.io/packagist/v/coolsam/filament-chrome?style=for-the-badge&logo=packagist&logoColor=white&labelColor=1e2340&color=5b5bf0)](https://packagist.org/packages/coolsam/filament-chrome)
+[![Packagist Downloads](https://img.shields.io/packagist/dt/coolsam/filament-chrome?style=for-the-badge&logo=packagist&logoColor=white&labelColor=1e2340&color=4545d8)](https://packagist.org/packages/coolsam/filament-chrome)
+[![Tests](https://img.shields.io/github/actions/workflow/status/coolsam726/filament-chrome/run-tests.yml?branch=main&label=tests&style=for-the-badge&logo=github&logoColor=white&labelColor=1e2340)](https://github.com/coolsam726/filament-chrome/actions/workflows/run-tests.yml)
+[![License: MIT](https://img.shields.io/packagist/l/coolsam/filament-chrome?style=for-the-badge&logo=opensourceinitiative&logoColor=white&labelColor=1e2340)](LICENSE.md)
+[![Docs](https://img.shields.io/badge/docs-filament.savannabits.com-5b5bf0?style=for-the-badge&logo=readthedocs&logoColor=white&labelColor=1e2340)](https://filament.savannabits.com/filament-chrome)
 
 ## Documentation
 
