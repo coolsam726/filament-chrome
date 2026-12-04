@@ -8,7 +8,7 @@ Customize Filament’s panel chrome: themes own the look; navigation modes own t
 [![Packagist Downloads](https://img.shields.io/packagist/dt/coolsam/filament-chrome?style=for-the-badge&logo=packagist&logoColor=white&labelColor=1e2340&color=4545d8)](https://packagist.org/packages/coolsam/filament-chrome)
 [![Tests](https://img.shields.io/github/actions/workflow/status/coolsam726/filament-chrome/run-tests.yml?branch=main&label=tests&style=for-the-badge&logo=github&logoColor=white&labelColor=1e2340)](https://github.com/coolsam726/filament-chrome/actions/workflows/run-tests.yml)
 [![License: MIT](https://img.shields.io/github/license/coolsam726/filament-chrome?style=for-the-badge&logo=opensourceinitiative&logoColor=white&labelColor=1e2340&color=5b5bf0)](LICENSE.md)
-[![Plumb score](https://plumbphp.dev/badges/coolsam/filament-chrome/composite.svg)](https://plumbphp.dev/packages/coolsam/filament-chrome)
+[![Plumb score](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcoolsam726%2Ffilament-chrome%2Fbadges%2Fplumb.json&style=for-the-badge)](https://plumbphp.dev/packages/coolsam/filament-chrome)
 
 ## Documentation
 
