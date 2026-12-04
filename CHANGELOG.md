@@ -19,6 +19,7 @@ All notable changes to `filament-chrome` will be documented in this file.
   Packagist. Design moodboards (`docs/`) are no longer shipped in the dist archive.
 
 ### Added
+- `php artisan filament-chrome:install`: publishes the translations (tag `filament-chrome-translations`; existing files kept unless `--force`, skip with `--without-translations`) and runs `filament:assets`, then points to registering `FilamentChromePlugin::make()` on your panel. README installation steps use it, with the manual steps as an alternative
 - Translatable chrome strings: the navigation landmarks, the app-rail label, the `:label menu` label and the top-nav **More** overflow now use `filament-chrome::navigation.*` keys instead of bare English strings, so apps can override them in `lang/vendor/filament-chrome`
 - Translatable theme names: bundled themes take their switcher label from `filament-chrome::themes.{id}` (custom themes without a key fall back to the title-cased id), and `->themeSwitcher([Theme::class => fn () => __('…')])` accepts closure labels, resolved when the switcher renders so they follow the request locale
 - Translations for Arabic, German, Spanish, French, Brazilian Portuguese, Swahili and Simplified Chinese, plus a README **Translations** section covering publishing (`--tag=filament-chrome-translations`), the files, and closure labels

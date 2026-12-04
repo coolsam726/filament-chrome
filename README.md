@@ -30,6 +30,15 @@ Theme gallery, light/dark split, navigation crops, and theme-switcher screenshot
 
 ```bash
 composer require coolsam/filament-chrome
+php artisan filament-chrome:install
+```
+
+The install command publishes the translation files to `lang/vendor/filament-chrome` and runs `php artisan filament:assets` so the compiled CSS and JS are installed. Existing translation files are kept; add `--force` to overwrite them, or `--without-translations` to skip them.
+
+Prefer to do it by hand? These two steps are equivalent:
+
+```bash
+php artisan vendor:publish --tag=filament-chrome-translations # optional
 php artisan filament:assets
 ```
 
@@ -62,7 +71,7 @@ More themes, navigation modes, and options: [documentation](https://filament.sav
 
 The plugin follows your app's locale, the same way Filament does. It ships with English, Arabic, German, Spanish, French, Brazilian Portuguese, Swahili and Simplified Chinese. Labels it shares with Filament, such as the sidebar's expand and collapse buttons, come from Filament's own translations.
 
-To change a string or add a language, publish the files and edit them in `lang/vendor/filament-chrome/{locale}`:
+`php artisan filament-chrome:install` publishes these files for you. To change a string or add a language later, or if you skipped them with `--without-translations`, publish the files and edit them in `lang/vendor/filament-chrome/{locale}`:
 
 ```bash
 php artisan vendor:publish --tag=filament-chrome-translations
