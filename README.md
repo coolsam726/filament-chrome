@@ -58,6 +58,33 @@ $panel->plugin(
 
 More themes, navigation modes, and options: [documentation](https://filament.savannabits.com/filament-chrome).
 
+## Translations
+
+The plugin follows your app's locale, the same way Filament does. It ships with English, Arabic, German, Spanish, French, Brazilian Portuguese, Swahili and Simplified Chinese. Labels it shares with Filament, such as the sidebar's expand and collapse buttons, come from Filament's own translations.
+
+To change a string or add a language, publish the files and edit them in `lang/vendor/filament-chrome/{locale}`:
+
+```bash
+php artisan vendor:publish --tag=filament-chrome-translations
+```
+
+| File | Covers |
+| --- | --- |
+| `theme-switcher.php` | The theme switcher trigger and panel |
+| `navigation.php` | Navigation landmarks, the app rail, and the top navigation's **More** menu |
+| `themes.php` | Names of the bundled themes, keyed by theme id. Missing names fall back to English |
+
+To label themes yourself, pass a closure so the label is translated for each request rather than once when the panel is configured:
+
+```php
+->themeSwitcher([
+    SoftFloatingTheme::class => fn (): string => __('app.themes.soft'),
+    HarborTheme::class,
+])
+```
+
+Corrections and new languages are welcome as pull requests to `resources/lang`.
+
 ## License
 
 MIT. See [LICENSE.md](LICENSE.md).

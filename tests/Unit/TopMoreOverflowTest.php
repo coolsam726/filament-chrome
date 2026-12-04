@@ -125,7 +125,7 @@ it('renders More control and overflow source templates in top-nav markup', funct
         ->and($blade)->toContain('aria-expanded="false"')
         ->and($blade)->toContain('data-fi-chrome-more-menu')
         ->and($blade)->toContain('data-fi-chrome-more-source')
-        ->and($blade)->toContain("{{ __('More') }}")
+        ->and($blade)->toContain("{{ __('filament-chrome::navigation.more') }}")
         // Dropdown wrapper must not carry active/theme paint classes.
         ->and($blade)->toContain('fi-chrome-top-nav__item fi-chrome-top-nav__dropdown')
         ->and($blade)->not->toMatch('/fi-chrome-top-nav__dropdown[^\n]*fi-chrome-nav-active/');

@@ -41,7 +41,7 @@
             'fi-chrome-sidebar-nav fi-chrome-sidebar-nav--app fi-chrome-sidebar-nav--desktop',
             $navClass,
         ]) }}
-        aria-label="{{ __('Applications') }}"
+        aria-label="{{ __('filament-chrome::navigation.applications') }}"
         data-fi-chrome-nav-slot="sidebar-roots"
     >
         <ul class="fi-chrome-nav-list">
@@ -95,7 +95,7 @@
             'fi-chrome-sidebar-nav fi-chrome-sidebar-nav--inverse fi-chrome-sidebar-nav--desktop',
             $navClass,
         ]) }}
-        aria-label="{{ $layout?->menuActiveRoot?->label ? __(':label menu', ['label' => $layout->menuActiveRoot->label]) : __('Navigation') }}"
+        aria-label="{{ $layout?->menuActiveRoot?->label ? __('filament-chrome::navigation.menu', ['label' => $layout->menuActiveRoot->label]) : __('filament-chrome::navigation.label') }}"
         data-fi-chrome-nav-slot="sidebar-secondary"
         @if ($useInverseAccordion) data-fi-chrome-nav-accordion @endif
     >

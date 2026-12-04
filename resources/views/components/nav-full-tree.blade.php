@@ -30,7 +30,7 @@
         $variantClass,
         $navClass,
     ]) }}
-    aria-label="{{ __('Navigation') }}"
+    aria-label="{{ __('filament-chrome::navigation.label') }}"
     data-fi-chrome-nav-slot="sidebar-tree"
     @if ($useAccordion) data-fi-chrome-nav-accordion @endif
 >
