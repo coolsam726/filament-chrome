@@ -1,5 +1,7 @@
 # Filament Chrome
 
+![Filament Chrome: several Filament panels shown in different themes and navigation modes](docs/images/thumbnail.png)
+
 Customize Filament’s panel chrome: themes own the look; navigation modes own the layout.
 
 [![Packagist Version](https://img.shields.io/packagist/v/coolsam/filament-chrome?style=for-the-badge&logo=packagist&logoColor=white&labelColor=1e2340&color=5b5bf0)](https://packagist.org/packages/coolsam/filament-chrome)
