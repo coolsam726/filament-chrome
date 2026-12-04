@@ -12,8 +12,10 @@ use Filament\Support\Assets\Css;
 use Filament\Support\Assets\Js;
 use Filament\Support\Facades\FilamentAsset;
 use Livewire\Livewire;
+use Spatie\LaravelPackageTools\Commands\InstallCommand;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
+use Symfony\Component\Console\Input\InputOption;
 
 class FilamentChromeServiceProvider extends PackageServiceProvider
 {
@@ -26,7 +28,44 @@ class FilamentChromeServiceProvider extends PackageServiceProvider
         $package
             ->name(static::$name)
             ->hasViews(static::$viewNamespace)
-            ->hasTranslations();
+            ->hasTranslations()
+            ->hasInstallCommand(static::configureInstallCommand(...));
+    }
+
+    /**
+     * `php artisan filament-chrome:install`: publishes the translations
+     * (opt out with --without-translations; existing files are kept unless
+     * --force) and installs the compiled assets with `filament:assets`.
+     */
+    protected static function configureInstallCommand(InstallCommand $command): void
+    {
+        $command
+            ->setHidden(false)
+            ->setDescription('Install Filament Chrome: publish translations and Filament assets')
+            ->addOption('without-translations', null, InputOption::VALUE_NONE, 'Do not publish the translation files')
+            ->addOption('force', 'f', InputOption::VALUE_NONE, 'Overwrite translation files that already exist');
+
+        $command->startWith(static function (InstallCommand $command): void {
+            if (! $command->option('without-translations')) {
+                $command->comment('Publishing translations...');
+
+                $command->callSilently('vendor:publish', array_filter([
+                    '--tag' => 'filament-chrome-translations',
+                    '--force' => $command->option('force'),
+                ]));
+            }
+
+            $command->comment('Installing Filament assets...');
+
+            if ($command->callSilently('filament:assets') !== 0) {
+                $command->warn('Could not run `php artisan filament:assets`. Run it manually.');
+            }
+        });
+
+        $command->endWith(static function (InstallCommand $command): void {
+            $command->line('Next, register <comment>FilamentChromePlugin::make()</comment> on your panel with <comment>->plugin()</comment>.');
+            $command->line('Docs: https://filament.savannabits.com/filament-chrome');
+        });
     }
 
     public function packageBooted(): void
