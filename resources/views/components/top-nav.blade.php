@@ -189,7 +189,7 @@
             aria-expanded="false"
             aria-current="false"
         >
-            {{ __('More') }}
+            {{ __('filament-chrome::navigation.more') }}
             <x-filament::icon
                 icon="heroicon-o-chevron-down"
                 class="fi-chrome-nav-chevron h-3 w-3 shrink-0 opacity-60"

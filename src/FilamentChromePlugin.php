@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Coolsam\FilamentChrome;
 
+use Closure;
 use Coolsam\FilamentChrome\Enums\NavigationType;
 use Coolsam\FilamentChrome\Enums\SideNavMode;
 use Coolsam\FilamentChrome\Livewire\ChromeSidebar;
@@ -235,9 +236,10 @@ class FilamentChromePlugin implements Plugin
      * Let users pick a theme and brand colors from an aside modal.
      *
      * `false` disables it. An array lists the offered themes — class strings (label
-     * derived from the theme id), a class-keyed map of labels, or theme instances.
+     * from `filament-chrome::themes.{id}` or the theme id), a class-keyed map of labels
+     * (string, Htmlable, or a Closure resolved per request), or theme instances.
      *
-     * @param  false|array<int|class-string<ChromeTheme>, class-string<ChromeTheme>|ChromeTheme|string|Htmlable>  $themes
+     * @param  false|array<int|class-string<ChromeTheme>, class-string<ChromeTheme>|ChromeTheme|string|Htmlable|Closure>  $themes
      */
     public function themeSwitcher(false | array $themes = ThemeSwitcher::BUNDLED_THEMES): static
     {

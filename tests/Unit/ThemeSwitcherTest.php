@@ -79,6 +79,36 @@ it('uses labels from a class-keyed map and accepts theme instances', function ()
         ->and($switcher->label('shamar'))->toBe('Shamar');
 });
 
+it('resolves closure labels when read, in the current locale', function () {
+    app('translator')->addLines(['*.Glass' => 'Verre'], 'fr');
+    $switcher = ThemeSwitcher::make([MidnightGlassTheme::class => fn (): string => __('Glass')]);
+
+    app()->setLocale('fr');
+
+    expect($switcher->label('midnight-glass'))->toBe('Verre')
+        ->and($switcher->labels())->toBe(['midnight-glass' => 'Verre']);
+});
+
+it('translates bundled theme names and title-cases themes without a translation', function () {
+    app('translator')->addLines(['themes.soft-floating' => 'Flottant doux'], 'fr', 'filament-chrome');
+    $custom = new class extends SoftNeumorphicTheme
+    {
+        public function id(): string
+        {
+            return 'custom-neumorphic';
+        }
+    };
+    $switcher = ThemeSwitcher::make([SoftFloatingTheme::class, $custom]);
+
+    expect($switcher->label('soft-floating'))->toBe('Soft Floating');
+
+    app()->setLocale('fr');
+
+    expect($switcher->label('soft-floating'))->toBe('Flottant doux')
+        ->and($switcher->label('custom-neumorphic'))->toBe('Custom Neumorphic')
+        ->and($switcher->label('missing'))->toBeNull();
+});
+
 it('rejects empty lists and non-theme classes', function (array $themes) {
     ThemeSwitcher::make($themes);
 })->with([

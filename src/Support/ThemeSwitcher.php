@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Coolsam\FilamentChrome\Support;
 
+use Closure;
 use Coolsam\FilamentChrome\Themes\ChromeTheme;
 use Coolsam\FilamentChrome\Themes\DefaultTheme;
 use Coolsam\FilamentChrome\Themes\HarborTheme;
@@ -16,6 +17,7 @@ use Coolsam\FilamentChrome\Themes\SoftFloatingTheme;
 use Coolsam\FilamentChrome\Themes\SoftNeumorphicTheme;
 use Coolsam\FilamentChrome\Themes\WarmForestEditorialTheme;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -23,9 +25,12 @@ use InvalidArgumentException;
  * Themes a user may pick from the theme switcher aside, keyed by theme id.
  *
  * Accepted shapes (mixable):
- * - list: `[SoftFloatingTheme::class, MidnightGlassTheme::class]` — label derived from `id()`
- * - class-keyed map: `[SoftFloatingTheme::class => 'Soft Floating']` — string or Htmlable label
+ * - list: `[SoftFloatingTheme::class, MidnightGlassTheme::class]` — label from `filament-chrome::themes.{id}`,
+ *   falling back to a title-cased `id()`
+ * - class-keyed map: `[SoftFloatingTheme::class => 'Soft Floating']` — string, Htmlable, or Closure label
  * - instances: `[SoftFloatingTheme::make()]` for customised themes
+ *
+ * Labels resolve when the switcher renders, so closures and translation keys follow the request locale.
  */
 final class ThemeSwitcher
 {
@@ -47,7 +52,7 @@ final class ThemeSwitcher
 
     /**
      * @param  array<string, ChromeTheme>  $themes
-     * @param  array<string, string|Htmlable>  $labels
+     * @param  array<string, string|Htmlable|Closure|null>  $labels
      */
     private function __construct(
         private readonly array $themes,
@@ -55,7 +60,7 @@ final class ThemeSwitcher
     ) {}
 
     /**
-     * @param  array<int|class-string<ChromeTheme>, class-string<ChromeTheme>|ChromeTheme|string|Htmlable>  $themes
+     * @param  array<int|class-string<ChromeTheme>, class-string<ChromeTheme>|ChromeTheme|string|Htmlable|Closure>  $themes
      */
     public static function make(array $themes): self
     {
@@ -75,13 +80,13 @@ final class ThemeSwitcher
                 $label = null;
             }
 
-            if ($label !== null && ! is_string($label) && ! $label instanceof Htmlable) {
-                throw new InvalidArgumentException("Theme switcher label for [{$key}] must be a string or Htmlable.");
+            if ($label !== null && ! is_string($label) && ! $label instanceof Htmlable && ! $label instanceof Closure) {
+                throw new InvalidArgumentException("Theme switcher label for [{$key}] must be a string, Htmlable, or Closure.");
             }
 
             $id = $theme->id();
             $resolvedThemes[$id] = $theme;
-            $labels[$id] = filled($label) ? $label : self::labelFromId($id);
+            $labels[$id] = filled($label) ? $label : null;
         }
 
         return new self($resolvedThemes, $labels);
@@ -108,12 +113,31 @@ final class ThemeSwitcher
      */
     public function labels(): array
     {
-        return $this->labels;
+        return collect($this->themes)
+            ->map(fn (ChromeTheme $theme, string $id): string | Htmlable => $this->resolveLabel($id))
+            ->all();
     }
 
     public function label(string $id): string | Htmlable | null
     {
-        return $this->labels[$id] ?? null;
+        return $this->has($id) ? $this->resolveLabel($id) : null;
+    }
+
+    private function resolveLabel(string $id): string | Htmlable
+    {
+        $label = $this->labels[$id] ?? null;
+
+        if ($label instanceof Closure) {
+            $label = $label($this->themes[$id]);
+        }
+
+        if (is_string($label) || $label instanceof Htmlable) {
+            return $label;
+        }
+
+        $key = "filament-chrome::themes.{$id}";
+
+        return Lang::has($key) ? (string) __($key) : self::labelFromId($id);
     }
 
     public function has(?string $id): bool
